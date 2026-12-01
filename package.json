@@ -95,7 +95,7 @@
 		"@opentelemetry/sdk-logs": "^0.212.0",
 		"@opentelemetry/sdk-metrics": "^2.5.1",
 		"@usherlabs/verity-client": "^0.1.1",
-		"ccxt": "4.5.85",
+		"ccxt": "4.5.94",
 		"commander": "^14.0.0",
 		"joi": "^17.13.3",
 		"loglayer": "^9.1.0",

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import http from "node:http";
-import type { Exchange } from "ccxt";
+import ccxt, { type Exchange } from "ccxt";
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -177,37 +177,55 @@ describe("resolveDepositOriginatorQuestionnaire", () => {
 });
 
 describe("registerBinanceTravelRuleDepositEndpoints", () => {
-	test("registers the three localentity endpoints on Binance", () => {
+	test("sends the endpoints through a real Binance instance's request", async () => {
+		const exchange = new ccxt.binance();
 		const calls: unknown[][] = [];
-		const exchange = {
-			id: "binance",
-			defineRestApi: (...args: unknown[]) => calls.push(args),
-		} as unknown as Exchange;
+		exchange.request = async (...args: unknown[]) => {
+			calls.push(args);
+			return {};
+		};
 		registerBinanceTravelRuleDepositEndpoints(exchange);
-		expect(calls).toEqual([
+		const endpoints = exchange as unknown as Record<
+			string,
+			(params: unknown) => Promise<unknown>
+		>;
+		for (const [method, ...request] of [
 			[
-				{
-					sapi: {
-						get: {
-							"localentity/deposit/history": 1,
-							"localentity/questionnaire-requirements": 1,
-						},
-						put: { "localentity/deposit/provide-info": 4.0002 },
-					},
-				},
-				"request",
+				"sapiGetLocalentityDepositHistory",
+				"localentity/deposit/history",
+				["sapi"],
+				"GET",
+				{ a: 1 },
+				{ cost: 1 },
 			],
-		]);
+			[
+				"sapiGetLocalentityQuestionnaireRequirements",
+				"localentity/questionnaire-requirements",
+				["sapi"],
+				"GET",
+				{ a: 1 },
+				{ cost: 1 },
+			],
+			[
+				"sapiPutLocalentityDepositProvideInfo",
+				"localentity/deposit/provide-info",
+				["sapi"],
+				"PUT",
+				{ a: 1 },
+				{ cost: 4.0002 },
+			],
+		]) {
+			await endpoints[method as string]?.({ a: 1 });
+			expect(calls.pop()).toEqual(request);
+		}
 	});
 
 	test("is a no-op for non-Binance exchanges", () => {
-		const calls: unknown[][] = [];
-		const exchange = {
-			id: "bybit",
-			defineRestApi: (...args: unknown[]) => calls.push(args),
-		} as unknown as Exchange;
+		const exchange = new ccxt.bybit();
 		registerBinanceTravelRuleDepositEndpoints(exchange);
-		expect(calls).toEqual([]);
+		expect(Object.keys(exchange)).not.toContain(
+			"sapiPutLocalentityDepositProvideInfo",
+		);
 	});
 });
 
@@ -264,7 +282,7 @@ describe("binance localentity deposit provide-info signing", () => {
 		};
 		const signed = exchange.sign(
 			"localentity/deposit/provide-info",
-			"sapi",
+			["sapi"],
 			"PUT",
 			params,
 		);

@@ -129,7 +129,6 @@ export async function handleWithdraw(ctx: ExecuteActionContext): Promise<void> {
 						symbol,
 						transferValue.amount,
 						transferValue.recipientAddress,
-						undefined,
 						{
 							...(transferValue.params ?? {}),
 							network: withdrawNetwork.exchangeNetworkId,

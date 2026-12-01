@@ -16,8 +16,8 @@ import type {
  * and only accepting `POST /sapi/v1/localentity/withdraw/apply`, which takes an
  * extra required `questionnaire` field (a JSON string of beneficiary answers).
  *
- * ccxt has no wrapper for the localentity endpoint, so we register it at runtime
- * via the exchange's own `defineRestApi` and call the generated implicit method.
+ * ccxt has no wrapper for the localentity endpoint, so we add one at runtime that
+ * sends through the exchange's own `request`, as ccxt's implicit methods do.
  * The questionnaire answers are static per destination address and are validated
  * at policy-load time by {@link australiaQuestionnaireSchema}.
  */
@@ -118,8 +118,7 @@ export function resolveTravelRuleDecision(
 
 /**
  * Registers Binance's `localentity/withdraw/apply` endpoint on the exchange
- * instance. No-op for non-Binance exchanges. Idempotent — ccxt just reassigns
- * the generated implicit method if called again.
+ * instance. No-op for non-Binance exchanges. Idempotent.
  */
 export function registerBinanceTravelRuleWithdrawEndpoint(
 	exchange: Exchange,
@@ -129,10 +128,11 @@ export function registerBinanceTravelRuleWithdrawEndpoint(
 	}
 	// Same rate-limit weight as capital/withdraw/apply. Signing needs the raw
 	// query; see signBinanceTravelRuleRequestsRaw.
-	exchange.defineRestApi(
-		{ sapi: { post: { "localentity/withdraw/apply": 4.0002 } } },
-		"request",
-	);
+	const endpoints = exchange as Exchange & BinanceLocalEntityWithdraw;
+	endpoints.sapiPostLocalentityWithdrawApply = (params = {}) =>
+		exchange.request("localentity/withdraw/apply", ["sapi"], "POST", params, {
+			cost: 4.0002,
+		});
 }
 
 const RAW_SIGNED_TRAVEL_RULE_PATHS = new Set([
@@ -153,23 +153,16 @@ export function signBinanceTravelRuleRequestsRaw(exchange: Exchange): void {
 		return;
 	}
 	const sign = exchange.sign.bind(exchange);
-	exchange.sign = (
-		path,
-		api = "public",
-		method = "GET",
-		params = {},
-		headers = undefined,
-		body = undefined,
-	) => {
-		if (api !== "sapi" || !RAW_SIGNED_TRAVEL_RULE_PATHS.has(path)) {
-			return sign(path, api, method, params, headers, body);
+	exchange.sign = (path, api = ["public"], method = "GET", params = {}) => {
+		if (api[0] !== "sapi" || !RAW_SIGNED_TRAVEL_RULE_PATHS.has(path)) {
+			return sign(path, api, method, params);
 		}
 		// binance.sign builds the signed query with urlencode. sign is
 		// synchronous, so the swap cannot reach any other request.
 		const urlencode = exchange.urlencode;
 		exchange.urlencode = exchange.rawencode;
 		try {
-			return sign(path, api, method, params, headers, body);
+			return sign(path, api, method, params);
 		} finally {
 			exchange.urlencode = urlencode;
 		}
@@ -263,18 +256,27 @@ export function registerBinanceTravelRuleDepositEndpoints(
 	if (exchange.id !== "binance") {
 		return;
 	}
-	exchange.defineRestApi(
-		{
-			sapi: {
-				get: {
-					"localentity/deposit/history": 1,
-					"localentity/questionnaire-requirements": 1,
-				},
-				put: { "localentity/deposit/provide-info": 4.0002 },
-			},
-		},
-		"request",
-	);
+	const endpoints = exchange as Exchange & BinanceLocalEntityDeposit;
+	endpoints.sapiGetLocalentityDepositHistory = (params = {}) =>
+		exchange.request("localentity/deposit/history", ["sapi"], "GET", params, {
+			cost: 1,
+		});
+	endpoints.sapiGetLocalentityQuestionnaireRequirements = (params = {}) =>
+		exchange.request(
+			"localentity/questionnaire-requirements",
+			["sapi"],
+			"GET",
+			params,
+			{ cost: 1 },
+		);
+	endpoints.sapiPutLocalentityDepositProvideInfo = (params = {}) =>
+		exchange.request(
+			"localentity/deposit/provide-info",
+			["sapi"],
+			"PUT",
+			params,
+			{ cost: 4.0002 },
+		);
 }
 
 type LocalEntityWithdrawArgs = {
@@ -291,8 +293,16 @@ type LocalEntityWithdrawArgs = {
 
 type BinanceLocalEntityWithdraw = {
 	sapiPostLocalentityWithdrawApply?: (
-		params: Record<string, unknown>,
+		params?: Record<string, unknown>,
 	) => Promise<Dict>;
+};
+
+type BinanceLocalEntityDeposit = {
+	sapiGetLocalentityDepositHistory?: (params?: Dict) => Promise<unknown>;
+	sapiGetLocalentityQuestionnaireRequirements?: (
+		params?: Dict,
+	) => Promise<unknown>;
+	sapiPutLocalentityDepositProvideInfo?: (params?: Dict) => Promise<Dict>;
 };
 
 /**
