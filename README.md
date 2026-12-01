@@ -183,7 +183,7 @@ gRPC metadata uses the same parity interface: `api-key` carries the wallet addre
 
 Detection is automatic from CCXT `requiredCredentials`. A `dex: true` flag does not imply wallet auth; exchanges such as WOOFi Pro and Modetrade still use API keys.
 
-Create the delegated key at the exchange, restricted to trading where the exchange allows it. If an exchange offers no delegated key, do not configure a wallet's owner key for it; see [Scope and credential boundary](#scope-and-credential-boundary). Support for a delegated Derive account is [proposed](openspec/changes/add-derive-contract-orders/proposal.md) and not released.
+Create the delegated key at the exchange, restricted to trading where the exchange allows it. If an exchange offers no delegated key, do not configure a wallet's owner key for it; see [Scope and credential boundary](#scope-and-credential-boundary). Support for a delegated Derive account is [designed](openspec/changes/archive/2026-12-01-add-derive-contract-orders/proposal.md) but not implemented.
 
 Treat `API_SECRET` values for wallet exchanges as signing keys with the same operational security as API secrets.
 
@@ -330,7 +330,7 @@ Two capability-gated actions complement `Action.Call`:
 | `FetchMarketRules` | `16` | `loadMarkets` | Read typed spot execution constraints for one pair |
 | `Batch` | `17` | Action-specific | Execute an allowlisted sequence of read-only actions |
 
-`GetPerpConfigState` payload: optional `symbol`, optional `params` (JSON). CCXT fills in position fields the exchange leaves out, such as `liquidationPrice` and `unrealizedPnl`, so treat them as estimates unless the exchange's own reply in `info` has them.
+`GetPerpConfigState` payload: optional `symbol`, optional `params` (JSON). CCXT's estimates for position fields the exchange leaves out, such as `liquidationPrice`, are not returned.
 
 `SetPerpConfigState` payload: `symbol`, `leverage`, optional `marginMode` (`cross` | `isolated`), optional `params`.
 

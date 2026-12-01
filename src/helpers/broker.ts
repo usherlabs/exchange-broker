@@ -10,6 +10,7 @@ import {
 	registerBinanceTravelRuleWithdrawEndpoint,
 	signBinanceTravelRuleRequestsRaw,
 } from "./travel-rule";
+import { keepVenuePositionFields } from "./venue-position";
 import { setExchangeTransport } from "./verity";
 
 export type BrokerAccount = {
@@ -74,6 +75,7 @@ export function applyCommonExchangeConfig(exchange: Exchange) {
 	registerBinanceTravelRuleDepositEndpoints(exchange);
 	signBinanceTravelRuleRequestsRaw(exchange);
 	guardBinanceWithdrawalHistory(exchange);
+	keepVenuePositionFields(exchange);
 	// Must run before the instance's first request; see setExchangeTransport.
 	setExchangeTransport(exchange);
 }
