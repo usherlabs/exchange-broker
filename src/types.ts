@@ -157,7 +157,6 @@ export const BrokerList = [
 	"coinbaseexchange",
 	"coinbaseinternational",
 	"coincheck",
-	"coinex",
 	"coinmate",
 	"coinone",
 	"coinsph",

@@ -56,7 +56,7 @@ A client that runs broker actions after one human approval cannot trade options 
 | D5 | The broker's own order policy is not extended; a separate policy system is to replace it | Constraint | Operator, 2026-12-01 | Binding | Operator |
 | D6 | The trade-only session key is enough for orders and the reads they need | Assumption | Derive access-scope documentation; not tried | Unresolved | Testnet (tasks 7.2); if false, revise the key's scopes with the operator |
 | D7 | Order history is complete and prompt enough to recover an order | Assumption | Derive API reference; not tried | Unresolved | Testnet (tasks 7.4); if false, revise lookup |
-| D8 | A later CCXT release (4.5.94 read) serves Derive and breaks only `withdraw` and `sign` | Assumption | Source read of three venue files; full package not checked | Unresolved | Tasks 3.1 to 3.6 |
+| D8 | A later CCXT release (4.5.94 read) serves Derive and breaks only `withdraw` and `sign` | Assumption | Package read and offline captures: 4.5.94 serves Derive offline; it also removed `defineRestApi` and CoinEx (design.md) | Revised; the venue itself is unproven until testnet | Tasks 3.1 to 3.6 |
 | D9 | Request form, lookup window and module layout | Design choice | design.md | Delegated | Implementer, keeping the outcomes |
 
 ## Impact

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Upgrade CCXT from 4.5.85 to 4.5.94. Requests for Binance, MEXC, OKX, Bybit and
+  Hyperliquid are compared offline with the previous release.
+- **BREAKING:** CoinEx is no longer supported; CCXT removed it after the exchange
+  announced its shutdown.
+- `Call` accepts `withdraw` in CCXT's current form (`code, amount, address, params`)
+  and still accepts the earlier form with a tag before params.
+
 ## 0.3.6
 
 - Add optional limit-order time in force (GTC, IOC, FOK, and post-only) on

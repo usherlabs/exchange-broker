@@ -9,6 +9,18 @@ Read at `fad22db` with CCXT 4.5.85, against CCXT 4.5.94 source and Derive's docu
 - CCXT has `fetchOrder` by order id only. Derive's history returns terminal orders for a time window, with the `label` CCXT uses for the client order id. Labels hold 64 characters and are not documented as unique.
 - Derive codes 9000, 9001 and -32603 do not establish an outcome. CCXT maps at least 9000 and -32603 to `InvalidOrder`. It maps `expired` to `rejected`, and its base class can infer cost from the limit price.
 
+## CCXT upgrade findings
+
+Read and tested on 2026-12-01 against 4.5.85, 4.5.94 and 4.5.95.
+
+- **Version: 4.5.94.** Derive's v3 API first appears in 4.5.88, but an option's sub-id stays integral only from 4.5.93. 4.5.94 has a further Derive fix. 4.5.95 leaves Derive unchanged and adds Hyperliquid transfer and agent methods that the generic `Call` action would expose, so it brings risk without benefit.
+- **Package:** engines, exports and runtime dependencies are unchanged except `undici` (7.29.1 to 7.30.2).
+- **More broke than `withdraw` and `sign`.** `defineRestApi` is gone (implicit methods are now generated on the class), so the travel-rule endpoints are added through `request`. `request` and `fetch2` lost their headers and body arguments. Network codes resolve through a single alias table. `has` no longer defaults common methods to true; the five venues declare the ones the broker checks.
+- **The generic `Call` action** passes arguments by position, so the earlier `withdraw` form would also have lost its network. It is normalized.
+- **CoinEx is gone** from every release that serves Derive v3, because the exchange is closing. It is removed from the supported list.
+- **Captures:** 302 of 321 cases are identical, including signatures. The other 19 are recorded with reasons in `test/fixtures/ccxt-requests/reviewed-differences.json` and await the operator's review: fifteen OKX withdrawals that CCXT used to refuse without a fee and now sends, and four uses of the earlier `Call` withdraw form, which no longer send an empty tag.
+- **OKX, unchanged here:** the broker passes OKX's full chain id, which CCXT prefixes again (`USDT-USDT-ERC20`). The broker configures no OKX passphrase, so CCXT refuses private OKX calls before sending anything. Both must be fixed before OKX accounts are used.
+
 ## Goals / Non-Goals
 
 **Goals:** outcomes O1 to O7 in the proposal, with one order interface across venues.
