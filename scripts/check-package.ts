@@ -100,7 +100,7 @@ run(
 	],
 	consumer,
 );
-const installed = join(consumer, "node_modules/@usherlabs/cex-broker");
+const installed = join(consumer, "node_modules/@fiet/exchange-broker");
 verifyPackageContents(installed, {
 	gitHead: expectedGitHead,
 	version: manifest.version,
@@ -172,7 +172,7 @@ writeFileSync(
 		include: [
 			"consumer.mts",
 			"documentation.mts",
-			"node_modules/@usherlabs/cex-broker/dist/**/*.d.ts",
+			"node_modules/@fiet/exchange-broker/dist/**/*.d.ts",
 		],
 	}),
 );

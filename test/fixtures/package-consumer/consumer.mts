@@ -18,8 +18,8 @@ import CEXBroker, {
 	TradingFeeEvidenceSchema,
 	type TransferNetworkEvidence,
 	TransferNetworkEvidenceSchema,
-} from "@usherlabs/cex-broker";
-import descriptor from "@usherlabs/cex-broker/proto/node.descriptor";
+} from "@fiet/exchange-broker";
+import descriptor from "@fiet/exchange-broker/proto/node.descriptor";
 
 assert.deepEqual(Object.keys(process.env).filter(
 	(key) => key.startsWith("CEX_BROKER_") || key.startsWith("OTEL_"),

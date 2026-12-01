@@ -1,6 +1,6 @@
 # Repository guidance
 
-## Source layout (cex-broker)
+## Source layout
 
 - `src/server.ts` — gRPC registration and handler wiring only; do not add domain logic here.
 - `src/handlers/` — RPC dispatch (`execute-action/`, `subscribe/`).

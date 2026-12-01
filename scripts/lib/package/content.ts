@@ -65,7 +65,7 @@ export function verifyPackageContents(
 	const packageRoot = realpathSync(root);
 	const read = (path: string) => readFileSync(resolve(packageRoot, path));
 	const manifest = JSON.parse(read("package.json").toString());
-	assert.equal(manifest.name, "@usherlabs/cex-broker");
+	assert.equal(manifest.name, "@fiet/exchange-broker");
 	assert.equal(manifest.version, expected.version);
 	for (const path of [
 		...REQUIRED_PACKAGE_PATHS,

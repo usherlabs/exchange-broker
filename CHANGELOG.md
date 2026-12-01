@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+- **BREAKING:** the npm package is renamed from `@usherlabs/cex-broker` to
+  `@fiet/exchange-broker`. The command, class, protobuf package, image and
+  environment variable names are unchanged.
+- State the credential boundary in the README: accounts the operator owns, where
+  the credential alone can act, and never a wallet's owner key.
+
 ## 0.4.0
 
 - Upgrade CCXT from 4.5.85 to 4.5.94. Requests for Binance, MEXC, OKX, Bybit and

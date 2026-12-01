@@ -19,9 +19,9 @@ server runtime export, wildcard internal exports, or alternate wire models exist
 
 Explicit assets:
 
-- `@usherlabs/cex-broker/proto/node.proto`: canonical wire bytes.
-- `@usherlabs/cex-broker/proto/node.descriptor`: Node-importable descriptor and types.
-- `@usherlabs/cex-broker/build-metadata.json`: version, full revision, proto hash,
+- `@fiet/exchange-broker/proto/node.proto`: canonical wire bytes.
+- `@fiet/exchange-broker/proto/node.descriptor`: Node-importable descriptor and types.
+- `@fiet/exchange-broker/build-metadata.json`: version, full revision, proto hash,
   four schema identities, and scoped source hashes.
 
 Physical declarations also include `dist/helpers/constants.d.ts`,
@@ -40,7 +40,7 @@ Remove it once the pinned ccxt version type-checks with `skipLibCheck: false`.
 import {
   Action, BatchPayloadSchema, BatchResponseEnvelopeSchema,
   TradingFeeEvidenceSchema, type ActionRequest,
-} from "@usherlabs/cex-broker";
+} from "@fiet/exchange-broker";
 
 const request: ActionRequest = {
   action: Action.Batch,
@@ -91,7 +91,7 @@ bun run build
 OUT=$(mktemp -d /tmp/cex-broker-package.XXXXXX)
 # Ordinary prepack is independently exercised; it builds once and never packs.
 npm pack --pack-destination "$OUT"
-bun run check:package --tarball "$OUT/usherlabs-cex-broker-0.3.2.tgz" \
+bun run check:package --tarball "$OUT/fiet-exchange-broker-0.3.2.tgz" \
   --expected-git-head "$(git rev-parse HEAD)" --output "$OUT/verified"
 ```
 

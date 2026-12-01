@@ -1,4 +1,4 @@
-# CEX Broker service architecture
+# Exchange Broker service architecture
 
 This document is the architectural authority for long-running processes owned by this repository. It explains which process owns CEX access, subscriptions, archive delivery, and ClickHouse access. Detailed configuration and runbooks remain in the linked component documentation.
 
@@ -7,7 +7,7 @@ This document is the architectural authority for long-running processes owned by
 ```text
 third-party clients ── gRPC ───────────────┐
                                            ▼
-operator market-data collector ─ gRPC ─► full CEX Broker ── CCXT ──► CEX
+operator market-data collector ─ gRPC ─► full Exchange Broker ── CCXT ──► CEX
                                            │
                                            │ archive HTTP batches
                                            ▼
@@ -21,9 +21,13 @@ The full broker is the only repository service that owns CEX connections and CEX
 
 The archive-forwarder centralizes trusted ClickHouse writes behind HTTP. It is not a universal ClickHouse proxy: viewers, validators, and externally owned metrics consumers may read ClickHouse directly. Market writes are bound to one configured broker source and deployment identity. CEX publishes no historical acquisition, preparation, promotion, or canonical-Parquet product.
 
+## Credential boundary
+
+The broker may hold a credential only when its operator owns the account and the credential alone can act on it. It must not hold a wallet's owner key or DEX aggregator keys. One operator runs each broker. See [README.md](README.md#scope-and-credential-boundary).
+
 ## Repository-owned services
 
-### Full CEX Broker
+### Full Exchange Broker
 
 - Purpose: expose the complete `ExecuteAction` and `Subscribe` gRPC service, apply policy, resolve exchange accounts, and own optional archive capture.
 - Entrypoint: `bun run start-broker` (`src/cli.ts`).
@@ -104,7 +108,7 @@ Run in a maintenance window with no concurrent DDL on the two tables, and quiesc
 
 Scope holds: unrelated legacy-object retirement and dead-view disposition are separately held. This migration touches only the two capital tables and refuses everything else.
 
-CEX venues, ClickHouse, OpenTelemetry infrastructure, and Verity are external dependencies. FIET Maker/Hummingbot runtimes, `fiet-observer`, and other archive or metrics producers are owned by their respective repositories. CEX Broker publishes no vendor acquisition, historical reconstruction, preparation-package, promotion, or canonical-Parquet product. Maker/FIET-1015 owns cold sourcing and reconstruction; FIET-907 may consume evidence but owns no CEX historical write path.
+CEX venues, ClickHouse, OpenTelemetry infrastructure, and Verity are external dependencies. FIET Maker/Hummingbot runtimes, `fiet-observer`, and other archive or metrics producers are owned by their respective repositories. Exchange Broker publishes no vendor acquisition, historical reconstruction, preparation-package, promotion, or canonical-Parquet product. Maker/FIET-1015 owns cold sourcing and reconstruction; FIET-907 may consume evidence but owns no CEX historical write path.
 
 ## Deployment profiles
 
