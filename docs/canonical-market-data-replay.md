@@ -1,6 +1,6 @@
 # CEX live/hot market-data archive
 
-This document is the operating contract for the final CEX Broker live/hot boundary. CEX owns current/live exchange acquisition and policy-neutral ClickHouse writes. Maker/FIET-1015 owns vendor-object cold reads, historical reconstruction, and policy materialization. FIET-907 may consume resulting evidence but owns no CEX sourcing or historical write path.
+This document is the operating contract for the final CEX Broker live/hot boundary. CEX owns current/live exchange acquisition and policy-neutral ClickHouse writes. Maker owns vendor-object cold reads, historical reconstruction, and policy materialization. Downstream consumers may use the resulting evidence but own no CEX sourcing or historical write path.
 
 ## Deployment identity
 

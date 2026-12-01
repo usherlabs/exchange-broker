@@ -163,7 +163,7 @@ and required production volume.
 
 Key env vars: `CEX_BROKER_ARCHIVE_ENABLED=true`, `CEX_BROKER_ARCHIVE_FORWARDER_URL`, `CEX_BROKER_ARCHIVE_DEAD_LETTER_PATH`, and `CEX_BROKER_DEPLOYMENT_ID`. The archive is disabled for every enable value except the exact string `true`. Production durability requires the dead-letter file to reside on persistent writable storage or a mounted volume; a container-local ephemeral path is not durable.
 
-Canonical replay capture for FIET-901/FIET-903 adds deployment-owned archive roles, capture bundles, four-feed collector configuration, deterministic checksums, conflict-blocking replay views, and mandatory legacy-to-canonical table migration before canonical-only deployment. Credential resolution remains environment-loaded broker first, request metadata second, and supported public fallback last. See [docs/canonical-market-data-replay.md](docs/canonical-market-data-replay.md) for the complete deployment and cutover contract.
+Canonical replay capture adds deployment-owned archive roles, capture bundles, four-feed collector configuration, deterministic checksums, conflict-blocking replay views, and mandatory legacy-to-canonical table migration before canonical-only deployment. Credential resolution remains environment-loaded broker first, request metadata second, and supported public fallback last. See [docs/canonical-market-data-replay.md](docs/canonical-market-data-replay.md) for the complete deployment and cutover contract.
 
 #### Wallet-authenticated exchanges
 
@@ -183,7 +183,7 @@ gRPC metadata uses the same parity interface: `api-key` carries the wallet addre
 
 Detection is automatic from CCXT `requiredCredentials`. A `dex: true` flag does not imply wallet auth; exchanges such as WOOFi Pro and Modetrade still use API keys.
 
-Create the delegated key at the exchange, restricted to trading where the exchange allows it. If an exchange offers no delegated key, do not configure a wallet's owner key for it; see [Scope and credential boundary](#scope-and-credential-boundary). Support for a delegated Derive account is [proposed](openspec/changes/add-derive-contract-orders/proposal.md) and not released.
+Create the delegated key at the exchange, restricted to trading where the exchange allows it. If an exchange offers no delegated key, do not configure a wallet's owner key for it; see [Scope and credential boundary](#scope-and-credential-boundary). Support for a delegated Derive account is [designed](openspec/changes/archive/2026-12-01-add-derive-contract-orders/proposal.md) but not implemented.
 
 Treat `API_SECRET` values for wallet exchanges as signing keys with the same operational security as API secrets.
 
@@ -330,7 +330,7 @@ Two capability-gated actions complement `Action.Call`:
 | `FetchMarketRules` | `16` | `loadMarkets` | Read typed spot execution constraints for one pair |
 | `Batch` | `17` | Action-specific | Execute an allowlisted sequence of read-only actions |
 
-`GetPerpConfigState` payload: optional `symbol`, optional `params` (JSON).
+`GetPerpConfigState` payload: optional `symbol`, optional `params` (JSON). CCXT's estimates for position fields the exchange leaves out, such as `liquidationPrice`, are not returned.
 
 `SetPerpConfigState` payload: `symbol`, `leverage`, optional `marginMode` (`cross` | `isolated`), optional `params`.
 
@@ -506,6 +506,7 @@ message ActionResponse {
 - `SetPerpConfigState` (15): Change leverage/margin configuration.
 - `FetchMarketRules` (16): Get `cex-market-rule-evidence/v1` for one active spot pair.
 - `Batch` (17): Execute up to 32 registry-approved read-only child actions sequentially, with a 256 KiB encoded request limit.
+- `ValidateAction` (18): Check an order, withdrawal or deposit-address request without acting on it.
 
 #### Order Book Call Methods
 
@@ -1035,18 +1036,12 @@ To extend coverage for another exchange response shape, add a mocked CCXT order 
 
 3. Metrics are pushed periodically to the configured endpoint; no database schema is created by the broker (handled by the collector/backend).
 
-**Local or Docker: OTLP → ClickHouse (no Prometheus)**  
-Use the included OpenTelemetry + ClickHouse stack so metrics go only to ClickHouse (no Prometheus exporter):
-
-- **Docker**: `docker compose -f docker-compose.otel.yaml up -d`, then set `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318` and start the broker.
-- **Config**: `otel/collector-config.yaml` (OTLP receiver → batch → ClickHouse exporter). See [otel/README.md](otel/README.md) for full instructions (Docker and local).
-
 ## 🏗️ Architecture
 
 ### Project Structure
 
 ```
-cex-broker/
+exchange-broker/
 ├── src/                    # Source code
 │   ├── cli.ts             # CLI entry point
 │   ├── client.dev.ts      # Development client
@@ -1059,15 +1054,10 @@ cex-broker/
 │   │   ├── grpc/          # Payload validation and status mapping
 │   │   └── logger.ts      # Logging configuration
 │   ├── index.ts           # Main broker class
-│   ├── proto/             # Generated protobuf types
-│   │   ├── cex_broker/    # Generated broker types
-│   │   ├── node.proto     # Service definition
-│   │   └── node.ts        # Type exports
+│   ├── proto/             # Service definition (types are generated here)
+│   │   └── node.proto
 │   ├── server.ts          # gRPC wiring only (delegates to handlers/)
 │   └── types.ts           # TypeScript type definitions
-├── proto/                 # Protocol buffer definitions
-│   ├── cexBroker/         # Legacy generated types
-│   └── node.proto         # Service definition
 ├── policy/                # Policy configuration
 │   └── policy.json        # Trading and withdrawal rules
 ├── scripts/               # Build scripts

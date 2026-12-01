@@ -78,7 +78,7 @@ The suite also contains a permanent source-surface regression check. It fails
 if removed write-mode, credential-policy, credential-profile, attestation, or
 smoke-secret controls return to executable code, workflows, or operator docs.
 
-## FIET-1014 CEX Proof A
+## CEX Proof A
 
 The ORDERBOOK gate uses the production `MarketDataCollector` and the same
 five-observation depth-100 tape for conservative and explicitly candidate-enabled

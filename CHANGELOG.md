@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `GetPerpConfigState` returns only position values the exchange reported. CCXT no
+  longer fills in missing ones, as it did in 0.4.0 and 0.5.0.
+
 ## 0.5.0
 
 - **BREAKING:** the npm package is renamed from `@usherlabs/cex-broker` to
@@ -17,6 +22,12 @@
   announced its shutdown.
 - `Call` accepts `withdraw` in CCXT's current form (`code, amount, address, params`)
   and still accepts the earlier form with a tag before params.
+- Recorded after release: CCXT now fills in position fields a venue leaves out, so
+  `GetPerpConfigState` may return estimates (for example `liquidationPrice`) in
+  0.4.0 and 0.5.0.
+- Recorded after release: withdrawing TRX on its own network must name `TRC20`,
+  not `TRX`. Withdrawals of memo currencies such as XRP and TON without `tag` in
+  `params` are refused before sending.
 
 ## 0.3.6
 

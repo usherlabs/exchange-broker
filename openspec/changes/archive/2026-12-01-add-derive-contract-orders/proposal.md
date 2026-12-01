@@ -1,3 +1,5 @@
+> **Archived 2026-12-01 with the CCXT upgrade complete (O1).** Derive accounts and contract orders (O2 to O7) are not implemented. Their requirements and tasks are in `deferred/` and are not in the main specs. To continue, start a new change from them; D1 to D5 still apply, and D6 and D7 are still unproven.
+
 ## Why
 
 A client that runs broker actions after one human approval cannot trade options or perpetuals on Derive through the broker: the pinned CCXT speaks Derive's retired API, an order cannot name one option, and an uncertain order cannot be found again. The broker should place these orders with a stored, trade-only session key, through the same CCXT interface it uses for every other venue.
