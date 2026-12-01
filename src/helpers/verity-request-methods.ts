@@ -407,17 +407,6 @@ export const VERITY_REQUEST_METHODS: Readonly<
 		"https://api.ox.fun/v3/deposit": "fetchDeposits",
 		"https://api.ox.fun/v3/withdrawal": "fetchWithdrawals",
 	},
-	coinex: {
-		"https://api.coinex.com/v2/assets/spot/balance": "fetchBalance",
-		"https://api.coinex.com/v2/assets/futures/balance": "fetchBalance",
-		"https://api.coinex.com/v2/assets/financial/balance": "fetchBalance",
-		"https://api.coinex.com/v2/assets/margin/balance": "fetchBalance",
-		"https://api.coinex.com/v2/assets/deposit-history": "fetchDeposits",
-		"https://api.coinex.com/v2/assets/withdraw": "withdraw",
-		"https://api.coinex.com/v2/assets/deposit-address": "fetchDepositAddress",
-		"https://api.coinex.com/v2/futures/position-funding-history":
-			"fetchFundingHistory",
-	},
 	woo: {
 		"https://api.woox.io/v1/asset/withdraw": "withdraw",
 		"https://api.woox.io/v3/balances": "fetchBalance",

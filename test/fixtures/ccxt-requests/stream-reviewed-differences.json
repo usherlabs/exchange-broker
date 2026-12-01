@@ -1,0 +1,498 @@
+{
+	"okx/orderbook": {
+		"reason": "OKX stream URLs moved from port 8443 to 443 in CCXT; path, frames and results are unchanged. Deployments must allow outbound port 443 to ws.okx.com.",
+		"after": {
+			"outcome": "ok",
+			"path": [
+				"/ws.okx.com:443/ws/v5/public"
+			],
+			"sent": [
+				{
+					"op": "subscribe",
+					"args": [
+						{
+							"channel": "books",
+							"instId": "ETH-USDT"
+						}
+					]
+				}
+			],
+			"rest": [],
+			"result": {
+				"bids": [
+					[
+						2500,
+						2
+					]
+				],
+				"asks": [
+					[
+						2502,
+						3
+					]
+				],
+				"timestamp": 1767225600000,
+				"datetime": "2026-01-01T00:00:00.000Z",
+				"nonce": 10,
+				"symbol": "ETH/USDT"
+			}
+		}
+	},
+	"okx/orderbook.limit": {
+		"reason": "OKX stream URLs moved from port 8443 to 443 in CCXT; path, frames and results are unchanged. Deployments must allow outbound port 443 to ws.okx.com.",
+		"after": {
+			"outcome": "ok",
+			"path": [
+				"/ws.okx.com:443/ws/v5/public"
+			],
+			"sent": [
+				{
+					"op": "login",
+					"args": [
+						{
+							"apiKey": "capture-key",
+							"passphrase": "capture-passphrase",
+							"timestamp": "1767225600",
+							"sign": "Psdwi6Vs3qa7dalWqfYLDLjXSF0VC0ckHwYSgf2g4oA="
+						}
+					]
+				},
+				{
+					"op": "subscribe",
+					"args": [
+						{
+							"channel": "books50-l2-tbt",
+							"instId": "ETH-USDT"
+						}
+					]
+				}
+			],
+			"rest": [],
+			"result": {
+				"bids": [
+					[
+						2500,
+						2
+					]
+				],
+				"asks": [
+					[
+						2502,
+						3
+					]
+				],
+				"timestamp": 1767225600000,
+				"datetime": "2026-01-01T00:00:00.000Z",
+				"nonce": 10,
+				"symbol": "ETH/USDT"
+			}
+		}
+	},
+	"okx/orderbook.unwatch": {
+		"reason": "OKX stream URLs moved from port 8443 to 443 in CCXT; path, frames and results are unchanged. Deployments must allow outbound port 443 to ws.okx.com.",
+		"after": {
+			"outcome": "ok",
+			"path": [
+				"/ws.okx.com:443/ws/v5/public"
+			],
+			"sent": [
+				{
+					"op": "subscribe",
+					"args": [
+						{
+							"channel": "books",
+							"instId": "ETH-USDT"
+						}
+					]
+				},
+				{
+					"op": "unsubscribe",
+					"args": [
+						{
+							"channel": "books",
+							"instId": "ETH-USDT"
+						}
+					]
+				}
+			],
+			"rest": [],
+			"result": true
+		}
+	},
+	"okx/ticker": {
+		"reason": "OKX stream URLs moved from port 8443 to 443 in CCXT; path, frames and results are unchanged. Deployments must allow outbound port 443 to ws.okx.com.",
+		"after": {
+			"outcome": "ok",
+			"path": [
+				"/ws.okx.com:443/ws/v5/public"
+			],
+			"sent": [
+				{
+					"op": "subscribe",
+					"args": [
+						{
+							"channel": "tickers",
+							"instId": "ETH-USDT"
+						}
+					]
+				}
+			],
+			"rest": [],
+			"result": {
+				"symbol": "ETH/USDT",
+				"timestamp": 1767225600000,
+				"datetime": "2026-01-01T00:00:00.000Z",
+				"high": 2510,
+				"low": 2480,
+				"bid": 2500,
+				"bidVolume": 1,
+				"ask": 2502,
+				"askVolume": 2,
+				"vwap": 2500,
+				"open": 2490,
+				"close": 2501,
+				"last": 2501,
+				"change": 11,
+				"percentage": 0.4417670682730923,
+				"average": 2495.5,
+				"baseVolume": 10,
+				"quoteVolume": 25000,
+				"info": {
+					"instType": "SPOT",
+					"instId": "ETH-USDT",
+					"last": "2501",
+					"lastSz": "1",
+					"askPx": "2502",
+					"askSz": "2",
+					"bidPx": "2500",
+					"bidSz": "1",
+					"open24h": "2490",
+					"high24h": "2510",
+					"low24h": "2480",
+					"volCcy24h": "25000",
+					"vol24h": "10",
+					"ts": "1767225600000"
+				}
+			}
+		}
+	},
+	"okx/ticker.unwatch": {
+		"reason": "OKX stream URLs moved from port 8443 to 443 in CCXT; path, frames and results are unchanged. Deployments must allow outbound port 443 to ws.okx.com.",
+		"after": {
+			"outcome": "ok",
+			"path": [
+				"/ws.okx.com:443/ws/v5/public"
+			],
+			"sent": [
+				{
+					"op": "subscribe",
+					"args": [
+						{
+							"channel": "tickers",
+							"instId": "ETH-USDT"
+						}
+					]
+				},
+				{
+					"op": "unsubscribe",
+					"args": [
+						{
+							"channel": "tickers",
+							"instId": "ETH-USDT"
+						}
+					]
+				}
+			],
+			"rest": [],
+			"result": true
+		}
+	},
+	"okx/trades": {
+		"reason": "OKX stream URLs moved from port 8443 to 443 in CCXT; path, frames and results are unchanged. Deployments must allow outbound port 443 to ws.okx.com.",
+		"after": {
+			"outcome": "ok",
+			"path": [
+				"/ws.okx.com:443/ws/v5/public"
+			],
+			"sent": [
+				{
+					"op": "subscribe",
+					"args": [
+						{
+							"channel": "trades",
+							"instId": "ETH-USDT"
+						}
+					]
+				}
+			],
+			"rest": [],
+			"result": [
+				{
+					"info": {
+						"instId": "ETH-USDT",
+						"tradeId": "7",
+						"px": "2501.5",
+						"sz": "0.4",
+						"side": "buy",
+						"ts": "1767225600000"
+					},
+					"timestamp": 1767225600000,
+					"datetime": "2026-01-01T00:00:00.000Z",
+					"symbol": "ETH/USDT",
+					"id": "7",
+					"side": "buy",
+					"price": 2501.5,
+					"amount": 0.4,
+					"cost": 1000.6,
+					"fee": {},
+					"fees": []
+				}
+			]
+		}
+	},
+	"okx/trades.unwatch": {
+		"reason": "OKX stream URLs moved from port 8443 to 443 in CCXT; path, frames and results are unchanged. Deployments must allow outbound port 443 to ws.okx.com.",
+		"after": {
+			"outcome": "ok",
+			"path": [
+				"/ws.okx.com:443/ws/v5/public"
+			],
+			"sent": [
+				{
+					"op": "subscribe",
+					"args": [
+						{
+							"channel": "trades",
+							"instId": "ETH-USDT"
+						}
+					]
+				},
+				{
+					"op": "unsubscribe",
+					"args": [
+						{
+							"channel": "trades",
+							"instId": "ETH-USDT"
+						}
+					]
+				}
+			],
+			"rest": [],
+			"result": true
+		}
+	},
+	"okx/ohlcv": {
+		"reason": "OKX stream URLs moved from port 8443 to 443 in CCXT; path, frames and results are unchanged. Deployments must allow outbound port 443 to ws.okx.com.",
+		"after": {
+			"outcome": "ok",
+			"path": [
+				"/ws.okx.com:443/ws/v5/business"
+			],
+			"sent": [
+				{
+					"op": "subscribe",
+					"args": [
+						{
+							"channel": "candle1m",
+							"instId": "ETH-USDT"
+						}
+					]
+				}
+			],
+			"rest": [],
+			"result": [
+				[
+					1767225600000,
+					1,
+					3,
+					0.5,
+					2,
+					10
+				]
+			]
+		}
+	},
+	"okx/ohlcv.unwatch": {
+		"reason": "OKX stream URLs moved from port 8443 to 443 in CCXT; path, frames and results are unchanged. Deployments must allow outbound port 443 to ws.okx.com.",
+		"after": {
+			"outcome": "ok",
+			"path": [
+				"/ws.okx.com:443/ws/v5/business"
+			],
+			"sent": [
+				{
+					"op": "subscribe",
+					"args": [
+						{
+							"channel": "candle1m",
+							"instId": "ETH-USDT"
+						}
+					]
+				},
+				{
+					"op": "unsubscribe",
+					"args": [
+						{
+							"channel": "candle1m",
+							"instId": "ETH-USDT"
+						}
+					]
+				}
+			],
+			"rest": [],
+			"result": true
+		}
+	},
+	"okx/balance": {
+		"reason": "OKX stream URLs moved from port 8443 to 443 in CCXT; path, frames and results are unchanged. Deployments must allow outbound port 443 to ws.okx.com.",
+		"after": {
+			"outcome": "ok",
+			"path": [
+				"/ws.okx.com:443/ws/v5/private"
+			],
+			"sent": [
+				{
+					"op": "login",
+					"args": [
+						{
+							"apiKey": "capture-key",
+							"passphrase": "capture-passphrase",
+							"timestamp": "1767225600",
+							"sign": "Psdwi6Vs3qa7dalWqfYLDLjXSF0VC0ckHwYSgf2g4oA="
+						}
+					]
+				},
+				{
+					"op": "subscribe",
+					"args": [
+						{
+							"channel": "account"
+						}
+					]
+				}
+			],
+			"rest": [],
+			"result": {
+				"info": {
+					"arg": {
+						"channel": "account"
+					},
+					"data": [
+						{
+							"uTime": "1767225600000",
+							"totalEq": "100",
+							"details": [
+								{
+									"ccy": "USDT",
+									"cashBal": "100",
+									"availBal": "90",
+									"availEq": "90",
+									"eq": "100",
+									"frozenBal": "10",
+									"ordFrozen": "10",
+									"uTime": "1767225600000"
+								}
+							]
+						}
+					]
+				},
+				"USDT": {
+					"free": 90,
+					"used": 10,
+					"total": 100
+				},
+				"timestamp": 1767225600000,
+				"datetime": "2026-01-01T00:00:00.000Z",
+				"free": {
+					"USDT": 90
+				},
+				"used": {
+					"USDT": 10
+				},
+				"total": {
+					"USDT": 100
+				}
+			}
+		}
+	},
+	"okx/orders": {
+		"reason": "OKX stream URLs moved from port 8443 to 443 in CCXT; path, frames and results are unchanged. Deployments must allow outbound port 443 to ws.okx.com.",
+		"after": {
+			"outcome": "ok",
+			"path": [
+				"/ws.okx.com:443/ws/v5/private"
+			],
+			"sent": [
+				{
+					"op": "login",
+					"args": [
+						{
+							"apiKey": "capture-key",
+							"passphrase": "capture-passphrase",
+							"timestamp": "1767225600",
+							"sign": "Psdwi6Vs3qa7dalWqfYLDLjXSF0VC0ckHwYSgf2g4oA="
+						}
+					]
+				},
+				{
+					"op": "subscribe",
+					"args": [
+						{
+							"channel": "orders",
+							"instId": "ETH-USDT",
+							"instType": "SPOT"
+						}
+					]
+				}
+			],
+			"rest": [],
+			"result": [
+				{
+					"info": {
+						"instType": "SPOT",
+						"instId": "ETH-USDT",
+						"ordId": "1",
+						"clOrdId": "c1",
+						"px": "2500",
+						"sz": "1",
+						"ordType": "limit",
+						"side": "buy",
+						"state": "live",
+						"accFillSz": "0",
+						"avgPx": "",
+						"fee": "0",
+						"feeCcy": "ETH",
+						"cTime": "1767225600000",
+						"uTime": "1767225600000"
+					},
+					"id": "1",
+					"clientOrderId": "c1",
+					"timestamp": 1767225600000,
+					"datetime": "2026-01-01T00:00:00.000Z",
+					"lastUpdateTimestamp": 1767225600000,
+					"symbol": "ETH/USDT",
+					"type": "limit",
+					"side": "buy",
+					"price": 2500,
+					"cost": 0,
+					"amount": 1,
+					"filled": 0,
+					"remaining": 1,
+					"status": "open",
+					"fee": {
+						"cost": 0,
+						"currency": "ETH"
+					},
+					"trades": [],
+					"reduceOnly": false,
+					"fees": [
+						{
+							"cost": 0,
+							"currency": "ETH"
+						}
+					]
+				}
+			]
+		}
+	}
+}

@@ -1,0 +1,1874 @@
+{
+	"binance/orderbook": {
+		"outcome": "ok",
+		"path": [
+			"/stream.binance.com:9443/ws/0"
+		],
+		"sent": [
+			{
+				"method": "SUBSCRIBE",
+				"params": [
+					"ethusdt@depth@100ms"
+				],
+				"id": 1
+			}
+		],
+		"rest": [
+			"GET https://api.binance.com/api/v3/depth?symbol=ETHUSDT&limit=1000"
+		],
+		"result": {
+			"bids": [
+				[
+					2500,
+					2
+				],
+				[
+					2499.5,
+					1
+				],
+				[
+					2499,
+					5
+				]
+			],
+			"asks": [
+				[
+					2502,
+					3
+				],
+				[
+					2503,
+					1
+				]
+			],
+			"timestamp": 1767225600000,
+			"datetime": "2026-01-01T00:00:00.000Z",
+			"nonce": 104,
+			"symbol": "ETH/USDT"
+		}
+	},
+	"binance/orderbook.limit": {
+		"outcome": "ok",
+		"path": [
+			"/stream.binance.com:9443/ws/0"
+		],
+		"sent": [
+			{
+				"method": "SUBSCRIBE",
+				"params": [
+					"ethusdt@depth@100ms"
+				],
+				"id": 1
+			}
+		],
+		"rest": [
+			"GET https://api.binance.com/api/v3/depth?symbol=ETHUSDT&limit=50"
+		],
+		"result": {
+			"bids": [
+				[
+					2500,
+					2
+				],
+				[
+					2499.5,
+					1
+				],
+				[
+					2499,
+					5
+				]
+			],
+			"asks": [
+				[
+					2502,
+					3
+				],
+				[
+					2503,
+					1
+				]
+			],
+			"timestamp": 1767225600000,
+			"datetime": "2026-01-01T00:00:00.000Z",
+			"nonce": 104,
+			"symbol": "ETH/USDT"
+		}
+	},
+	"binance/orderbook.unwatch": {
+		"outcome": "ok",
+		"path": [
+			"/stream.binance.com:9443/ws/0"
+		],
+		"sent": [
+			{
+				"method": "SUBSCRIBE",
+				"params": [
+					"ethusdt@depth@100ms"
+				],
+				"id": 1
+			},
+			{
+				"method": "UNSUBSCRIBE",
+				"params": [
+					"ethusdt@depth@100ms"
+				],
+				"id": 2
+			}
+		],
+		"rest": [
+			"GET https://api.binance.com/api/v3/depth?symbol=ETHUSDT&limit=1000"
+		],
+		"result": true
+	},
+	"binance/ticker": {
+		"outcome": "ok",
+		"path": [
+			"/stream.binance.com:9443/ws/0"
+		],
+		"sent": [
+			{
+				"method": "SUBSCRIBE",
+				"params": [
+					"ethusdt@miniTicker"
+				],
+				"id": 1
+			}
+		],
+		"rest": [],
+		"result": {
+			"symbol": "ETH/USDT",
+			"timestamp": 1767225600000,
+			"datetime": "2026-01-01T00:00:00.000Z",
+			"high": 2510,
+			"low": 2480,
+			"vwap": 2500,
+			"open": 2490,
+			"close": 2501,
+			"last": 2501,
+			"change": 11,
+			"percentage": 0.4417670682730923,
+			"average": 2495.5,
+			"baseVolume": 10,
+			"quoteVolume": 25000,
+			"info": {
+				"e": "24hrMiniTicker",
+				"E": 1767225600000,
+				"s": "ETHUSDT",
+				"c": "2501",
+				"o": "2490",
+				"h": "2510",
+				"l": "2480",
+				"v": "10",
+				"q": "25000"
+			}
+		}
+	},
+	"binance/ticker.unwatch": {
+		"outcome": "ok",
+		"path": [
+			"/stream.binance.com:9443/ws/0"
+		],
+		"sent": [
+			{
+				"method": "SUBSCRIBE",
+				"params": [
+					"ethusdt@miniTicker"
+				],
+				"id": 1
+			},
+			{
+				"method": "UNSUBSCRIBE",
+				"params": [
+					"ethusdt@miniTicker"
+				],
+				"id": 2
+			}
+		],
+		"rest": [],
+		"result": true
+	},
+	"binance/trades": {
+		"outcome": "ok",
+		"path": [
+			"/stream.binance.com:9443/ws/0"
+		],
+		"sent": [
+			{
+				"method": "SUBSCRIBE",
+				"params": [
+					"ethusdt@trade"
+				],
+				"id": 1
+			}
+		],
+		"rest": [],
+		"result": [
+			{
+				"info": {
+					"e": "trade",
+					"E": 1767225600000,
+					"s": "ETHUSDT",
+					"t": 7,
+					"p": "2501.5",
+					"q": "0.4",
+					"T": 1767225600000,
+					"m": true,
+					"M": true
+				},
+				"timestamp": 1767225600000,
+				"datetime": "2026-01-01T00:00:00.000Z",
+				"symbol": "ETH/USDT",
+				"id": "7",
+				"side": "sell",
+				"price": 2501.5,
+				"amount": 0.4,
+				"cost": 1000.6,
+				"fee": {},
+				"fees": []
+			}
+		]
+	},
+	"binance/trades.unwatch": {
+		"outcome": "ok",
+		"path": [
+			"/stream.binance.com:9443/ws/0"
+		],
+		"sent": [
+			{
+				"method": "SUBSCRIBE",
+				"params": [
+					"ethusdt@trade"
+				],
+				"id": 1
+			},
+			{
+				"method": "UNSUBSCRIBE",
+				"params": [
+					"ethusdt@trade"
+				],
+				"id": 2
+			}
+		],
+		"rest": [],
+		"result": true
+	},
+	"binance/ohlcv": {
+		"outcome": "ok",
+		"path": [
+			"/stream.binance.com:9443/ws/0"
+		],
+		"sent": [
+			{
+				"method": "SUBSCRIBE",
+				"params": [
+					"ethusdt@kline_1m"
+				],
+				"id": 1
+			}
+		],
+		"rest": [],
+		"result": [
+			[
+				1767225600000,
+				1,
+				3,
+				0.5,
+				2,
+				10
+			]
+		]
+	},
+	"binance/ohlcv.unwatch": {
+		"outcome": "ok",
+		"path": [
+			"/stream.binance.com:9443/ws/0"
+		],
+		"sent": [
+			{
+				"method": "SUBSCRIBE",
+				"params": [
+					"ethusdt@kline_1m"
+				],
+				"id": 1
+			},
+			{
+				"method": "UNSUBSCRIBE",
+				"params": [
+					"ethusdt@kline_1m"
+				],
+				"id": 2
+			}
+		],
+		"rest": [],
+		"result": true
+	},
+	"mexc/orderbook": {
+		"outcome": "ok",
+		"path": [
+			"/wbs-api.mexc.com/ws"
+		],
+		"sent": [
+			{
+				"method": "SUBSCRIPTION",
+				"params": [
+					"spot@public.aggre.depth.v3.api.pb@100ms@ETHUSDT"
+				]
+			}
+		],
+		"rest": [
+			"GET https://api.mexc.com/api/v3/depth?symbol=ETHUSDT"
+		],
+		"result": {
+			"bids": [
+				[
+					2500,
+					40
+				],
+				[
+					2499.5,
+					1
+				],
+				[
+					2498,
+					4
+				]
+			],
+			"asks": [
+				[
+					2502,
+					3
+				],
+				[
+					2503,
+					1
+				]
+			],
+			"nonce": 140,
+			"symbol": "ETH/USDT"
+		}
+	},
+	"mexc/orderbook.limit": {
+		"outcome": "ok",
+		"path": [
+			"/wbs-api.mexc.com/ws"
+		],
+		"sent": [
+			{
+				"method": "SUBSCRIPTION",
+				"params": [
+					"spot@public.aggre.depth.v3.api.pb@100ms@ETHUSDT"
+				]
+			}
+		],
+		"rest": [
+			"GET https://api.mexc.com/api/v3/depth?symbol=ETHUSDT"
+		],
+		"result": {
+			"bids": [
+				[
+					2500,
+					40
+				],
+				[
+					2499.5,
+					1
+				],
+				[
+					2498,
+					4
+				]
+			],
+			"asks": [
+				[
+					2502,
+					3
+				],
+				[
+					2503,
+					1
+				]
+			],
+			"nonce": 140,
+			"symbol": "ETH/USDT"
+		}
+	},
+	"mexc/orderbook.unwatch": {
+		"outcome": "ok",
+		"path": [
+			"/wbs-api.mexc.com/ws"
+		],
+		"sent": [
+			{
+				"method": "SUBSCRIPTION",
+				"params": [
+					"spot@public.aggre.depth.v3.api.pb@100ms@ETHUSDT"
+				]
+			},
+			{
+				"method": "UNSUBSCRIPTION",
+				"params": [
+					"spot@public.aggre.depth.v3.api.pb@100ms@ETHUSDT"
+				]
+			}
+		],
+		"rest": [
+			"GET https://api.mexc.com/api/v3/depth?symbol=ETHUSDT"
+		],
+		"result": null
+	},
+	"mexc/ticker": {
+		"outcome": "ok",
+		"path": [
+			"/wbs-api.mexc.com/ws"
+		],
+		"sent": [
+			{
+				"method": "SUBSCRIPTION",
+				"params": [
+					"spot@public.aggre.bookTicker.v3.api.pb@100ms@ETHUSDT"
+				]
+			}
+		],
+		"rest": [],
+		"result": {
+			"info": {
+				"bidPrice": "2500",
+				"bidQuantity": "1",
+				"askPrice": "2502",
+				"askQuantity": "2"
+			},
+			"symbol": "ETH/USDT",
+			"timestamp": 1767225600000,
+			"datetime": "2026-01-01T00:00:00.000Z",
+			"bid": 2500,
+			"bidVolume": 1,
+			"ask": 2502,
+			"askVolume": 2
+		}
+	},
+	"mexc/ticker.unwatch": {
+		"outcome": "ok",
+		"path": [
+			"/wbs-api.mexc.com/ws"
+		],
+		"sent": [
+			{
+				"method": "SUBSCRIPTION",
+				"params": [
+					"spot@public.aggre.bookTicker.v3.api.pb@100ms@ETHUSDT"
+				]
+			},
+			{
+				"method": "UNSUBSCRIPTION",
+				"params": [
+					"spot@public.aggre.bookTicker.v3.api.pb@100ms@ETHUSDT"
+				]
+			}
+		],
+		"rest": [],
+		"result": null
+	},
+	"mexc/trades": {
+		"outcome": "ok",
+		"path": [
+			"/wbs-api.mexc.com/ws"
+		],
+		"sent": [
+			{
+				"method": "SUBSCRIPTION",
+				"params": [
+					"spot@public.aggre.deals.v3.api.pb@100ms@ETHUSDT"
+				]
+			}
+		],
+		"rest": [],
+		"result": [
+			{
+				"info": {
+					"price": "2501.5",
+					"quantity": "0.4",
+					"tradeType": 1,
+					"time": "1767225600000"
+				},
+				"timestamp": 1767225600000,
+				"datetime": "2026-01-01T00:00:00.000Z",
+				"symbol": "ETH/USDT",
+				"side": "buy",
+				"takerOrMaker": "taker",
+				"price": 2501.5,
+				"amount": 0.4,
+				"cost": 1000.6,
+				"fee": {},
+				"fees": []
+			}
+		]
+	},
+	"mexc/trades.unwatch": {
+		"outcome": "ok",
+		"path": [
+			"/wbs-api.mexc.com/ws"
+		],
+		"sent": [
+			{
+				"method": "SUBSCRIPTION",
+				"params": [
+					"spot@public.aggre.deals.v3.api.pb@100ms@ETHUSDT"
+				]
+			},
+			{
+				"method": "UNSUBSCRIPTION",
+				"params": [
+					"spot@public.aggre.deals.v3.api.pb@100ms@ETHUSDT"
+				]
+			}
+		],
+		"rest": [],
+		"result": null
+	},
+	"mexc/ohlcv": {
+		"outcome": "ok",
+		"path": [
+			"/wbs-api.mexc.com/ws"
+		],
+		"sent": [
+			{
+				"method": "SUBSCRIPTION",
+				"params": [
+					"spot@public.kline.v3.api.pb@ETHUSDT@Min1"
+				]
+			}
+		],
+		"rest": [],
+		"result": [
+			[
+				1767225600000,
+				1,
+				3,
+				0.5,
+				2,
+				10
+			]
+		]
+	},
+	"mexc/ohlcv.unwatch": {
+		"outcome": "ok",
+		"path": [
+			"/wbs-api.mexc.com/ws"
+		],
+		"sent": [
+			{
+				"method": "SUBSCRIPTION",
+				"params": [
+					"spot@public.kline.v3.api.pb@ETHUSDT@Min1"
+				]
+			},
+			{
+				"method": "UNSUBSCRIPTION",
+				"params": [
+					"spot@public.kline.v3.api.pb@ETHUSDT@Min1"
+				]
+			}
+		],
+		"rest": [],
+		"result": null
+	},
+	"mexc/balance": {
+		"outcome": "ok",
+		"path": [
+			"/wbs-api.mexc.com/ws?listenKey=capture-listen-key"
+		],
+		"sent": [
+			{
+				"method": "SUBSCRIPTION",
+				"params": [
+					"spot@private.account.v3.api.pb"
+				]
+			}
+		],
+		"rest": [
+			"POST https://api.mexc.com/api/v3/userDataStream?timestamp=1767225600000&recvWindow=60000&signature=74746b2c3b941dc0b539bf5062e236cdb1dcec210e6ebb0e76f17fc449f48e13"
+		],
+		"result": {
+			"info": {
+				"vcoinName": "USDT",
+				"coinId": "u",
+				"balanceAmount": "90",
+				"balanceAmountChange": "-10",
+				"frozenAmount": "10",
+				"frozenAmountChange": "10",
+				"type": "ENTRUST_PLACE",
+				"time": "1767225600000"
+			},
+			"timestamp": 1767225600000,
+			"datetime": "2026-01-01T00:00:00.000Z",
+			"USDT": {
+				"free": 90,
+				"used": 10,
+				"total": 100
+			},
+			"free": {
+				"USDT": 90
+			},
+			"used": {
+				"USDT": 10
+			},
+			"total": {
+				"USDT": 100
+			}
+		}
+	},
+	"mexc/orders": {
+		"outcome": "ok",
+		"path": [
+			"/wbs-api.mexc.com/ws?listenKey=capture-listen-key"
+		],
+		"sent": [
+			{
+				"method": "SUBSCRIPTION",
+				"params": [
+					"spot@private.orders.v3.api.pb"
+				]
+			}
+		],
+		"rest": [
+			"POST https://api.mexc.com/api/v3/userDataStream?timestamp=1767225600000&recvWindow=60000&signature=74746b2c3b941dc0b539bf5062e236cdb1dcec210e6ebb0e76f17fc449f48e13"
+		],
+		"result": [
+			{
+				"id": "1",
+				"clientOrderId": "c1",
+				"timestamp": 1767225600000,
+				"datetime": "2026-01-01T00:00:00.000Z",
+				"lastTradeTimestamp": 1767225600000,
+				"status": "open",
+				"symbol": "ETH/USDT",
+				"type": "limit",
+				"timeInForce": "GTC",
+				"side": "buy",
+				"price": 2500,
+				"amount": 1,
+				"cost": 2500,
+				"filled": 0,
+				"remaining": 1,
+				"trades": [],
+				"info": {
+					"id": "1",
+					"clientId": "c1",
+					"price": "2500",
+					"quantity": "1",
+					"amount": "2500",
+					"avgPrice": "0",
+					"orderType": 1,
+					"tradeType": 1,
+					"isMaker": false,
+					"remainAmount": "2500",
+					"remainQuantity": "1",
+					"cumulativeQuantity": "0",
+					"cumulativeAmount": "0",
+					"status": 1,
+					"createTime": "1767225600000"
+				},
+				"fees": [],
+				"postOnly": false
+			}
+		]
+	},
+	"okx/orderbook": {
+		"outcome": "ok",
+		"path": [
+			"/ws.okx.com:8443/ws/v5/public"
+		],
+		"sent": [
+			{
+				"op": "subscribe",
+				"args": [
+					{
+						"channel": "books",
+						"instId": "ETH-USDT"
+					}
+				]
+			}
+		],
+		"rest": [],
+		"result": {
+			"bids": [
+				[
+					2500,
+					2
+				]
+			],
+			"asks": [
+				[
+					2502,
+					3
+				]
+			],
+			"timestamp": 1767225600000,
+			"datetime": "2026-01-01T00:00:00.000Z",
+			"nonce": 10,
+			"symbol": "ETH/USDT"
+		}
+	},
+	"okx/orderbook.limit": {
+		"outcome": "ok",
+		"path": [
+			"/ws.okx.com:8443/ws/v5/public"
+		],
+		"sent": [
+			{
+				"op": "login",
+				"args": [
+					{
+						"apiKey": "capture-key",
+						"passphrase": "capture-passphrase",
+						"timestamp": "1767225600",
+						"sign": "Psdwi6Vs3qa7dalWqfYLDLjXSF0VC0ckHwYSgf2g4oA="
+					}
+				]
+			},
+			{
+				"op": "subscribe",
+				"args": [
+					{
+						"channel": "books50-l2-tbt",
+						"instId": "ETH-USDT"
+					}
+				]
+			}
+		],
+		"rest": [],
+		"result": {
+			"bids": [
+				[
+					2500,
+					2
+				]
+			],
+			"asks": [
+				[
+					2502,
+					3
+				]
+			],
+			"timestamp": 1767225600000,
+			"datetime": "2026-01-01T00:00:00.000Z",
+			"nonce": 10,
+			"symbol": "ETH/USDT"
+		}
+	},
+	"okx/orderbook.unwatch": {
+		"outcome": "ok",
+		"path": [
+			"/ws.okx.com:8443/ws/v5/public"
+		],
+		"sent": [
+			{
+				"op": "subscribe",
+				"args": [
+					{
+						"channel": "books",
+						"instId": "ETH-USDT"
+					}
+				]
+			},
+			{
+				"op": "unsubscribe",
+				"args": [
+					{
+						"channel": "books",
+						"instId": "ETH-USDT"
+					}
+				]
+			}
+		],
+		"rest": [],
+		"result": true
+	},
+	"okx/ticker": {
+		"outcome": "ok",
+		"path": [
+			"/ws.okx.com:8443/ws/v5/public"
+		],
+		"sent": [
+			{
+				"op": "subscribe",
+				"args": [
+					{
+						"channel": "tickers",
+						"instId": "ETH-USDT"
+					}
+				]
+			}
+		],
+		"rest": [],
+		"result": {
+			"symbol": "ETH/USDT",
+			"timestamp": 1767225600000,
+			"datetime": "2026-01-01T00:00:00.000Z",
+			"high": 2510,
+			"low": 2480,
+			"bid": 2500,
+			"bidVolume": 1,
+			"ask": 2502,
+			"askVolume": 2,
+			"vwap": 2500,
+			"open": 2490,
+			"close": 2501,
+			"last": 2501,
+			"change": 11,
+			"percentage": 0.4417670682730923,
+			"average": 2495.5,
+			"baseVolume": 10,
+			"quoteVolume": 25000,
+			"info": {
+				"instType": "SPOT",
+				"instId": "ETH-USDT",
+				"last": "2501",
+				"lastSz": "1",
+				"askPx": "2502",
+				"askSz": "2",
+				"bidPx": "2500",
+				"bidSz": "1",
+				"open24h": "2490",
+				"high24h": "2510",
+				"low24h": "2480",
+				"volCcy24h": "25000",
+				"vol24h": "10",
+				"ts": "1767225600000"
+			}
+		}
+	},
+	"okx/ticker.unwatch": {
+		"outcome": "ok",
+		"path": [
+			"/ws.okx.com:8443/ws/v5/public"
+		],
+		"sent": [
+			{
+				"op": "subscribe",
+				"args": [
+					{
+						"channel": "tickers",
+						"instId": "ETH-USDT"
+					}
+				]
+			},
+			{
+				"op": "unsubscribe",
+				"args": [
+					{
+						"channel": "tickers",
+						"instId": "ETH-USDT"
+					}
+				]
+			}
+		],
+		"rest": [],
+		"result": true
+	},
+	"okx/trades": {
+		"outcome": "ok",
+		"path": [
+			"/ws.okx.com:8443/ws/v5/public"
+		],
+		"sent": [
+			{
+				"op": "subscribe",
+				"args": [
+					{
+						"channel": "trades",
+						"instId": "ETH-USDT"
+					}
+				]
+			}
+		],
+		"rest": [],
+		"result": [
+			{
+				"info": {
+					"instId": "ETH-USDT",
+					"tradeId": "7",
+					"px": "2501.5",
+					"sz": "0.4",
+					"side": "buy",
+					"ts": "1767225600000"
+				},
+				"timestamp": 1767225600000,
+				"datetime": "2026-01-01T00:00:00.000Z",
+				"symbol": "ETH/USDT",
+				"id": "7",
+				"side": "buy",
+				"price": 2501.5,
+				"amount": 0.4,
+				"cost": 1000.6,
+				"fee": {},
+				"fees": []
+			}
+		]
+	},
+	"okx/trades.unwatch": {
+		"outcome": "ok",
+		"path": [
+			"/ws.okx.com:8443/ws/v5/public"
+		],
+		"sent": [
+			{
+				"op": "subscribe",
+				"args": [
+					{
+						"channel": "trades",
+						"instId": "ETH-USDT"
+					}
+				]
+			},
+			{
+				"op": "unsubscribe",
+				"args": [
+					{
+						"channel": "trades",
+						"instId": "ETH-USDT"
+					}
+				]
+			}
+		],
+		"rest": [],
+		"result": true
+	},
+	"okx/ohlcv": {
+		"outcome": "ok",
+		"path": [
+			"/ws.okx.com:8443/ws/v5/business"
+		],
+		"sent": [
+			{
+				"op": "subscribe",
+				"args": [
+					{
+						"channel": "candle1m",
+						"instId": "ETH-USDT"
+					}
+				]
+			}
+		],
+		"rest": [],
+		"result": [
+			[
+				1767225600000,
+				1,
+				3,
+				0.5,
+				2,
+				10
+			]
+		]
+	},
+	"okx/ohlcv.unwatch": {
+		"outcome": "ok",
+		"path": [
+			"/ws.okx.com:8443/ws/v5/business"
+		],
+		"sent": [
+			{
+				"op": "subscribe",
+				"args": [
+					{
+						"channel": "candle1m",
+						"instId": "ETH-USDT"
+					}
+				]
+			},
+			{
+				"op": "unsubscribe",
+				"args": [
+					{
+						"channel": "candle1m",
+						"instId": "ETH-USDT"
+					}
+				]
+			}
+		],
+		"rest": [],
+		"result": true
+	},
+	"okx/balance": {
+		"outcome": "ok",
+		"path": [
+			"/ws.okx.com:8443/ws/v5/private"
+		],
+		"sent": [
+			{
+				"op": "login",
+				"args": [
+					{
+						"apiKey": "capture-key",
+						"passphrase": "capture-passphrase",
+						"timestamp": "1767225600",
+						"sign": "Psdwi6Vs3qa7dalWqfYLDLjXSF0VC0ckHwYSgf2g4oA="
+					}
+				]
+			},
+			{
+				"op": "subscribe",
+				"args": [
+					{
+						"channel": "account"
+					}
+				]
+			}
+		],
+		"rest": [],
+		"result": {
+			"info": {
+				"arg": {
+					"channel": "account"
+				},
+				"data": [
+					{
+						"uTime": "1767225600000",
+						"totalEq": "100",
+						"details": [
+							{
+								"ccy": "USDT",
+								"cashBal": "100",
+								"availBal": "90",
+								"availEq": "90",
+								"eq": "100",
+								"frozenBal": "10",
+								"ordFrozen": "10",
+								"uTime": "1767225600000"
+							}
+						]
+					}
+				]
+			},
+			"USDT": {
+				"free": 90,
+				"used": 10,
+				"total": 100
+			},
+			"timestamp": 1767225600000,
+			"datetime": "2026-01-01T00:00:00.000Z",
+			"free": {
+				"USDT": 90
+			},
+			"used": {
+				"USDT": 10
+			},
+			"total": {
+				"USDT": 100
+			}
+		}
+	},
+	"okx/orders": {
+		"outcome": "ok",
+		"path": [
+			"/ws.okx.com:8443/ws/v5/private"
+		],
+		"sent": [
+			{
+				"op": "login",
+				"args": [
+					{
+						"apiKey": "capture-key",
+						"passphrase": "capture-passphrase",
+						"timestamp": "1767225600",
+						"sign": "Psdwi6Vs3qa7dalWqfYLDLjXSF0VC0ckHwYSgf2g4oA="
+					}
+				]
+			},
+			{
+				"op": "subscribe",
+				"args": [
+					{
+						"channel": "orders",
+						"instId": "ETH-USDT",
+						"instType": "SPOT"
+					}
+				]
+			}
+		],
+		"rest": [],
+		"result": [
+			{
+				"info": {
+					"instType": "SPOT",
+					"instId": "ETH-USDT",
+					"ordId": "1",
+					"clOrdId": "c1",
+					"px": "2500",
+					"sz": "1",
+					"ordType": "limit",
+					"side": "buy",
+					"state": "live",
+					"accFillSz": "0",
+					"avgPx": "",
+					"fee": "0",
+					"feeCcy": "ETH",
+					"cTime": "1767225600000",
+					"uTime": "1767225600000"
+				},
+				"id": "1",
+				"clientOrderId": "c1",
+				"timestamp": 1767225600000,
+				"datetime": "2026-01-01T00:00:00.000Z",
+				"lastUpdateTimestamp": 1767225600000,
+				"symbol": "ETH/USDT",
+				"type": "limit",
+				"side": "buy",
+				"price": 2500,
+				"cost": 0,
+				"amount": 1,
+				"filled": 0,
+				"remaining": 1,
+				"status": "open",
+				"fee": {
+					"cost": 0,
+					"currency": "ETH"
+				},
+				"trades": [],
+				"reduceOnly": false,
+				"fees": [
+					{
+						"cost": 0,
+						"currency": "ETH"
+					}
+				]
+			}
+		]
+	},
+	"bybit/orderbook": {
+		"outcome": "ok",
+		"path": [
+			"/stream.bybit.com/v5/public/spot"
+		],
+		"sent": [
+			{
+				"op": "subscribe",
+				"req_id": 1,
+				"args": [
+					"orderbook.50.ETHUSDT"
+				]
+			}
+		],
+		"rest": [],
+		"result": {
+			"bids": [
+				[
+					2500,
+					2
+				]
+			],
+			"asks": [
+				[
+					2502,
+					3
+				]
+			],
+			"timestamp": 1767225600000,
+			"datetime": "2026-01-01T00:00:00.000Z",
+			"symbol": "ETH/USDT"
+		}
+	},
+	"bybit/orderbook.limit": {
+		"outcome": "ok",
+		"path": [
+			"/stream.bybit.com/v5/public/spot"
+		],
+		"sent": [
+			{
+				"op": "subscribe",
+				"req_id": 1,
+				"args": [
+					"orderbook.50.ETHUSDT"
+				]
+			}
+		],
+		"rest": [],
+		"result": {
+			"bids": [
+				[
+					2500,
+					2
+				]
+			],
+			"asks": [
+				[
+					2502,
+					3
+				]
+			],
+			"timestamp": 1767225600000,
+			"datetime": "2026-01-01T00:00:00.000Z",
+			"symbol": "ETH/USDT"
+		}
+	},
+	"bybit/orderbook.unwatch": {
+		"outcome": "ok",
+		"path": [
+			"/stream.bybit.com/v5/public/spot"
+		],
+		"sent": [
+			{
+				"op": "subscribe",
+				"req_id": 1,
+				"args": [
+					"orderbook.50.ETHUSDT"
+				]
+			},
+			{
+				"op": "unsubscribe",
+				"req_id": 2,
+				"args": [
+					"orderbook.50.ETHUSDT"
+				]
+			}
+		],
+		"rest": [],
+		"result": true
+	},
+	"bybit/ticker": {
+		"outcome": "ok",
+		"path": [
+			"/stream.bybit.com/v5/public/spot"
+		],
+		"sent": [
+			{
+				"op": "subscribe",
+				"req_id": 1,
+				"args": [
+					"tickers.ETHUSDT"
+				]
+			}
+		],
+		"rest": [],
+		"result": {
+			"symbol": "ETH/USDT",
+			"timestamp": 1767225600000,
+			"datetime": "2026-01-01T00:00:00.000Z",
+			"high": 2510,
+			"low": 2480,
+			"vwap": 2500,
+			"open": 2490,
+			"close": 2501,
+			"last": 2501,
+			"change": 11,
+			"percentage": 1,
+			"average": 2495.5,
+			"baseVolume": 10,
+			"quoteVolume": 25000,
+			"info": {
+				"symbol": "ETHUSDT",
+				"lastPrice": "2501",
+				"highPrice24h": "2510",
+				"lowPrice24h": "2480",
+				"prevPrice24h": "2490",
+				"volume24h": "10",
+				"turnover24h": "25000",
+				"price24hPcnt": "0.01"
+			}
+		}
+	},
+	"bybit/ticker.unwatch": {
+		"outcome": "ok",
+		"path": [
+			"/stream.bybit.com/v5/public/spot"
+		],
+		"sent": [
+			{
+				"op": "subscribe",
+				"req_id": 1,
+				"args": [
+					"tickers.ETHUSDT"
+				]
+			},
+			{
+				"op": "unsubscribe",
+				"req_id": 2,
+				"args": [
+					"tickers.ETHUSDT"
+				]
+			}
+		],
+		"rest": [],
+		"result": true
+	},
+	"bybit/trades": {
+		"outcome": "ok",
+		"path": [
+			"/stream.bybit.com/v5/public/spot"
+		],
+		"sent": [
+			{
+				"op": "subscribe",
+				"req_id": 1,
+				"args": [
+					"publicTrade.ETHUSDT"
+				]
+			}
+		],
+		"rest": [],
+		"result": [
+			{
+				"id": "7",
+				"info": {
+					"T": 1767225600000,
+					"s": "ETHUSDT",
+					"S": "Buy",
+					"v": "0.4",
+					"p": "2501.5",
+					"i": "7",
+					"BT": false
+				},
+				"timestamp": 1767225600000,
+				"datetime": "2026-01-01T00:00:00.000Z",
+				"symbol": "ETH/USDT",
+				"side": "buy",
+				"price": 2501.5,
+				"amount": 0.4,
+				"cost": 1000.6,
+				"fee": {},
+				"fees": []
+			}
+		]
+	},
+	"bybit/trades.unwatch": {
+		"outcome": "ok",
+		"path": [
+			"/stream.bybit.com/v5/public/spot"
+		],
+		"sent": [
+			{
+				"op": "subscribe",
+				"req_id": 1,
+				"args": [
+					"publicTrade.ETHUSDT"
+				]
+			},
+			{
+				"op": "unsubscribe",
+				"req_id": 2,
+				"args": [
+					"publicTrade.ETHUSDT"
+				]
+			}
+		],
+		"rest": [],
+		"result": true
+	},
+	"bybit/ohlcv": {
+		"outcome": "ok",
+		"path": [
+			"/stream.bybit.com/v5/public/spot"
+		],
+		"sent": [
+			{
+				"op": "subscribe",
+				"req_id": 1,
+				"args": [
+					"kline.1.ETHUSDT"
+				],
+				"callerMethodName": "watchOHLCV"
+			}
+		],
+		"rest": [],
+		"result": [
+			[
+				1767225600000,
+				1,
+				3,
+				0.5,
+				2,
+				10
+			]
+		]
+	},
+	"bybit/ohlcv.unwatch": {
+		"outcome": "ok",
+		"path": [
+			"/stream.bybit.com/v5/public/spot"
+		],
+		"sent": [
+			{
+				"op": "subscribe",
+				"req_id": 1,
+				"args": [
+					"kline.1.ETHUSDT"
+				],
+				"callerMethodName": "watchOHLCV"
+			},
+			{
+				"op": "unsubscribe",
+				"req_id": 2,
+				"args": [
+					"kline.1.ETHUSDT"
+				],
+				"callerMethodName": "watchOHLCV"
+			}
+		],
+		"rest": [],
+		"result": true
+	},
+	"bybit/balance": {
+		"outcome": "timeout",
+		"path": [
+			"/stream.bybit.com/v5/private"
+		],
+		"sent": [
+			{
+				"op": "auth",
+				"args": [
+					"capture-key",
+					"1767225610000",
+					"c89aa45ab37c19a903ba86811b1830989da13ab4bbcd924e5f47676e42a7d187"
+				]
+			},
+			{
+				"op": "subscribe",
+				"req_id": 1,
+				"args": [
+					"wallet"
+				]
+			}
+		],
+		"rest": [
+			"GET https://api.bybit.com/v5/account/info?",
+			"GET https://api.bybit.com/v5/user/query-api?"
+		]
+	},
+	"bybit/orders": {
+		"outcome": "ok",
+		"path": [
+			"/stream.bybit.com/v5/private"
+		],
+		"sent": [
+			{
+				"op": "auth",
+				"args": [
+					"capture-key",
+					"1767225610000",
+					"c89aa45ab37c19a903ba86811b1830989da13ab4bbcd924e5f47676e42a7d187"
+				]
+			},
+			{
+				"op": "subscribe",
+				"req_id": 1,
+				"args": [
+					"order"
+				]
+			}
+		],
+		"rest": [
+			"GET https://api.bybit.com/v5/account/info?",
+			"GET https://api.bybit.com/v5/user/query-api?"
+		],
+		"result": [
+			{
+				"info": {
+					"category": "spot",
+					"symbol": "ETHUSDT",
+					"orderId": "1",
+					"orderLinkId": "c1",
+					"side": "Buy",
+					"orderStatus": "New",
+					"orderType": "Limit",
+					"price": "2500",
+					"qty": "1",
+					"leavesQty": "1",
+					"cumExecQty": "0",
+					"cumExecValue": "0",
+					"cumExecFee": "0",
+					"avgPrice": "",
+					"timeInForce": "GTC",
+					"createdTime": "1767225600000",
+					"updatedTime": "1767225600000"
+				},
+				"id": "1",
+				"clientOrderId": "c1",
+				"timestamp": 1767225600000,
+				"datetime": "2026-01-01T00:00:00.000Z",
+				"lastTradeTimestamp": 1767225600000,
+				"lastUpdateTimestamp": 1767225600000,
+				"symbol": "ETH/USDT",
+				"type": "limit",
+				"timeInForce": "GTC",
+				"postOnly": false,
+				"side": "buy",
+				"price": 2500,
+				"amount": 1,
+				"cost": 0,
+				"filled": 0,
+				"remaining": 1,
+				"status": "open",
+				"trades": [],
+				"fees": []
+			}
+		]
+	},
+	"hyperliquid/orderbook": {
+		"outcome": "ok",
+		"path": [
+			"/api.hyperliquid.xyz/ws"
+		],
+		"sent": [
+			{
+				"method": "subscribe",
+				"subscription": {
+					"type": "l2Book",
+					"coin": "ETH"
+				}
+			}
+		],
+		"rest": [],
+		"result": {
+			"bids": [
+				[
+					2500,
+					2
+				]
+			],
+			"asks": [
+				[
+					2502,
+					3
+				]
+			],
+			"timestamp": 1767225600000,
+			"datetime": "2026-01-01T00:00:00.000Z",
+			"symbol": "ETH/USDC:USDC"
+		}
+	},
+	"hyperliquid/orderbook.limit": {
+		"outcome": "ok",
+		"path": [
+			"/api.hyperliquid.xyz/ws"
+		],
+		"sent": [
+			{
+				"method": "subscribe",
+				"subscription": {
+					"type": "l2Book",
+					"coin": "ETH"
+				}
+			}
+		],
+		"rest": [],
+		"result": {
+			"bids": [
+				[
+					2500,
+					2
+				]
+			],
+			"asks": [
+				[
+					2502,
+					3
+				]
+			],
+			"timestamp": 1767225600000,
+			"datetime": "2026-01-01T00:00:00.000Z",
+			"symbol": "ETH/USDC:USDC"
+		}
+	},
+	"hyperliquid/orderbook.unwatch": {
+		"outcome": "ok",
+		"path": [
+			"/api.hyperliquid.xyz/ws"
+		],
+		"sent": [
+			{
+				"method": "subscribe",
+				"subscription": {
+					"type": "l2Book",
+					"coin": "ETH"
+				}
+			},
+			{
+				"id": "1767225600000",
+				"method": "unsubscribe",
+				"subscription": {
+					"type": "l2Book",
+					"coin": "ETH"
+				}
+			}
+		],
+		"rest": [],
+		"result": true
+	},
+	"hyperliquid/ticker": {
+		"outcome": "ok",
+		"path": [
+			"/api.hyperliquid.xyz/ws"
+		],
+		"sent": [
+			{
+				"method": "subscribe",
+				"subscription": {
+					"type": "activeAssetCtx",
+					"coin": "ETH"
+				}
+			}
+		],
+		"rest": [],
+		"result": {
+			"symbol": "ETH/USDC:USDC",
+			"previousClose": 2490,
+			"close": 2501,
+			"last": 2501,
+			"quoteVolume": 25000,
+			"info": {
+				"dayNtlVlm": "25000",
+				"prevDayPx": "2490",
+				"markPx": "2501",
+				"midPx": "2501",
+				"funding": "0.0001",
+				"openInterest": "5",
+				"oraclePx": "2501"
+			}
+		}
+	},
+	"hyperliquid/ticker.unwatch": {
+		"outcome": "ok",
+		"path": [
+			"/api.hyperliquid.xyz/ws"
+		],
+		"sent": [
+			{
+				"method": "subscribe",
+				"subscription": {
+					"type": "activeAssetCtx",
+					"coin": "ETH"
+				}
+			},
+			{
+				"method": "unsubscribe",
+				"subscription": {
+					"type": "activeAssetCtx",
+					"coin": "ETH"
+				}
+			}
+		],
+		"rest": [],
+		"result": true
+	},
+	"hyperliquid/trades": {
+		"outcome": "ok",
+		"path": [
+			"/api.hyperliquid.xyz/ws"
+		],
+		"sent": [
+			{
+				"method": "subscribe",
+				"subscription": {
+					"type": "trades",
+					"coin": "ETH"
+				}
+			}
+		],
+		"rest": [],
+		"result": [
+			{
+				"info": {
+					"coin": "ETH",
+					"side": "B",
+					"px": "2501.5",
+					"sz": "0.4",
+					"time": 1767225600000,
+					"hash": "0x1",
+					"tid": 7,
+					"users": [
+						"0x00000000000000000000000000000000000000b2",
+						"0x00000000000000000000000000000000000000b2"
+					]
+				},
+				"timestamp": 1767225600000,
+				"datetime": "2026-01-01T00:00:00.000Z",
+				"symbol": "ETH/USDC:USDC",
+				"id": "7",
+				"side": "buy",
+				"price": 2501.5,
+				"amount": 0.4,
+				"cost": 1000.6,
+				"fee": {},
+				"fees": []
+			}
+		]
+	},
+	"hyperliquid/trades.unwatch": {
+		"outcome": "ok",
+		"path": [
+			"/api.hyperliquid.xyz/ws"
+		],
+		"sent": [
+			{
+				"method": "subscribe",
+				"subscription": {
+					"type": "trades",
+					"coin": "ETH"
+				}
+			},
+			{
+				"method": "unsubscribe",
+				"subscription": {
+					"type": "trades",
+					"coin": "ETH"
+				}
+			}
+		],
+		"rest": [],
+		"result": true
+	},
+	"hyperliquid/ohlcv": {
+		"outcome": "ok",
+		"path": [
+			"/api.hyperliquid.xyz/ws"
+		],
+		"sent": [
+			{
+				"method": "subscribe",
+				"subscription": {
+					"type": "candle",
+					"coin": "ETH",
+					"interval": "1m"
+				}
+			}
+		],
+		"rest": [],
+		"result": [
+			[
+				1767225600000,
+				1,
+				3,
+				0.5,
+				2,
+				10
+			]
+		]
+	},
+	"hyperliquid/ohlcv.unwatch": {
+		"outcome": "ok",
+		"path": [
+			"/api.hyperliquid.xyz/ws"
+		],
+		"sent": [
+			{
+				"method": "subscribe",
+				"subscription": {
+					"type": "candle",
+					"coin": "ETH",
+					"interval": "1m"
+				}
+			},
+			{
+				"method": "unsubscribe",
+				"subscription": {
+					"type": "candle",
+					"coin": "ETH",
+					"interval": "1m"
+				}
+			}
+		],
+		"rest": [],
+		"result": true
+	},
+	"hyperliquid/balance": {
+		"outcome": "ok",
+		"path": [
+			"/api.hyperliquid.xyz/ws"
+		],
+		"sent": [
+			{
+				"method": "subscribe",
+				"subscription": {
+					"type": "clearinghouseState",
+					"user": "0x00000000000000000000000000000000000000b2"
+				}
+			}
+		],
+		"rest": [
+			"POST https://api.hyperliquid.xyz/info"
+		],
+		"result": {
+			"USDC": {
+				"free": 90,
+				"used": 10,
+				"total": 100
+			},
+			"info": {
+				"marginSummary": {
+					"accountValue": "100",
+					"totalMarginUsed": "10",
+					"totalNtlPos": "0",
+					"totalRawUsd": "100"
+				},
+				"crossMarginSummary": {
+					"accountValue": "100",
+					"totalMarginUsed": "10"
+				},
+				"withdrawable": "90",
+				"assetPositions": [],
+				"time": 1767225600000
+			},
+			"timestamp": 1767225600000,
+			"datetime": "2026-01-01T00:00:00.000Z",
+			"free": {
+				"USDC": 90
+			},
+			"used": {
+				"USDC": 10
+			},
+			"total": {
+				"USDC": 100
+			}
+		}
+	},
+	"hyperliquid/orders": {
+		"outcome": "ok",
+		"path": [
+			"/api.hyperliquid.xyz/ws"
+		],
+		"sent": [
+			{
+				"method": "subscribe",
+				"subscription": {
+					"type": "orderUpdates",
+					"user": "0x00000000000000000000000000000000000000b2"
+				}
+			}
+		],
+		"rest": [],
+		"result": [
+			{
+				"info": {
+					"order": {
+						"coin": "ETH",
+						"side": "B",
+						"limitPx": "2500",
+						"sz": "1",
+						"oid": 1,
+						"timestamp": 1767225600000,
+						"origSz": "1",
+						"cloid": null
+					},
+					"status": "open",
+					"statusTimestamp": 1767225600000
+				},
+				"id": "1",
+				"timestamp": 1767225600000,
+				"datetime": "2026-01-01T00:00:00.000Z",
+				"lastUpdateTimestamp": 1767225600000,
+				"symbol": "ETH/USDC:USDC",
+				"side": "buy",
+				"price": 2500,
+				"amount": 1,
+				"cost": 0,
+				"filled": 0,
+				"remaining": 1,
+				"status": "open",
+				"trades": [],
+				"fees": []
+			}
+		]
+	}
+}

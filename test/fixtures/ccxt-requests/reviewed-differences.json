@@ -1,0 +1,549 @@
+{
+	"binance/call.withdraw.positional-tag": {
+		"reason": "An empty tag is left out instead of being sent as an empty or null field; the network, amount and address are unchanged.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.binance.com/sapi/v1/capital/withdraw/apply",
+					"headers": {
+						"content-type": "application/x-www-form-urlencoded",
+						"x-mbx-apikey": "capture-key"
+					},
+					"body": "timestamp=1767225600000&coin=USDT&address=0x00000000000000000000000000000000000000a1&network=ETH&amount=12.5&recvWindow=60000&signature=c3cc035c4c2cf973484bcecc7fbaec0613086483684af1337b7a096d9a527dce"
+				}
+			]
+		}
+	},
+	"mexc/call.withdraw.positional-tag": {
+		"reason": "An empty tag is left out instead of being sent as an empty or null field; the network, amount and address are unchanged.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.mexc.com/api/v3/capital/withdraw?coin=USDT&address=0x00000000000000000000000000000000000000a1&amount=12.5&netWork=ETH&timestamp=1767225600000&recvWindow=60000&signature=1796d3f07fc4a3c4d51f2217ff71a16c5351c963cd0abd6211fb4cfc28e2750e",
+					"headers": {
+						"content-type": "application/json",
+						"source": "CCXT",
+						"x-mexc-apikey": "capture-key"
+					}
+				}
+			]
+		}
+	},
+	"okx/withdraw.ETH": {
+		"reason": "CCXT no longer refuses an OKX withdrawal that has no fee. The doubled chain id is unchanged (see okx/withdraw.fee.*). The broker configures no OKX passphrase, so CCXT refuses this call before sending outside this capture.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "GET",
+					"url": "https://www.okx.com/api/v5/asset/currencies",
+					"headers": {
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "ccSMoXG4fc6w8jmsR3CGkySYJmJ4c2/TcGb6V0kYgOU=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					}
+				},
+				{
+					"method": "POST",
+					"url": "https://www.okx.com/api/v5/asset/withdrawal",
+					"headers": {
+						"content-type": "application/json",
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "e8sdZa0JKyc0Uwu0vQBE3oAAhH6ewRX1MjeXm4pnWyQ=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					},
+					"body": "{\"ccy\":\"USDT\",\"toAddr\":\"0x00000000000000000000000000000000000000a1\",\"dest\":\"4\",\"amt\":\"12.5\",\"chain\":\"USDT-USDT-ERC20\"}"
+				}
+			]
+		}
+	},
+	"okx/withdraw.ERC20": {
+		"reason": "CCXT no longer refuses an OKX withdrawal that has no fee. The doubled chain id is unchanged (see okx/withdraw.fee.*). The broker configures no OKX passphrase, so CCXT refuses this call before sending outside this capture.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "GET",
+					"url": "https://www.okx.com/api/v5/asset/currencies",
+					"headers": {
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "ccSMoXG4fc6w8jmsR3CGkySYJmJ4c2/TcGb6V0kYgOU=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					}
+				},
+				{
+					"method": "POST",
+					"url": "https://www.okx.com/api/v5/asset/withdrawal",
+					"headers": {
+						"content-type": "application/json",
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "e8sdZa0JKyc0Uwu0vQBE3oAAhH6ewRX1MjeXm4pnWyQ=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					},
+					"body": "{\"ccy\":\"USDT\",\"toAddr\":\"0x00000000000000000000000000000000000000a1\",\"dest\":\"4\",\"amt\":\"12.5\",\"chain\":\"USDT-USDT-ERC20\"}"
+				}
+			]
+		}
+	},
+	"okx/withdraw.BSC": {
+		"reason": "CCXT no longer refuses an OKX withdrawal that has no fee. The doubled chain id is unchanged (see okx/withdraw.fee.*). The broker configures no OKX passphrase, so CCXT refuses this call before sending outside this capture.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "GET",
+					"url": "https://www.okx.com/api/v5/asset/currencies",
+					"headers": {
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "ccSMoXG4fc6w8jmsR3CGkySYJmJ4c2/TcGb6V0kYgOU=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					}
+				},
+				{
+					"method": "POST",
+					"url": "https://www.okx.com/api/v5/asset/withdrawal",
+					"headers": {
+						"content-type": "application/json",
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "54ZY40pBw8Kp6yvkTus2D3KyJGFwXIWXn9aj5mw+GXE=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					},
+					"body": "{\"ccy\":\"USDT\",\"toAddr\":\"0x00000000000000000000000000000000000000a1\",\"dest\":\"4\",\"amt\":\"12.5\",\"chain\":\"USDT-USDT-BSC\"}"
+				}
+			]
+		}
+	},
+	"okx/withdraw.BEP20": {
+		"reason": "CCXT no longer refuses an OKX withdrawal that has no fee. The doubled chain id is unchanged (see okx/withdraw.fee.*). The broker configures no OKX passphrase, so CCXT refuses this call before sending outside this capture.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "GET",
+					"url": "https://www.okx.com/api/v5/asset/currencies",
+					"headers": {
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "ccSMoXG4fc6w8jmsR3CGkySYJmJ4c2/TcGb6V0kYgOU=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					}
+				},
+				{
+					"method": "POST",
+					"url": "https://www.okx.com/api/v5/asset/withdrawal",
+					"headers": {
+						"content-type": "application/json",
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "54ZY40pBw8Kp6yvkTus2D3KyJGFwXIWXn9aj5mw+GXE=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					},
+					"body": "{\"ccy\":\"USDT\",\"toAddr\":\"0x00000000000000000000000000000000000000a1\",\"dest\":\"4\",\"amt\":\"12.5\",\"chain\":\"USDT-USDT-BSC\"}"
+				}
+			]
+		}
+	},
+	"okx/withdraw.BNB": {
+		"reason": "CCXT no longer refuses an OKX withdrawal that has no fee. The doubled chain id is unchanged (see okx/withdraw.fee.*). The broker configures no OKX passphrase, so CCXT refuses this call before sending outside this capture.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "GET",
+					"url": "https://www.okx.com/api/v5/asset/currencies",
+					"headers": {
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "ccSMoXG4fc6w8jmsR3CGkySYJmJ4c2/TcGb6V0kYgOU=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					}
+				},
+				{
+					"method": "POST",
+					"url": "https://www.okx.com/api/v5/asset/withdrawal",
+					"headers": {
+						"content-type": "application/json",
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "54ZY40pBw8Kp6yvkTus2D3KyJGFwXIWXn9aj5mw+GXE=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					},
+					"body": "{\"ccy\":\"USDT\",\"toAddr\":\"0x00000000000000000000000000000000000000a1\",\"dest\":\"4\",\"amt\":\"12.5\",\"chain\":\"USDT-USDT-BSC\"}"
+				}
+			]
+		}
+	},
+	"okx/withdraw.ARB": {
+		"reason": "CCXT no longer refuses an OKX withdrawal that has no fee. The doubled chain id is unchanged (see okx/withdraw.fee.*). The broker configures no OKX passphrase, so CCXT refuses this call before sending outside this capture.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "GET",
+					"url": "https://www.okx.com/api/v5/asset/currencies",
+					"headers": {
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "ccSMoXG4fc6w8jmsR3CGkySYJmJ4c2/TcGb6V0kYgOU=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					}
+				},
+				{
+					"method": "POST",
+					"url": "https://www.okx.com/api/v5/asset/withdrawal",
+					"headers": {
+						"content-type": "application/json",
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "iH4DDD3I/9PZ/JVh4rVnRZmq34iug0Vs2qeQlvOc410=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					},
+					"body": "{\"ccy\":\"USDT\",\"toAddr\":\"0x00000000000000000000000000000000000000a1\",\"dest\":\"4\",\"amt\":\"12.5\",\"chain\":\"USDT-USDT-Arbitrum One\"}"
+				}
+			]
+		}
+	},
+	"okx/withdraw.ARBITRUM": {
+		"reason": "CCXT no longer refuses an OKX withdrawal that has no fee. The doubled chain id is unchanged (see okx/withdraw.fee.*). The broker configures no OKX passphrase, so CCXT refuses this call before sending outside this capture.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "GET",
+					"url": "https://www.okx.com/api/v5/asset/currencies",
+					"headers": {
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "ccSMoXG4fc6w8jmsR3CGkySYJmJ4c2/TcGb6V0kYgOU=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					}
+				},
+				{
+					"method": "POST",
+					"url": "https://www.okx.com/api/v5/asset/withdrawal",
+					"headers": {
+						"content-type": "application/json",
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "iH4DDD3I/9PZ/JVh4rVnRZmq34iug0Vs2qeQlvOc410=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					},
+					"body": "{\"ccy\":\"USDT\",\"toAddr\":\"0x00000000000000000000000000000000000000a1\",\"dest\":\"4\",\"amt\":\"12.5\",\"chain\":\"USDT-USDT-Arbitrum One\"}"
+				}
+			]
+		}
+	},
+	"okx/withdraw.MATIC": {
+		"reason": "CCXT no longer refuses an OKX withdrawal that has no fee. The doubled chain id is unchanged (see okx/withdraw.fee.*). The broker configures no OKX passphrase, so CCXT refuses this call before sending outside this capture.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "GET",
+					"url": "https://www.okx.com/api/v5/asset/currencies",
+					"headers": {
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "ccSMoXG4fc6w8jmsR3CGkySYJmJ4c2/TcGb6V0kYgOU=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					}
+				},
+				{
+					"method": "POST",
+					"url": "https://www.okx.com/api/v5/asset/withdrawal",
+					"headers": {
+						"content-type": "application/json",
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "NZpkDAB6B9hVquzPd4LXi67wnGju1nSJ4TETVLjUhmM=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					},
+					"body": "{\"ccy\":\"USDT\",\"toAddr\":\"0x00000000000000000000000000000000000000a1\",\"dest\":\"4\",\"amt\":\"12.5\",\"chain\":\"USDT-USDT-Polygon\"}"
+				}
+			]
+		}
+	},
+	"okx/withdraw.OP": {
+		"reason": "CCXT no longer refuses an OKX withdrawal that has no fee. The doubled chain id is unchanged (see okx/withdraw.fee.*). The broker configures no OKX passphrase, so CCXT refuses this call before sending outside this capture.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "GET",
+					"url": "https://www.okx.com/api/v5/asset/currencies",
+					"headers": {
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "ccSMoXG4fc6w8jmsR3CGkySYJmJ4c2/TcGb6V0kYgOU=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					}
+				},
+				{
+					"method": "POST",
+					"url": "https://www.okx.com/api/v5/asset/withdrawal",
+					"headers": {
+						"content-type": "application/json",
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "O5uQbP2Jl+a8rC+ffss3KGb1eVDQvD6fUEgLTWRKQoc=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					},
+					"body": "{\"ccy\":\"USDT\",\"toAddr\":\"0x00000000000000000000000000000000000000a1\",\"dest\":\"4\",\"amt\":\"12.5\",\"chain\":\"USDT-USDT-Optimism\"}"
+				}
+			]
+		}
+	},
+	"okx/withdraw.TRC20": {
+		"reason": "CCXT no longer refuses an OKX withdrawal that has no fee. The doubled chain id is unchanged (see okx/withdraw.fee.*). The broker configures no OKX passphrase, so CCXT refuses this call before sending outside this capture.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "GET",
+					"url": "https://www.okx.com/api/v5/asset/currencies",
+					"headers": {
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "ccSMoXG4fc6w8jmsR3CGkySYJmJ4c2/TcGb6V0kYgOU=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					}
+				},
+				{
+					"method": "POST",
+					"url": "https://www.okx.com/api/v5/asset/withdrawal",
+					"headers": {
+						"content-type": "application/json",
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "7LRMDBpOHWdWXY9YDvcEMttVK2ADjWCeVJW/Dvmo8o8=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					},
+					"body": "{\"ccy\":\"USDT\",\"toAddr\":\"0x00000000000000000000000000000000000000a1\",\"dest\":\"4\",\"amt\":\"12.5\",\"chain\":\"USDT-USDT-TRC20\"}"
+				}
+			]
+		}
+	},
+	"okx/withdraw.SOL": {
+		"reason": "CCXT no longer refuses an OKX withdrawal that has no fee. The doubled chain id is unchanged (see okx/withdraw.fee.*). The broker configures no OKX passphrase, so CCXT refuses this call before sending outside this capture.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "GET",
+					"url": "https://www.okx.com/api/v5/asset/currencies",
+					"headers": {
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "ccSMoXG4fc6w8jmsR3CGkySYJmJ4c2/TcGb6V0kYgOU=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					}
+				},
+				{
+					"method": "POST",
+					"url": "https://www.okx.com/api/v5/asset/withdrawal",
+					"headers": {
+						"content-type": "application/json",
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "GOLY5u0Ni5gfLXXyG7QBi+q0OiCAPZfppDJd0GMOzg8=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					},
+					"body": "{\"ccy\":\"USDT\",\"toAddr\":\"0x00000000000000000000000000000000000000a1\",\"dest\":\"4\",\"amt\":\"12.5\",\"chain\":\"USDT-USDT-Solana\"}"
+				}
+			]
+		}
+	},
+	"okx/withdraw.BASE": {
+		"reason": "CCXT no longer refuses an OKX withdrawal that has no fee. The doubled chain id is unchanged (see okx/withdraw.fee.*). The broker configures no OKX passphrase, so CCXT refuses this call before sending outside this capture.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "GET",
+					"url": "https://www.okx.com/api/v5/asset/currencies",
+					"headers": {
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "ccSMoXG4fc6w8jmsR3CGkySYJmJ4c2/TcGb6V0kYgOU=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					}
+				},
+				{
+					"method": "POST",
+					"url": "https://www.okx.com/api/v5/asset/withdrawal",
+					"headers": {
+						"content-type": "application/json",
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "OmPNDdCkFaXvGEw3B9ycWxWMzRpQvNMPAEsvqX794+0=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					},
+					"body": "{\"ccy\":\"USDT\",\"toAddr\":\"0x00000000000000000000000000000000000000a1\",\"dest\":\"4\",\"amt\":\"12.5\",\"chain\":\"USDT-USDT-Base\"}"
+				}
+			]
+		}
+	},
+	"okx/withdraw.AVAXC": {
+		"reason": "CCXT no longer refuses an OKX withdrawal that has no fee. The doubled chain id is unchanged (see okx/withdraw.fee.*). The broker configures no OKX passphrase, so CCXT refuses this call before sending outside this capture.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "GET",
+					"url": "https://www.okx.com/api/v5/asset/currencies",
+					"headers": {
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "ccSMoXG4fc6w8jmsR3CGkySYJmJ4c2/TcGb6V0kYgOU=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					}
+				},
+				{
+					"method": "POST",
+					"url": "https://www.okx.com/api/v5/asset/withdrawal",
+					"headers": {
+						"content-type": "application/json",
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "lqbgO7a1gNZehi3crmsgNDo96pc3eVhzbhqazvtkL9E=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					},
+					"body": "{\"ccy\":\"USDT\",\"toAddr\":\"0x00000000000000000000000000000000000000a1\",\"dest\":\"4\",\"amt\":\"12.5\",\"chain\":\"USDT-USDT-Avalanche C-Chain\"}"
+				}
+			]
+		}
+	},
+	"okx/withdraw.params": {
+		"reason": "CCXT no longer refuses an OKX withdrawal that has no fee. The doubled chain id is unchanged (see okx/withdraw.fee.*). The broker configures no OKX passphrase, so CCXT refuses this call before sending outside this capture.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "GET",
+					"url": "https://www.okx.com/api/v5/asset/currencies",
+					"headers": {
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "ccSMoXG4fc6w8jmsR3CGkySYJmJ4c2/TcGb6V0kYgOU=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					}
+				},
+				{
+					"method": "POST",
+					"url": "https://www.okx.com/api/v5/asset/withdrawal",
+					"headers": {
+						"content-type": "application/json",
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "uEFqxWszGG/LDk4RlUStzzZDISTl7rU/a5HfOgvQY58=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					},
+					"body": "{\"ccy\":\"USDT\",\"toAddr\":\"0x00000000000000000000000000000000000000a1\",\"dest\":\"4\",\"amt\":\"12.5\",\"chain\":\"USDT-USDT-ERC20\",\"withdrawOrderId\":\"w1\"}"
+				}
+			]
+		}
+	},
+	"okx/withdraw.tag-param": {
+		"reason": "CCXT no longer refuses an OKX withdrawal that has no fee. The doubled chain id is unchanged (see okx/withdraw.fee.*). The broker configures no OKX passphrase, so CCXT refuses this call before sending outside this capture.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "GET",
+					"url": "https://www.okx.com/api/v5/asset/currencies",
+					"headers": {
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "ccSMoXG4fc6w8jmsR3CGkySYJmJ4c2/TcGb6V0kYgOU=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					}
+				},
+				{
+					"method": "POST",
+					"url": "https://www.okx.com/api/v5/asset/withdrawal",
+					"headers": {
+						"content-type": "application/json",
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "g6VVsmxa3BmG3Ukk6nJilfiCTH5LtS6IrR5PsHT6LcI=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					},
+					"body": "{\"ccy\":\"USDT\",\"toAddr\":\"0x00000000000000000000000000000000000000a1:memo1\",\"dest\":\"4\",\"amt\":\"12.5\",\"chain\":\"USDT-USDT-ERC20\"}"
+				}
+			]
+		}
+	},
+	"okx/call.withdraw.positional-tag": {
+		"reason": "An explicit null tag no longer raises a TypeError in CCXT; the network is kept.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://www.okx.com/api/v5/asset/withdrawal",
+					"headers": {
+						"content-type": "application/json",
+						"ok-access-key": "capture-key",
+						"ok-access-passphrase": "capture-passphrase",
+						"ok-access-sign": "kKRQnRSS6H8bhWwtBuIqzrWbXJTURt2S3DxRu64zEaU=",
+						"ok-access-timestamp": "2026-01-01T00:00:00.000Z"
+					},
+					"body": "{\"ccy\":\"USDT\",\"toAddr\":\"0x00000000000000000000000000000000000000a1\",\"dest\":\"4\",\"amt\":\"12.5\",\"chain\":\"USDT-ERC20\",\"fee\":\"1\"}"
+				}
+			]
+		}
+	},
+	"bybit/call.withdraw.positional-tag": {
+		"reason": "An empty tag is left out instead of being sent as an empty or null field; the network, amount and address are unchanged.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "GET",
+					"url": "https://api.bybit.com/v5/user/query-api?",
+					"headers": {
+						"content-type": "application/json",
+						"x-bapi-api-key": "capture-key",
+						"x-bapi-recv-window": "60000",
+						"x-bapi-sign": "c49726ac073e00b8470ac424c60d79cd248b4f74437eaa680f3fae69f25c4d11",
+						"x-bapi-timestamp": "1767225600000"
+					}
+				},
+				{
+					"method": "GET",
+					"url": "https://api.bybit.com/v5/account/info?",
+					"headers": {
+						"content-type": "application/json",
+						"x-bapi-api-key": "capture-key",
+						"x-bapi-recv-window": "60000",
+						"x-bapi-sign": "c49726ac073e00b8470ac424c60d79cd248b4f74437eaa680f3fae69f25c4d11",
+						"x-bapi-timestamp": "1767225600000"
+					}
+				},
+				{
+					"method": "POST",
+					"url": "https://api.bybit.com/v5/asset/withdraw/create",
+					"headers": {
+						"content-type": "application/json",
+						"referer": "CCXT",
+						"x-bapi-api-key": "capture-key",
+						"x-bapi-recv-window": "60000",
+						"x-bapi-sign": "d600c3e693b889e2fde9166efa88e1981fff9a6f44aaab21cebb1e437446d147",
+						"x-bapi-timestamp": "1767225600000"
+					},
+					"body": "{\"coin\":\"USDT\",\"amount\":\"12.5\",\"address\":\"0x00000000000000000000000000000000000000a1\",\"timestamp\":1767225600000,\"accountType\":\"SPOT\",\"chain\":\"ETH\"}"
+				}
+			]
+		}
+	}
+}

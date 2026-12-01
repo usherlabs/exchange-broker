@@ -629,7 +629,6 @@ describe("Treasury discovery and transfer observation RPC", () => {
 			"USDC",
 			25.5,
 			"0xwithdraw",
-			undefined,
 			{ network: "BSC" },
 		]);
 	});

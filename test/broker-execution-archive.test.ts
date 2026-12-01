@@ -1177,7 +1177,6 @@ describe("withdraw submission archive", () => {
 				_code: string,
 				_amount: number,
 				_address: string,
-				_tag: undefined,
 				params: Record<string, unknown>,
 			) => {
 				if (params.withdrawOrderId === "failed-lane") {
