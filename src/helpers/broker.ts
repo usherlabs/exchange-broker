@@ -58,6 +58,14 @@ export function applyCommonExchangeConfig(exchange: Exchange) {
 		recvWindow: 60000,
 		adjustForTimeDifference: true,
 	});
+	if (exchange.id === "binance") {
+		// CCXT 4.5.94 moved watchTicker to the full ticker stream; keep the stream
+		// that subscribers and the archive already receive.
+		exchange.options.watchTicker = {
+			...exchange.options.watchTicker,
+			name: "miniTicker",
+		};
+	}
 	// Register Binance's travel-rule endpoints (no-op for other exchanges): the
 	// withdraw apply endpoint and the deposit reconciler's read/provide-info
 	// endpoints. Registered here so every account instance carries them before the

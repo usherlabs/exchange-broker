@@ -67,7 +67,19 @@ async function replies(
 					a: [],
 				});
 			}
-			if (/ticker/i.test(text))
+			if (text.includes("miniTicker"))
+				out.push({
+					e: "24hrMiniTicker",
+					E: T,
+					s: "ETHUSDT",
+					c: "2501",
+					o: "2490",
+					h: "2510",
+					l: "2480",
+					v: "10",
+					q: "25000",
+				});
+			if (text.includes("@ticker"))
 				out.push({
 					e: "24hrTicker",
 					E: T,
@@ -149,31 +161,62 @@ async function replies(
 		const channel = String((message.params as string[])[0]);
 		out.push({ id: message.id, code: 0, msg: channel });
 		const base = { channel, symbol: "ETHUSDT", sendTime: String(T) };
+		if (channel.includes("private.orders"))
+			out.push(
+				await mexcFrame({
+					...base,
+					privateOrders: {
+						id: "1",
+						clientId: "c1",
+						price: "2500",
+						quantity: "1",
+						amount: "2500",
+						avgPrice: "0",
+						orderType: 1,
+						tradeType: 1,
+						isMaker: false,
+						remainAmount: "2500",
+						remainQuantity: "1",
+						cumulativeQuantity: "0",
+						cumulativeAmount: "0",
+						status: 1,
+						createTime: String(T),
+					},
+				}),
+			);
+		if (channel.includes("private.account"))
+			out.push(
+				await mexcFrame({
+					...base,
+					privateAccount: {
+						vcoinName: "USDT",
+						coinId: "u",
+						balanceAmount: "90",
+						balanceAmountChange: "-10",
+						frozenAmount: "10",
+						frozenAmountChange: "10",
+						type: "ENTRUST_PLACE",
+						time: String(T),
+					},
+				}),
+			);
 		if (channel.includes("depth")) {
-			out.push(
-				await mexcFrame({
-					...base,
-					publicAggreDepths: {
-						bids: [{ price: "2500.00", quantity: "2" }],
-						asks: [{ price: "2502.00", quantity: "3" }],
-						eventType: "spot",
-						fromVersion: "101",
-						toVersion: "102",
-					},
-				}),
-			);
-			out.push(
-				await mexcFrame({
-					...base,
-					publicAggreDepths: {
-						bids: [{ price: "2499.00", quantity: "5" }],
-						asks: [],
-						eventType: "spot",
-						fromVersion: "103",
-						toVersion: "104",
-					},
-				}),
-			);
+			// CCXT buffers 25 frames before it asks for the snapshot.
+			for (let i = 0; i < 40; i++) {
+				const version = String(101 + i);
+				out.push(
+					await mexcFrame({
+						...base,
+						publicAggreDepths: {
+							bids: [{ price: "2500.00", quantity: String(1 + i) }],
+							asks: [{ price: "2502.00", quantity: "3" }],
+							eventType: "spot",
+							fromVersion: version,
+							toVersion: version,
+						},
+					}),
+				);
+			}
 		}
 		if (channel.includes("bookTicker"))
 			out.push(
@@ -223,6 +266,9 @@ async function replies(
 			);
 	}
 	if (venue === "okx") {
+		if (message.op === "unsubscribe")
+			for (const arg of message.args as Frame[])
+				out.push({ event: "unsubscribe", arg, connId: "c" });
 		if (message.op === "login")
 			out.push({ event: "login", code: "0", msg: "" });
 		for (const arg of message.op === "subscribe"
@@ -269,11 +315,54 @@ async function replies(
 					side: "buy",
 					ts: String(T),
 				});
+			if (channel === "account")
+				push({
+					uTime: String(T),
+					totalEq: "100",
+					details: [
+						{
+							ccy: "USDT",
+							cashBal: "100",
+							availBal: "90",
+							availEq: "90",
+							eq: "100",
+							frozenBal: "10",
+							ordFrozen: "10",
+							uTime: String(T),
+						},
+					],
+				});
+			if (channel === "orders")
+				push({
+					instType: "SPOT",
+					instId: "ETH-USDT",
+					ordId: "1",
+					clOrdId: "c1",
+					px: "2500",
+					sz: "1",
+					ordType: "limit",
+					side: "buy",
+					state: "live",
+					accFillSz: "0",
+					avgPx: "",
+					fee: "0",
+					feeCcy: "ETH",
+					cTime: String(T),
+					uTime: String(T),
+				});
 			if (channel.startsWith("candle"))
 				push([String(T), "1", "3", "0.5", "2", "10", "20", "20", "0"]);
 		}
 	}
 	if (venue === "bybit") {
+		if (message.op === "unsubscribe")
+			out.push({
+				success: true,
+				ret_msg: "",
+				op: "unsubscribe",
+				req_id: message.req_id,
+				conn_id: "c",
+			});
 		if (message.op === "auth")
 			out.push({ success: true, ret_msg: "", op: "auth", conn_id: "c" });
 		for (const topic of message.op === "subscribe"
@@ -281,6 +370,55 @@ async function replies(
 			: []) {
 			out.push({ success: true, ret_msg: "", op: "subscribe", conn_id: "c" });
 			const base = { topic, ts: T, type: "snapshot" };
+			if (topic === "order")
+				out.push({
+					id: "m",
+					topic,
+					creationTime: T,
+					data: [
+						{
+							category: "spot",
+							symbol: "ETHUSDT",
+							orderId: "1",
+							orderLinkId: "c1",
+							side: "Buy",
+							orderStatus: "New",
+							orderType: "Limit",
+							price: "2500",
+							qty: "1",
+							leavesQty: "1",
+							cumExecQty: "0",
+							cumExecValue: "0",
+							cumExecFee: "0",
+							avgPrice: "",
+							timeInForce: "GTC",
+							createdTime: String(T),
+							updatedTime: String(T),
+						},
+					],
+				});
+			if (topic === "wallet")
+				out.push({
+					id: "m",
+					topic,
+					creationTime: T,
+					data: [
+						{
+							accountType: "UNIFIED",
+							totalEquity: "100",
+							coin: [
+								{
+									coin: "USDT",
+									equity: "100",
+									walletBalance: "100",
+									locked: "10",
+									free: "90",
+									availableToWithdraw: "90",
+								},
+							],
+						},
+					],
+				});
 			if (topic.startsWith("orderbook")) {
 				out.push({
 					...base,
@@ -348,6 +486,8 @@ async function replies(
 				});
 		}
 	}
+	if (venue === "hyperliquid" && message.method === "unsubscribe")
+		out.push({ channel: "subscriptionResponse", data: message });
 	if (venue === "hyperliquid" && message.method === "subscribe") {
 		const sub = message.subscription as Frame;
 		out.push({ channel: "subscriptionResponse", data: message });
@@ -393,6 +533,61 @@ async function replies(
 					l: "0.5",
 					v: "10",
 					n: 2,
+				},
+			});
+		if (sub.type === "activeAssetCtx")
+			out.push({
+				channel: "activeAssetCtx",
+				data: {
+					coin: sub.coin,
+					ctx: {
+						dayNtlVlm: "25000",
+						prevDayPx: "2490",
+						markPx: "2501",
+						midPx: "2501",
+						funding: "0.0001",
+						openInterest: "5",
+						oraclePx: "2501",
+					},
+				},
+			});
+		if (sub.type === "orderUpdates")
+			out.push({
+				channel: "orderUpdates",
+				data: [
+					{
+						order: {
+							coin: "ETH",
+							side: "B",
+							limitPx: "2500",
+							sz: "1",
+							oid: 1,
+							timestamp: T,
+							origSz: "1",
+							cloid: null,
+						},
+						status: "open",
+						statusTimestamp: T,
+					},
+				],
+			});
+		if (sub.type === "clearinghouseState")
+			out.push({
+				channel: "clearinghouseState",
+				data: {
+					user: OWNER,
+					clearinghouseState: {
+						marginSummary: {
+							accountValue: "100",
+							totalMarginUsed: "10",
+							totalNtlPos: "0",
+							totalRawUsd: "100",
+						},
+						crossMarginSummary: { accountValue: "100", totalMarginUsed: "10" },
+						withdrawable: "90",
+						assetPositions: [],
+						time: T,
+					},
 				},
 			});
 		if (sub.type === "allMids")
