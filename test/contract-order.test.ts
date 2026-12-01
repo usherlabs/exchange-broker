@@ -10,6 +10,7 @@ import {
 	testPolicy,
 } from "./order-bounds-fixtures";
 import {
+	emptyListing,
 	OPTION,
 	OWNER,
 	PERP,
@@ -65,9 +66,7 @@ async function validate(
 	payload: Record<string, string>,
 	options: { symbol?: string; policy?: PolicyConfig } = {},
 ) {
-	const { exchange, sent } = sessionKeyPool(() => {
-		throw new Error("no venue call expected");
-	});
+	const { exchange, sent } = sessionKeyPool(emptyListing);
 	const context = createActionContext(Action.ValidateAction, exchange, {
 		payload: {
 			request: JSON.stringify({
@@ -154,78 +153,108 @@ describe("contract order placement", () => {
 		expect(orders[0]?.body.max_fee).toBe("1.000000000000000001");
 	});
 
-	const refused: [string, Record<string, string>, string?, PolicyConfig?][] = [
-		["amount off step", { ...ORDER, amountBase: "0.205" }],
-		["price off tick", { ...ORDER, price: "12.55" }],
-		["amount below minimum", { ...ORDER, amountBase: "0.05" }],
-		["amount above maximum", { ...ORDER, amountBase: "1000.01" }],
-		["missing price", { ...ORDER, price: "" }],
-		["missing max fee", { ...ORDER, maxFee: "" }],
-		["missing time in force", { ...ORDER, timeInForce: "" }],
-		["missing client order id", { ...ORDER, clientOrderId: "" }],
-		["long client order id", { ...ORDER, clientOrderId: "x".repeat(65) }],
-		["exponent", { ...ORDER, price: "1e1" }],
-		["leading zero", { ...ORDER, price: "012.5" }],
-		["extra params", { ...ORDER, params: "{}" }],
-		["trigger", { ...ORDER, triggerPrice: "1" }],
-		["market type", { ...ORDER, marketType: "swap" }],
-		["pair form", { ...ORDER, fromToken: "USDC", toToken: "ETH" }],
-		[
-			"reduce-only resting",
-			{ ...ORDER, timeInForce: "GTC", reduceOnly: "true" },
-		],
-		[
-			"reduce-only post-only",
-			{ ...ORDER, timeInForce: "PO", reduceOnly: "true" },
-		],
-		["inactive contract", ORDER, "ETH/USD:USDC-261225-9-C"],
-		["expired contract", ORDER, "ETH/USD:USDC-200101-1-C"],
-		["no symbol", ORDER, ""],
-		["instrument id as symbol", ORDER, "ETH-PERP"],
-		["inherited name as symbol", ORDER, "constructor"],
-		["pair policy", ORDER, OPTION, policyOf(["DERIVE:ETH/USDC"])],
-		["other exchange policy", ORDER, OPTION, policyOf(["BINANCE:*"])],
-		["second colon policy", ORDER, OPTION, policyOf(["DERIVE:*:ETH"])],
-		[
-			"token limits",
-			ORDER,
-			OPTION,
-			policyOf(["*"], [{ from: "USDC", to: "ETH", min: 1, max: 2 }]),
-		],
+	const refused: {
+		name: string;
+		payload: Record<string, string>;
+		symbol?: string;
+		policy?: PolicyConfig;
+	}[] = [
+		{ name: "amount off step", payload: { ...ORDER, amountBase: "0.205" } },
+		{ name: "price off tick", payload: { ...ORDER, price: "12.55" } },
+		{ name: "amount below minimum", payload: { ...ORDER, amountBase: "0.05" } },
+		{
+			name: "amount above maximum",
+			payload: { ...ORDER, amountBase: "1000.01" },
+		},
+		{ name: "missing price", payload: { ...ORDER, price: "" } },
+		{ name: "missing max fee", payload: { ...ORDER, maxFee: "" } },
+		{ name: "missing time in force", payload: { ...ORDER, timeInForce: "" } },
+		{
+			name: "missing client order id",
+			payload: { ...ORDER, clientOrderId: "" },
+		},
+		{
+			name: "long client order id",
+			payload: { ...ORDER, clientOrderId: "x".repeat(65) },
+		},
+		{ name: "exponent", payload: { ...ORDER, price: "1e1" } },
+		{ name: "leading zero", payload: { ...ORDER, price: "012.5" } },
+		{ name: "extra params", payload: { ...ORDER, params: "{}" } },
+		{ name: "trigger", payload: { ...ORDER, triggerPrice: "1" } },
+		{ name: "market type", payload: { ...ORDER, marketType: "swap" } },
+		{
+			name: "pair form",
+			payload: { ...ORDER, fromToken: "USDC", toToken: "ETH" },
+		},
+		{
+			name: "reduce-only resting",
+			payload: { ...ORDER, timeInForce: "GTC", reduceOnly: "true" },
+		},
+		{
+			name: "reduce-only post-only",
+			payload: { ...ORDER, timeInForce: "PO", reduceOnly: "true" },
+		},
+		{
+			name: "inactive contract",
+			payload: ORDER,
+			symbol: "ETH/USD:USDC-261225-9-C",
+		},
+		{
+			name: "expired contract",
+			payload: ORDER,
+			symbol: "ETH/USD:USDC-200101-1-C",
+		},
+		{ name: "no symbol", payload: ORDER, symbol: "" },
+		{ name: "instrument id as symbol", payload: ORDER, symbol: "ETH-PERP" },
+		{ name: "inherited name as symbol", payload: ORDER, symbol: "constructor" },
+		{
+			name: "pair policy",
+			payload: ORDER,
+			policy: policyOf(["DERIVE:ETH/USDC"]),
+		},
+		{
+			name: "other exchange policy",
+			payload: ORDER,
+			policy: policyOf(["BINANCE:*"]),
+		},
+		{
+			name: "second colon policy",
+			payload: ORDER,
+			policy: policyOf(["DERIVE:*:ETH"]),
+		},
+		{
+			name: "token limits",
+			payload: ORDER,
+			policy: policyOf(["*"], [{ from: "USDC", to: "ETH", min: 1, max: 2 }]),
+		},
 	];
 	test.each(
 		refused,
-	)("refuses before submission: %s", async (_name, payload, symbol, policy) => {
-		const reply: Reply = () => ({
-			result: { instruments: [], pagination: { count: 0 } },
-		});
+	)("refuses before submission, as validation does: $name", async ({
+		payload,
+		symbol,
+		policy,
+	}) => {
 		const placed = await act(Action.CreateOrder, {
 			payload,
 			symbol,
 			policy,
-			reply,
+			reply: emptyListing,
 		});
 		expect(placed.error?.code).toBe(grpc.status.INVALID_ARGUMENT);
 		expect(placed.sent).toHaveLength(0);
-	});
-
-	test.each(
-		refused.filter(
-			([, , symbol]) =>
-				!symbol || symbol === OPTION || symbol.startsWith("ETH/"),
-		),
-	)("validation lists the refusal: %s", async (_name, payload, symbol, policy) => {
-		if (symbol === "") return;
 		const { result, sent } = await validate(payload, { symbol, policy });
 		expect(result.valid).toBe(false);
-		expect(result.reasons.length).toBeGreaterThan(0);
+		expect(
+			result.reasons
+				.map((reason: { message: string }) => reason.message)
+				.join("; "),
+		).toBe(placed.error?.message ?? "");
 		expect(sent).toHaveLength(0);
 	});
 
 	test("an unknown symbol reloads the markets once", async () => {
-		const { exchange, sent } = sessionKeyPool(() => ({
-			result: { instruments: [], pagination: { count: 0 } },
-		}));
+		const { exchange, sent } = sessionKeyPool(emptyListing);
 		for (const _attempt of [1, 2]) {
 			const context = createActionContext(Action.CreateOrder, exchange, {
 				payload: ORDER,
@@ -242,6 +271,30 @@ describe("contract order placement", () => {
 		);
 		// Spot, perpetual and option listings of one reload.
 		expect(listings).toHaveLength(3);
+	});
+
+	test("a failed reload does not block the next order", async () => {
+		const { exchange, sent } = sessionKeyPool((request) =>
+			request.path.startsWith("private/")
+				? { result: { order: rawOrder() } }
+				: new Response("unavailable", { status: 503 }),
+		);
+		const place = async (symbol: string) => {
+			const context = createActionContext(Action.CreateOrder, exchange, {
+				payload: ORDER,
+				symbol,
+				policy: OPEN_POLICY,
+				cex: "derive",
+			});
+			await handleOrders(context.ctx);
+			return context.getError();
+		};
+		const failed = await place("ETH/USD:USDC-261225-1-C");
+		expect(failed?.code).toBe(grpc.status.UNAVAILABLE);
+		expect(failed?.message).toStartWith("order_not_submitted");
+		expect(privateSent(sent)).toHaveLength(0);
+		expect(await place(OPTION)).toBeNull();
+		expect(privateSent(sent)).toHaveLength(1);
 	});
 
 	test("a venue that is not enabled refuses the form", async () => {

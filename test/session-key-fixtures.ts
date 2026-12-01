@@ -123,5 +123,12 @@ export function sessionKeyPool(
 	return { pool, exchange: exchange as Exchange, sent };
 }
 
+/** An exchange that lists no contract. */
+export const emptyListing: Reply = ({ path }) => {
+	if (path.startsWith("public/get_time")) return { result: Date.now() };
+	if (path.startsWith("public/get_all_currencies")) return { result: [] };
+	return { result: { instruments: [], pagination: { count: 0 } } };
+};
+
 export const privateSent = (sent: Sent[]) =>
 	sent.filter((request) => request.path.startsWith("private/"));

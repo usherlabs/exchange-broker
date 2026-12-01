@@ -11,6 +11,7 @@ import {
 	type ContractOrderResult,
 	checkContractOrder,
 	contractOrderParams,
+	ensureContractMarkets,
 	establishedRejection,
 	normalizeContractOrder,
 } from "../../helpers/contract-order";
@@ -172,12 +173,12 @@ async function getContractOrder(
 	account: SessionKeyAccount,
 	lookup: z.infer<typeof ContractOrderLookupPayloadSchema>,
 ): Promise<ContractOrderResult> {
+	await ensureContractMarkets(ctx.broker);
 	if (lookup.orderId !== undefined) {
 		// Without a symbol, an order of an expired contract can still be read.
 		const order = await ctx.broker.fetchOrder(lookup.orderId);
 		return normalizeContractOrder(ctx.broker, order.info);
 	}
-	await ctx.broker.loadMarkets();
 	return findContractOrderByClientId(
 		ctx.broker,
 		account.subaccountId,
@@ -256,6 +257,7 @@ async function cancelContractOrder(ctx: ExecuteActionContext): Promise<void> {
 		);
 	}
 	try {
+		await ensureContractMarkets(ctx.broker);
 		const cancelled = await ctx.broker.cancelOrder(payload.orderId, ctx.symbol);
 		const order = normalizeContractOrder(ctx.broker, cancelled.info);
 		record(ctx, context, order);

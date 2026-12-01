@@ -131,12 +131,23 @@ function readContract(
 
 const lastReload = new WeakMap<Exchange, number>();
 
+/**
+ * Loads markets once. CCXT keeps the rejected promise of a failed load and
+ * returns it to every later plain loadMarkets call, so that is not used here:
+ * one failed load would block every later order.
+ */
+export async function ensureContractMarkets(exchange: Exchange): Promise<void> {
+	if (exchange.markets === undefined) {
+		await exchange.loadMarkets(true);
+	}
+}
+
 /** Finds a contract by its exact symbol. A miss reloads at a bounded rate. */
 async function findContract(
 	exchange: Exchange,
 	symbol: string,
 ): Promise<Contract | undefined> {
-	await exchange.loadMarkets();
+	await ensureContractMarkets(exchange);
 	const found = readContract(exchange, symbol);
 	if (found) {
 		return found;
