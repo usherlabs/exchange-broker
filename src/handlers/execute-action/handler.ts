@@ -17,6 +17,10 @@ import { log } from "../../helpers/logger";
 import type { OrderActivityTracker } from "../../helpers/order-activity-tracker";
 import { isOrderBookCallMethod } from "../../helpers/order-book";
 import type { OtelMetrics } from "../../helpers/otel";
+import {
+	getSessionKeyAccount,
+	sessionKeyRequestRefusal,
+} from "../../helpers/session-key-account";
 import { safeLogError } from "../../helpers/shared/errors";
 import { extractTraceId } from "../../helpers/trace-context";
 import {
@@ -183,12 +187,24 @@ export function createExecuteActionHandler(deps: ExecuteActionDeps) {
 				);
 			}
 
+			if (getSessionKeyAccount(broker)) {
+				const refusal = sessionKeyRequestRefusal(action, call.request.payload);
+				if (refusal) {
+					return wrappedCallback(
+						{ code: grpc.status.PERMISSION_DENIED, message: refusal },
+						null,
+					);
+				}
+			}
+
 			const verity = { proof: "" };
 			const applyVerityToBroker = (
 				targetBroker: Exchange,
 				proofState = verity,
 			) => {
-				if (!useVerity) return;
+				// A proof sends the login headers of a request to the prover, and a
+				// session key's login stays valid until the key expires.
+				if (!useVerity || getSessionKeyAccount(targetBroker)) return;
 				const verityTransport = buildVerityTransportFromMetadata(
 					metadata,
 					verityProverUrl,

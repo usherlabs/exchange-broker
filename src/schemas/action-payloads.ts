@@ -133,6 +133,60 @@ export const CreateOrderPayloadSchema = z
 		price: value.amountBase === undefined ? Number(value.price) : value.price,
 	}));
 
+const exactDecimalStringSchema = z
+	.string()
+	.regex(/^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,18})?$(?![\s\S])/)
+	.refine((value) => /[1-9]/.test(value), "Must be greater than zero");
+
+/** One option or perpetual order; the contract is the request's symbol. */
+export const ContractOrderPayloadSchema = z
+	.object({
+		side: z.enum(["buy", "sell"]),
+		amountBase: exactDecimalStringSchema,
+		price: exactDecimalStringSchema,
+		maxFee: exactDecimalStringSchema,
+		timeInForce: OrderTimeInForceSchema,
+		clientOrderId: z.string().min(1).max(64),
+		reduceOnly: z
+			.enum(["true", "false"])
+			.default("false")
+			.transform((value) => value === "true"),
+	})
+	.strict();
+
+export const ContractOrderLookupPayloadSchema = z
+	.object({
+		orderId: z.string().min(1).optional(),
+		clientOrderId: z.string().min(1).max(64).optional(),
+		since: z
+			.string()
+			.regex(/^[1-9][0-9]{12}$/, "Must be a time in milliseconds")
+			.transform(Number)
+			.refine((value) => value <= Date.now(), "Must not be in the future")
+			.optional(),
+	})
+	.strict()
+	.superRefine((value, ctx) => {
+		if ((value.orderId === undefined) === (value.clientOrderId === undefined)) {
+			ctx.addIssue({
+				code: "custom",
+				path: ["orderId"],
+				message: "Provide exactly one of orderId or clientOrderId",
+			});
+		}
+		if ((value.clientOrderId === undefined) !== (value.since === undefined)) {
+			ctx.addIssue({
+				code: "custom",
+				path: ["since"],
+				message: "since is required with clientOrderId, and only then",
+			});
+		}
+	});
+
+export const ContractCancelPayloadSchema = z
+	.object({ orderId: z.string().min(1) })
+	.strict();
+
 export const GetPerpConfigStatePayloadSchema = z.object({
 	symbol: z.string().min(1).optional(),
 	params: unknownParamsSchema.default({}),
@@ -243,6 +297,7 @@ export type InternalTransferPayload = z.infer<
 	typeof InternalTransferPayloadSchema
 >;
 export type CreateOrderPayload = z.infer<typeof CreateOrderPayloadSchema>;
+export type ContractOrderPayload = z.infer<typeof ContractOrderPayloadSchema>;
 export type GetPerpConfigStatePayload = z.infer<
 	typeof GetPerpConfigStatePayloadSchema
 >;

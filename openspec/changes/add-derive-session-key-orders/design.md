@@ -1,0 +1,27 @@
+## Context
+
+The design decisions are those of the archived change `2026-12-01-add-derive-contract-orders` (decisions 2 to 12). This document records how they were implemented and what differs.
+
+## Decisions
+
+1. **Containment is in the client.** The account's client refuses, where it signs, any private endpoint outside eight trading and read endpoints, and any request that names another owner, signer or subaccount. Handlers also refuse early, but a handler that is added later cannot bypass it. Dispatch uses an allowlist of actions, so `Deposit` and `FetchDepositAddresses` are refused too.
+2. **Caller credentials never build a Derive client**, with or without a configured account. A selector that does not exactly name an account is not replaced by the primary one.
+3. **No proof service.** A Verity proof would send the login headers to the prover, and a session key's login stays valid until the key expires. Derive requests are never proved.
+4. **Referral code.** CCXT adds its own code to each order. It is not part of the signed order and is removed, so no attribution is sent.
+5. **Signature expiry.** 600 seconds for IOC and FOK, 7 days for GTC and post-only. A resting order ends when its signature expires. Derive's minimum is 300 seconds; its maximum is not known, so testnet decides.
+6. **Rejections are a listed set of venue codes.** Everything else after submission starts is `order_outcome_unknown`, including 9000, 9001, -32603, a used nonce, a rate limit, and a reply that does not carry the order id and client order id.
+7. **Results are read from the venue's own order**, not CCXT's parsed one. Amounts are decimal strings. `cost` is the filled amount times the venue's average price, and is left out without a fill.
+8. **Lookup is capped** at 20 pages of 500 orders. A capped or malformed scan is incomplete even when one order matched, because a second match was not excluded.
+9. **Modules.** Decision 12 named one helper; the account, the orders and the lookup are separate because each is tested alone.
+
+## Risks / Trade-offs
+
+- [Nothing here has met the venue] → testnet, tasks 4.1 to 4.5. Until then the replies in tests are constructed.
+- [The signer address is sent in lower case; Derive has an error for addresses that are not checksummed] → testnet.
+- [Whether `referral_code` may be absent] → testnet.
+- [Pages of history may shift during a scan] → the window's end is fixed before the first page; testnet measures it.
+- [No limit on leverage, shorts or premium] → README; dedicated small subaccount; the key's scope and expiry.
+
+## Open Questions
+
+- D6, D7, the signature-expiry range, and the two venue details above.

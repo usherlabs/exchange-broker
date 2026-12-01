@@ -1,0 +1,567 @@
+import { describe, expect, test } from "bun:test";
+import * as grpc from "@grpc/grpc-js";
+import { handleOrders } from "../src/handlers/execute-action/orders";
+import { handleValidateAction } from "../src/handlers/execute-action/validate";
+import { Action } from "../src/helpers/constants";
+import type { PolicyConfig } from "../src/types";
+import {
+	createActionContext,
+	createOfflineExchange,
+	testPolicy,
+} from "./order-bounds-fixtures";
+import {
+	OPTION,
+	OWNER,
+	PERP,
+	privateSent,
+	type Reply,
+	rawOrder,
+	SESSION_ADDRESS,
+	sessionKeyPool,
+} from "./session-key-fixtures";
+
+const policyOf = (markets: string[], limits: unknown[] = []) =>
+	testPolicy({ order: { rule: { markets, limits } } } as never);
+const OPEN_POLICY = policyOf(["DERIVE:*"]);
+const ORDER = {
+	side: "buy",
+	amountBase: "0.2",
+	price: "12.5",
+	maxFee: "1.5",
+	timeInForce: "IOC",
+	clientOrderId: "client-1",
+};
+const accepted: Reply = () => ({
+	result: { order: rawOrder(), trades: [] },
+});
+
+async function act(
+	action: (typeof Action)[keyof typeof Action],
+	options: {
+		payload?: Record<string, string>;
+		symbol?: string;
+		policy?: PolicyConfig;
+		reply?: Reply;
+	} = {},
+) {
+	const { exchange, sent } = sessionKeyPool(options.reply ?? accepted);
+	const context = createActionContext(action, exchange, {
+		payload: options.payload ?? ORDER,
+		symbol: options.symbol ?? OPTION,
+		policy: options.policy ?? OPEN_POLICY,
+		cex: "derive",
+	});
+	await handleOrders(context.ctx);
+	expect(context.getCallbackCount()).toBe(1);
+	return {
+		error: context.getError(),
+		result: context.getResult(),
+		sent: privateSent(sent),
+		orders: sent.filter((request) => request.path === "private/order"),
+	};
+}
+
+async function validate(
+	payload: Record<string, string>,
+	options: { symbol?: string; policy?: PolicyConfig } = {},
+) {
+	const { exchange, sent } = sessionKeyPool(() => {
+		throw new Error("no venue call expected");
+	});
+	const context = createActionContext(Action.ValidateAction, exchange, {
+		payload: {
+			request: JSON.stringify({
+				action: Action.CreateOrder,
+				symbol: options.symbol ?? OPTION,
+				payload,
+			}),
+		},
+		policy: options.policy ?? OPEN_POLICY,
+		cex: "derive",
+	});
+	await handleValidateAction(context.ctx);
+	return {
+		result: context.getResult(),
+		error: context.getError(),
+		sent: privateSent(sent),
+	};
+}
+
+describe("contract order placement", () => {
+	test.each([
+		[OPTION, "ETH-20261225-3000-P"],
+		[PERP, "ETH-PERP"],
+	])("sends exactly the named contract %s", async (symbol, instrument) => {
+		const { error, orders } = await act(Action.CreateOrder, {
+			symbol,
+			reply: () => ({
+				result: { order: rawOrder({ instrument_name: instrument }) },
+			}),
+		});
+		expect(error).toBeNull();
+		expect(orders).toHaveLength(1);
+		expect(orders[0]?.body).toMatchObject({
+			instrument_name: instrument,
+			direction: "buy",
+			order_type: "limit",
+			amount: "0.2",
+			limit_price: "12.5",
+			max_fee: "1.5",
+			time_in_force: "ioc",
+			label: "client-1",
+			subaccount_id: 7,
+			signer: SESSION_ADDRESS,
+		});
+		expect(orders[0]?.body).not.toHaveProperty("referral_code");
+		expect(orders[0]?.body).not.toHaveProperty("reduce_only");
+		expect(orders[0]?.headers["X-DeriveWallet"]).toBe(OWNER);
+	});
+
+	test.each([
+		["IOC", "ioc", 600],
+		["FOK", "fok", 600],
+		["GTC", "gtc", 604800],
+		["PO", "post_only", 604800],
+	])("sets %s and bounds the signature", async (mode, wire, seconds) => {
+		const { orders } = await act(Action.CreateOrder, {
+			payload: { ...ORDER, timeInForce: mode },
+		});
+		expect(orders[0]?.body.time_in_force).toBe(wire);
+		const left =
+			Number(orders[0]?.body.signature_expiry_sec) - Date.now() / 1000;
+		expect(Math.abs(left - seconds)).toBeLessThan(5);
+	});
+
+	test("opens a short", async () => {
+		const { orders } = await act(Action.CreateOrder, {
+			payload: { ...ORDER, side: "sell" },
+			reply: () => ({ result: { order: rawOrder({ direction: "sell" }) } }),
+		});
+		expect(orders[0]?.body.direction).toBe("sell");
+	});
+
+	test("passes reduce-only for an immediate order", async () => {
+		const { orders } = await act(Action.CreateOrder, {
+			payload: { ...ORDER, reduceOnly: "true" },
+		});
+		expect(orders[0]?.body.reduce_only).toBe(true);
+	});
+
+	test("keeps decimal text that a double would change", async () => {
+		const { orders } = await act(Action.CreateOrder, {
+			payload: { ...ORDER, maxFee: "1.000000000000000001" },
+		});
+		expect(orders[0]?.body.max_fee).toBe("1.000000000000000001");
+	});
+
+	const refused: [string, Record<string, string>, string?, PolicyConfig?][] = [
+		["amount off step", { ...ORDER, amountBase: "0.205" }],
+		["price off tick", { ...ORDER, price: "12.55" }],
+		["amount below minimum", { ...ORDER, amountBase: "0.05" }],
+		["amount above maximum", { ...ORDER, amountBase: "1000.01" }],
+		["missing price", { ...ORDER, price: "" }],
+		["missing max fee", { ...ORDER, maxFee: "" }],
+		["missing time in force", { ...ORDER, timeInForce: "" }],
+		["missing client order id", { ...ORDER, clientOrderId: "" }],
+		["long client order id", { ...ORDER, clientOrderId: "x".repeat(65) }],
+		["exponent", { ...ORDER, price: "1e1" }],
+		["leading zero", { ...ORDER, price: "012.5" }],
+		["extra params", { ...ORDER, params: "{}" }],
+		["trigger", { ...ORDER, triggerPrice: "1" }],
+		["market type", { ...ORDER, marketType: "swap" }],
+		["pair form", { ...ORDER, fromToken: "USDC", toToken: "ETH" }],
+		[
+			"reduce-only resting",
+			{ ...ORDER, timeInForce: "GTC", reduceOnly: "true" },
+		],
+		[
+			"reduce-only post-only",
+			{ ...ORDER, timeInForce: "PO", reduceOnly: "true" },
+		],
+		["inactive contract", ORDER, "ETH/USD:USDC-261225-9-C"],
+		["expired contract", ORDER, "ETH/USD:USDC-200101-1-C"],
+		["no symbol", ORDER, ""],
+		["instrument id as symbol", ORDER, "ETH-PERP"],
+		["inherited name as symbol", ORDER, "constructor"],
+		["pair policy", ORDER, OPTION, policyOf(["DERIVE:ETH/USDC"])],
+		["other exchange policy", ORDER, OPTION, policyOf(["BINANCE:*"])],
+		["second colon policy", ORDER, OPTION, policyOf(["DERIVE:*:ETH"])],
+		[
+			"token limits",
+			ORDER,
+			OPTION,
+			policyOf(["*"], [{ from: "USDC", to: "ETH", min: 1, max: 2 }]),
+		],
+	];
+	test.each(
+		refused,
+	)("refuses before submission: %s", async (_name, payload, symbol, policy) => {
+		const reply: Reply = () => ({
+			result: { instruments: [], pagination: { count: 0 } },
+		});
+		const placed = await act(Action.CreateOrder, {
+			payload,
+			symbol,
+			policy,
+			reply,
+		});
+		expect(placed.error?.code).toBe(grpc.status.INVALID_ARGUMENT);
+		expect(placed.sent).toHaveLength(0);
+	});
+
+	test.each(
+		refused.filter(
+			([, , symbol]) =>
+				!symbol || symbol === OPTION || symbol.startsWith("ETH/"),
+		),
+	)("validation lists the refusal: %s", async (_name, payload, symbol, policy) => {
+		if (symbol === "") return;
+		const { result, sent } = await validate(payload, { symbol, policy });
+		expect(result.valid).toBe(false);
+		expect(result.reasons.length).toBeGreaterThan(0);
+		expect(sent).toHaveLength(0);
+	});
+
+	test("an unknown symbol reloads the markets once", async () => {
+		const { exchange, sent } = sessionKeyPool(() => ({
+			result: { instruments: [], pagination: { count: 0 } },
+		}));
+		for (const _attempt of [1, 2]) {
+			const context = createActionContext(Action.CreateOrder, exchange, {
+				payload: ORDER,
+				symbol: "ETH/USD:USDC-261225-1-C",
+				policy: OPEN_POLICY,
+				cex: "derive",
+			});
+			await handleOrders(context.ctx);
+			expect(context.getError()?.code).toBe(grpc.status.INVALID_ARGUMENT);
+		}
+		expect(privateSent(sent)).toHaveLength(0);
+		const listings = sent.filter((request) =>
+			request.path.includes("get_all_instruments"),
+		);
+		// Spot, perpetual and option listings of one reload.
+		expect(listings).toHaveLength(3);
+	});
+
+	test("a venue that is not enabled refuses the form", async () => {
+		const { broker, calls } = createOfflineExchange("binance");
+		const context = createActionContext(Action.CreateOrder, broker, {
+			payload: ORDER,
+			symbol: "BTC/USDT",
+			policy: policyOf(["*"]),
+		});
+		await handleOrders(context.ctx);
+		expect(context.getError()?.code).toBe(grpc.status.INVALID_ARGUMENT);
+		expect(calls.createOrder).toHaveLength(0);
+	});
+});
+
+describe("contract order outcomes", () => {
+	const venueError =
+		(code: number | string, message: string): Reply =>
+		() => ({ error: { code, message } });
+
+	test.each([
+		[11000, "Insufficient funds"],
+		[11008, "Post-only reject"],
+		[11009, "Zero liquidity"],
+		[11023, "Max fee order param is too low"],
+		[14031, "Unauthorized key scope"],
+	])("reports rejection %p", async (code, message) => {
+		const { error, orders } = await act(Action.CreateOrder, {
+			reply: venueError(code, message),
+		});
+		expect(error?.code).toBe(grpc.status.FAILED_PRECONDITION);
+		expect(error?.message).toBe(`order_rejected: ${code} ${message}`);
+		expect(orders).toHaveLength(1);
+	});
+
+	const unknown: [string, Reply][] = [
+		["9000", venueError(9000, "Order confirmation timeout")],
+		["9001", venueError(9001, "Engine confirmation timeout")],
+		["-32603", venueError(-32603, "Internal error")],
+		["used nonce", venueError(11017, "Non unique nonce")],
+		["unlisted code", venueError(99999, "Something new")],
+		["rate limit", venueError(-32000, "Rate limit exceeded")],
+		[
+			"connection lost",
+			() => {
+				throw new TypeError("fetch failed");
+			},
+		],
+		["bad gateway", () => new Response("bad gateway", { status: 502 })],
+		["not JSON", () => new Response("<html>", { status: 200 })],
+		["no order", () => ({ result: {} })],
+		[
+			"another order",
+			() => ({ result: { order: rawOrder({ label: "other" }) } }),
+		],
+	];
+	test.each(
+		unknown,
+	)("reports unknown and sends once: %s", async (_name, reply) => {
+		const { error, orders } = await act(Action.CreateOrder, { reply });
+		expect(error?.code).toBe(grpc.status.UNKNOWN);
+		expect(error?.message).toStartWith("order_outcome_unknown");
+		expect(error?.message).toContain("client-1");
+		expect(orders).toHaveLength(1);
+	});
+});
+
+describe("contract order results", () => {
+	const resultOf = async (overrides: Record<string, unknown>) =>
+		(
+			await act(Action.CreateOrder, {
+				reply: () => ({ result: { order: rawOrder(overrides) } }),
+			})
+		).result;
+
+	test("a fill reports its own price and fee", async () => {
+		expect(await resultOf({})).toEqual({
+			id: "order-1",
+			orderId: "order-1",
+			clientOrderId: "client-1",
+			symbol: OPTION,
+			side: "buy",
+			type: "limit",
+			timeInForce: "IOC",
+			status: "closed",
+			venueStatus: "filled",
+			amount: "0.2",
+			price: "12.5",
+			filled: "0.2",
+			average: "12.1",
+			cost: "2.42",
+			fee: { cost: "0.03", currency: "USDC" },
+			timestamp: 1767225600000,
+			lastUpdateTimestamp: 1767225600100,
+		});
+	});
+
+	test("no fill has no cost", async () => {
+		const result = await resultOf({
+			order_status: "cancelled",
+			filled_amount: "0",
+			average_price: "0",
+			order_fee: "0",
+		});
+		expect(result).toMatchObject({ status: "canceled", filled: "0" });
+		expect(result).not.toHaveProperty("cost");
+		expect(result).not.toHaveProperty("average");
+	});
+
+	test("an expired order keeps its partial fill", async () => {
+		expect(
+			await resultOf({ order_status: "expired", filled_amount: "0.1" }),
+		).toMatchObject({ status: "expired", filled: "0.1", cost: "1.21" });
+	});
+
+	test("leaves out what the venue did not report", async () => {
+		const result = await resultOf({
+			order_fee: undefined,
+			average_price: undefined,
+			filled_amount: undefined,
+		});
+		for (const field of ["fee", "average", "cost", "filled"]) {
+			expect(result).not.toHaveProperty(field);
+		}
+	});
+
+	test("cancel uses the same result", async () => {
+		const { result, sent } = await act(Action.CancelOrder, {
+			payload: { orderId: "order-1" },
+			reply: () => ({ result: rawOrder({ order_status: "cancelled" }) }),
+		});
+		expect(sent.map((request) => request.path)).toEqual(["private/cancel"]);
+		expect(result).toMatchObject({ status: "canceled", cost: "2.42" });
+	});
+
+	test("cancel refuses extra fields", async () => {
+		const { error, sent } = await act(Action.CancelOrder, {
+			payload: { orderId: "order-1", params: '{"label":"x"}' },
+		});
+		expect(error?.code).toBe(grpc.status.INVALID_ARGUMENT);
+		expect(sent).toHaveLength(0);
+	});
+});
+
+describe("contract order validation", () => {
+	test("returns the normalized terms and places nothing", async () => {
+		const { result, sent } = await validate({ ...ORDER, reduceOnly: "true" });
+		expect(result).toMatchObject({
+			schemaVersion: "cex-broker-action-validation/v1",
+			exchange: "derive",
+			valid: true,
+			normalized: {
+				symbol: OPTION,
+				contractType: "option",
+				side: "buy",
+				amount: "0.2",
+				price: "12.5",
+				maxFee: "1.5",
+				maxFeeUnit: "USDC per ETH",
+				timeInForce: "IOC",
+				reduceOnly: true,
+				clientOrderId: "client-1",
+				subaccountId: 7,
+			},
+		});
+		expect(sent).toHaveLength(0);
+	});
+
+	test("lists every refusal", async () => {
+		const { result } = await validate(
+			{ ...ORDER, amountBase: "0.205", price: "12.55" },
+			{ policy: policyOf(["BINANCE:*"]) },
+		);
+		expect(
+			result.reasons.map((reason: { code: string }) => reason.code),
+		).toEqual([
+			"policy_denied",
+			"market_limit_violated",
+			"market_limit_violated",
+		]);
+	});
+});
+
+describe("contract order lookup", () => {
+	const SINCE = "1767225000000";
+	const lookup = (
+		open: unknown[],
+		pages: unknown[][],
+		payload: Record<string, string> = {
+			clientOrderId: "client-1",
+			since: SINCE,
+		},
+		symbol = OPTION,
+	) =>
+		act(Action.GetOrderDetails, {
+			payload,
+			symbol,
+			reply: ({ path, body }) =>
+				path === "private/get_open_orders"
+					? { result: { orders: open } }
+					: {
+							result: {
+								orders: pages[Number(body.page) - 1] ?? [],
+								pagination: { num_pages: pages.length, count: 0 },
+							},
+						},
+		});
+
+	test.each([
+		["open", [rawOrder({ order_status: "open" })], [[]], "open"],
+		["filled", [], [[rawOrder()]], "closed"],
+		[
+			"cancelled",
+			[],
+			[[], [rawOrder({ order_status: "cancelled" })]],
+			"canceled",
+		],
+		["expired", [], [[rawOrder({ order_status: "expired" })]], "expired"],
+	])("finds an order that is %s", async (_name, open, pages, status) => {
+		const { result, sent } = await lookup(open, pages as unknown[][]);
+		expect(result).toMatchObject({ orderId: "order-1", status });
+		expect(sent[0]?.path).toBe("private/get_open_orders");
+		expect(sent[1]?.body).toMatchObject({
+			subaccount_id: 7,
+			from_timestamp: Number(SINCE),
+			page: 1,
+		});
+	});
+
+	test("an order that completes between the reads is one order", async () => {
+		const { result } = await lookup(
+			[rawOrder({ order_status: "open", filled_amount: "0" })],
+			[[rawOrder()]],
+		);
+		expect(result).toMatchObject({ status: "closed", filled: "0.2" });
+	});
+
+	test("an order repeated across pages is one order", async () => {
+		const { result } = await lookup([], [[rawOrder()], [rawOrder()]]);
+		expect(result).toMatchObject({ orderId: "order-1" });
+	});
+
+	test("several orders are ambiguous", async () => {
+		const { error } = await lookup(
+			[rawOrder()],
+			[[rawOrder({ order_id: "order-2" })]],
+		);
+		expect(error?.code).toBe(grpc.status.FAILED_PRECONDITION);
+		expect(error?.message).toStartWith("client_order_id_ambiguous");
+	});
+
+	test("matches the id exactly", async () => {
+		const { error } = await lookup(
+			[rawOrder({ label: "client-10" }), rawOrder({ label: "CLIENT-1" })],
+			[[]],
+		);
+		expect(error?.code).toBe(grpc.status.NOT_FOUND);
+		expect(error?.message).toStartWith("order_not_observed");
+	});
+
+	test("a window that is too long is incomplete, even with a match", async () => {
+		const { error, sent } = await lookup(
+			[rawOrder()],
+			Array.from({ length: 21 }, () => []),
+		);
+		expect(error?.code).toBe(grpc.status.FAILED_PRECONDITION);
+		expect(error?.message).toStartWith("order_lookup_incomplete");
+		expect(sent).toHaveLength(21);
+	});
+
+	test("a malformed page is incomplete", async () => {
+		const { error } = await act(Action.GetOrderDetails, {
+			payload: { clientOrderId: "client-1", since: SINCE },
+			reply: () => ({ result: { orders: [] } }),
+		});
+		expect(error?.message).toStartWith("order_lookup_incomplete");
+	});
+
+	test.each([
+		["no start time", { clientOrderId: "client-1" }],
+		["seconds", { clientOrderId: "client-1", since: "1767225000" }],
+		["future", { clientOrderId: "client-1", since: "9999999999999" }],
+		["both ids", { clientOrderId: "client-1", orderId: "o", since: SINCE }],
+		["neither id", { since: SINCE }],
+		["extra params", { orderId: "o", params: '{"x":1}' }],
+	])("refuses %s", async (_name, payload) => {
+		const { error, sent } = await act(Action.GetOrderDetails, {
+			payload: payload as Record<string, string>,
+		});
+		expect(error?.code).toBe(grpc.status.INVALID_ARGUMENT);
+		expect(sent).toHaveLength(0);
+	});
+
+	test("finds an order of an expired contract by order id", async () => {
+		const symbol = "ETH/USD:USDC-250131-2.5-C";
+		const { result, sent } = await act(Action.GetOrderDetails, {
+			payload: { orderId: "order-1" },
+			symbol,
+			reply: () => ({
+				result: rawOrder({ instrument_name: "ETH-20250131-2_5-C" }),
+			}),
+		});
+		expect(result).toMatchObject({ symbol, orderId: "order-1" });
+		expect(sent.map((request) => request.path)).toEqual(["private/get_order"]);
+	});
+
+	test("refuses an order of another contract", async () => {
+		const { error } = await act(Action.GetOrderDetails, {
+			payload: { orderId: "order-1" },
+			symbol: PERP,
+			reply: () => ({ result: rawOrder() }),
+		});
+		expect(error?.message).toStartWith("order_symbol_mismatch");
+	});
+
+	test("an absent order is not found", async () => {
+		const { error } = await act(Action.GetOrderDetails, {
+			payload: { orderId: "order-1" },
+			reply: () => ({ error: { code: 11006, message: "Does not exist" } }),
+		});
+		expect(error?.code).toBe(grpc.status.NOT_FOUND);
+	});
+});

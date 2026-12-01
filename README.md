@@ -183,7 +183,7 @@ gRPC metadata uses the same parity interface: `api-key` carries the wallet addre
 
 Detection is automatic from CCXT `requiredCredentials`. A `dex: true` flag does not imply wallet auth; exchanges such as WOOFi Pro and Modetrade still use API keys.
 
-Create the delegated key at the exchange, restricted to trading where the exchange allows it. If an exchange offers no delegated key, do not configure a wallet's owner key for it; see [Scope and credential boundary](#scope-and-credential-boundary). Support for a delegated Derive account is [designed](openspec/changes/archive/2026-12-01-add-derive-contract-orders/proposal.md) but not implemented.
+Create the delegated key at the exchange, restricted to trading where the exchange allows it. If an exchange offers no delegated key, do not configure a wallet's owner key for it; see [Scope and credential boundary](#scope-and-credential-boundary). A Derive account always uses a session key; see [Derive accounts and contract orders](#derive-accounts-and-contract-orders).
 
 Treat `API_SECRET` values for wallet exchanges as signing keys with the same operational security as API secrets.
 
@@ -318,6 +318,43 @@ metadata without placing an order, withdrawing funds, or fetching or creating a
 deposit address. It does not test account balances, fill probability, or venue
 acceptance and is not a reservation. Arbitrary venue parameters are not echoed
 or fully validated.
+
+#### Derive accounts and contract orders
+
+> Not released, and tested offline only. Derive testnet acceptance is still open.
+
+A Derive account is the owner's wallet address, a session key and one subaccount. Create the session key at Derive, limited to order book trading, with a short expiry and an IP allowlist. Never configure the wallet's owner key; the broker refuses to start with it.
+
+```env
+CEX_BROKER_DERIVE_API_KEY=0x...        # owner's wallet address
+CEX_BROKER_DERIVE_API_SECRET=0x...     # session private key
+CEX_BROKER_DERIVE_SUBACCOUNTID=12345
+```
+
+The owner, key and subaccount cannot be changed by a request, and caller-supplied credentials are ignored. `Call`, `Deposit`, `Withdraw`, `FetchDepositAddresses`, `InternalTransfer` and `SetPerpConfigState` are refused. Derive requests are never sent to a Verity prover.
+
+`CreateOrder` on Derive names one option or perpetual in the request's `symbol` (for example `ETH/USD:USDC-261225-3000-P` or `ETH/USD:USDC`). Its payload has only these fields:
+
+| Field | Meaning |
+| --- | --- |
+| `side` | `buy` or `sell`. A sell may open a short |
+| `amountBase`, `price` | Decimal strings, on the contract's amount step and tick size. They are refused, not rounded |
+| `maxFee` | Most you will pay in fees, in USDC per unit of the base asset |
+| `timeInForce` | `GTC`, `IOC`, `FOK` or `PO`. A `GTC` or `PO` order ends after 7 days at the latest |
+| `clientOrderId` | 1 to 64 characters; use a unique one for each order |
+| `reduceOnly` | Optional, `"true"` or `"false"`. Only with `IOC` or `FOK` |
+
+| Result | Meaning |
+| --- | --- |
+| `order_rejected` | The venue refused the order |
+| `order_outcome_unknown` | The order may exist. Look it up; do not resend it |
+| `order_not_submitted` | The order was not sent |
+
+Look up an order with `GetOrderDetails` and either `orderId`, or `clientOrderId` with `since` (milliseconds, before the order was sent). `order_not_observed` does not mean the order was not placed. `client_order_id_ambiguous` and `order_lookup_incomplete` return no order.
+
+The broker does not limit leverage, short exposure or premium. Use a dedicated subaccount that holds no more than you accept losing. See [order policy](POLICY.md#contract-orders) for what the policy does.
+
+Set `CEX_BROKER_SANDBOX_MODE=true` for Derive testnet. It applies to every configured exchange.
 
 #### Perp configuration actions
 
