@@ -11,7 +11,7 @@ Read at `fad22db` with CCXT 4.5.85, against CCXT 4.5.94 source and Derive's docu
 
 ## CCXT upgrade findings
 
-Read and tested on 2026-12-01 against 4.5.85, 4.5.94 and 4.5.95.
+Checked on 2026-12-01 against 4.5.85, 4.5.94 and 4.5.95: package metadata, method signatures, the parts of the base class the broker depends on, and the REST paths in the captures. The rest of the base class and the websocket clients are not read, and no capture covers websocket streams.
 
 - **Version: 4.5.94.** Derive's v3 API first appears in 4.5.88, but an option's sub-id stays integral only from 4.5.93. 4.5.94 has a further Derive fix. 4.5.95 leaves Derive unchanged and adds Hyperliquid transfer and agent methods that the generic `Call` action would expose, so it brings risk without benefit.
 - **Package:** engines, exports and runtime dependencies are unchanged except `undici` (7.29.1 to 7.30.2).
