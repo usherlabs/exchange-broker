@@ -89,6 +89,7 @@ jobs:
         env:
           CLICKHOUSE_REQUIRED: "1"
           CCXT_REQUEST_CAPTURE_OUT: ${{ runner.temp }}/ccxt-request-capture.json
+          CCXT_STREAM_CAPTURE_OUT: ${{ runner.temp }}/ccxt-stream-capture.json
           CLICKHOUSE_USER: default
           CLICKHOUSE_PASSWORD: integration-test
 
@@ -98,7 +99,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ccxt-request-capture
-          path: ${{ runner.temp }}/ccxt-request-capture.json
+          path: |
+            ${{ runner.temp }}/ccxt-request-capture.json
+            ${{ runner.temp }}/ccxt-stream-capture.json
           if-no-files-found: ignore
 
       - name: Cache pinned ClickHouse Local
