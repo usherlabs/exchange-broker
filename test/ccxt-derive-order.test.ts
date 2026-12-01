@@ -43,8 +43,7 @@ async function orderRequest(
 			},
 		},
 	] as never);
-	exchange.nonce = () => 1767225600000;
-	exchange.milliseconds = () => 1767225600000;
+	exchange.nonceString = () => "1767225600000123456";
 	const sent: { url: string; body: Record<string, unknown> }[] = [];
 	exchange.fetchImplementation = async (
 		url: string,
