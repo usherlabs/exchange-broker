@@ -145,7 +145,7 @@ creating a version tag. Set `RELEASE_REF` to the approved branch and
 ```sh
 : "${RELEASE_REF:?Set the approved release branch}"
 : "${RELEASE_GIT_HEAD:?Set the approved full Git commit}"
-gh workflow run publish.yml --repo usherlabs/cex-broker --ref "$RELEASE_REF" \
+gh workflow run publish.yml --repo usherlabs/exchange-broker --ref "$RELEASE_REF" \
   --field expected_git_head="$RELEASE_GIT_HEAD" --field publish_docker=false
 ```
 

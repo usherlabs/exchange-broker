@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.6
 
 - Add optional limit-order time in force (GTC, IOC, FOK, and post-only) on
   supporting exchange markets without changing legacy order behavior.
