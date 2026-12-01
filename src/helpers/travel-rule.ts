@@ -1,4 +1,4 @@
-import type { Dict, Exchange } from "@usherlabs/ccxt";
+import type { Dict, Exchange } from "ccxt";
 import Joi from "joi";
 import type {
 	PolicyConfig,
@@ -16,8 +16,8 @@ import type {
  * and only accepting `POST /sapi/v1/localentity/withdraw/apply`, which takes an
  * extra required `questionnaire` field (a JSON string of beneficiary answers).
  *
- * ccxt has no wrapper for the localentity endpoint, so we register it at runtime
- * via the exchange's own `defineRestApi` and call the generated implicit method.
+ * ccxt has no wrapper for the localentity endpoint, so we add one at runtime that
+ * sends through the exchange's own `request`, as ccxt's implicit methods do.
  * The questionnaire answers are static per destination address and are validated
  * at policy-load time by {@link australiaQuestionnaireSchema}.
  */
@@ -118,8 +118,7 @@ export function resolveTravelRuleDecision(
 
 /**
  * Registers Binance's `localentity/withdraw/apply` endpoint on the exchange
- * instance. No-op for non-Binance exchanges. Idempotent — ccxt just reassigns
- * the generated implicit method if called again.
+ * instance. No-op for non-Binance exchanges. Idempotent.
  */
 export function registerBinanceTravelRuleWithdrawEndpoint(
 	exchange: Exchange,
@@ -127,12 +126,47 @@ export function registerBinanceTravelRuleWithdrawEndpoint(
 	if (exchange.id !== "binance") {
 		return;
 	}
-	// Same rate-limit weight as capital/withdraw/apply; the signing path is shared
-	// by all sapi private POSTs, so no ccxt fork change is needed.
-	exchange.defineRestApi(
-		{ sapi: { post: { "localentity/withdraw/apply": 4.0002 } } },
-		"request",
-	);
+	// Same rate-limit weight as capital/withdraw/apply. Signing needs the raw
+	// query; see signBinanceTravelRuleRequestsRaw.
+	const endpoints = exchange as Exchange & BinanceLocalEntityWithdraw;
+	endpoints.sapiPostLocalentityWithdrawApply = (params = {}) =>
+		exchange.request("localentity/withdraw/apply", ["sapi"], "POST", params, {
+			cost: 4.0002,
+		});
+}
+
+const RAW_SIGNED_TRAVEL_RULE_PATHS = new Set([
+	"localentity/withdraw/apply",
+	"localentity/deposit/provide-info",
+]);
+
+/**
+ * Makes the exchange sign Binance's travel-rule writes over the raw
+ * (unencoded) query. Binance verifies these signatures over the raw
+ * questionnaire JSON and rejects a url-encoded one with -1022. ccxt's
+ * `binance.sign` raw-encodes only its own path list (capital/withdraw/apply
+ * among them), so these two paths are routed through the same encoding.
+ * No-op for non-Binance exchanges.
+ */
+export function signBinanceTravelRuleRequestsRaw(exchange: Exchange): void {
+	if (exchange.id !== "binance") {
+		return;
+	}
+	const sign = exchange.sign.bind(exchange);
+	exchange.sign = (path, api = ["public"], method = "GET", params = {}) => {
+		if (api[0] !== "sapi" || !RAW_SIGNED_TRAVEL_RULE_PATHS.has(path)) {
+			return sign(path, api, method, params);
+		}
+		// binance.sign builds the signed query with urlencode. sign is
+		// synchronous, so the swap cannot reach any other request.
+		const urlencode = exchange.urlencode;
+		exchange.urlencode = exchange.rawencode;
+		try {
+			return sign(path, api, method, params);
+		} finally {
+			exchange.urlencode = urlencode;
+		}
+	};
 }
 
 // -----------------------------------------------------------------------------
@@ -207,8 +241,8 @@ export function resolveDepositOriginatorQuestionnaire(
  * provide-info write. No-op for non-Binance exchanges. Idempotent.
  *
  * `localentity/deposit/provide-info` must be signed with the questionnaire JSON
- * RAW (unencoded) — see the @usherlabs/ccxt patch (`binance.sign` rawencode
- * branch). Signing it url-encoded yields Binance error -1022. The two GETs carry
+ * RAW (unencoded) — see signBinanceTravelRuleRequestsRaw. Signing it
+ * url-encoded yields Binance error -1022. The two GETs carry
  * only simple params and sign fine either way.
  *
  * provide-info is a 600-weight UID-limited write (same class as
@@ -222,18 +256,27 @@ export function registerBinanceTravelRuleDepositEndpoints(
 	if (exchange.id !== "binance") {
 		return;
 	}
-	exchange.defineRestApi(
-		{
-			sapi: {
-				get: {
-					"localentity/deposit/history": 1,
-					"localentity/questionnaire-requirements": 1,
-				},
-				put: { "localentity/deposit/provide-info": 4.0002 },
-			},
-		},
-		"request",
-	);
+	const endpoints = exchange as Exchange & BinanceLocalEntityDeposit;
+	endpoints.sapiGetLocalentityDepositHistory = (params = {}) =>
+		exchange.request("localentity/deposit/history", ["sapi"], "GET", params, {
+			cost: 1,
+		});
+	endpoints.sapiGetLocalentityQuestionnaireRequirements = (params = {}) =>
+		exchange.request(
+			"localentity/questionnaire-requirements",
+			["sapi"],
+			"GET",
+			params,
+			{ cost: 1 },
+		);
+	endpoints.sapiPutLocalentityDepositProvideInfo = (params = {}) =>
+		exchange.request(
+			"localentity/deposit/provide-info",
+			["sapi"],
+			"PUT",
+			params,
+			{ cost: 4.0002 },
+		);
 }
 
 type LocalEntityWithdrawArgs = {
@@ -250,22 +293,39 @@ type LocalEntityWithdrawArgs = {
 
 type BinanceLocalEntityWithdraw = {
 	sapiPostLocalentityWithdrawApply?: (
-		params: Record<string, unknown>,
+		params?: Record<string, unknown>,
 	) => Promise<Dict>;
+};
+
+type BinanceLocalEntityDeposit = {
+	sapiGetLocalentityDepositHistory?: (params?: Dict) => Promise<unknown>;
+	sapiGetLocalentityQuestionnaireRequirements?: (
+		params?: Dict,
+	) => Promise<unknown>;
+	sapiPutLocalentityDepositProvideInfo?: (params?: Dict) => Promise<Dict>;
 };
 
 /**
  * Mirrors ccxt's `binance.withdraw` currency/network/precision handling, but
- * targets the travel-rule endpoint and attaches the questionnaire. ccxt's
- * `urlencode` applies `encodeURIComponent` to the value, satisfying Binance's
- * requirement that the questionnaire JSON be URL-encoded in the request body.
+ * targets the travel-rule endpoint and attaches the questionnaire. The request
+ * is signed over the raw questionnaire JSON; see
+ * signBinanceTravelRuleRequestsRaw.
  */
+export function supportsLocalEntityWithdraw(
+	broker: Exchange,
+): broker is Exchange & Required<BinanceLocalEntityWithdraw> {
+	return (
+		typeof (broker as Exchange & BinanceLocalEntityWithdraw)
+			.sapiPostLocalentityWithdrawApply === "function"
+	);
+}
+
 export async function withdrawViaLocalEntity(
 	broker: Exchange,
 	args: LocalEntityWithdrawArgs,
 ) {
 	const exchange = broker as Exchange & BinanceLocalEntityWithdraw;
-	if (typeof exchange.sapiPostLocalentityWithdrawApply !== "function") {
+	if (!supportsLocalEntityWithdraw(exchange)) {
 		throw new Error(
 			"binance_localentity_withdraw_unavailable: travel-rule withdraw endpoint is not registered on this exchange instance",
 		);

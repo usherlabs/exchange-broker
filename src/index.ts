@@ -1,5 +1,5 @@
 import * as grpc from "@grpc/grpc-js";
-import ccxt from "@usherlabs/ccxt";
+import ccxt from "ccxt";
 import { unwatchFile, watchFile } from "fs";
 import Joi from "joi";
 import {
@@ -13,12 +13,13 @@ import {
 import { AccountBalanceArchivePoller } from "./helpers/account-balance-archive-poller";
 import { BalanceUpdateArchiveConsumer } from "./helpers/balance-update-archive-consumer";
 import {
-	type BrokerExecutionArchiver,
+	BrokerExecutionArchiver,
 	createBrokerExecutionArchiverFromEnv,
 	WithdrawalObservationTracker,
 } from "./helpers/broker-execution-archive";
 import { DepositArchivePoller } from "./helpers/deposit-archive-poller";
 import { FillArchivePoller } from "./helpers/fill-archive-poller";
+import { grpcBindAddress, resolveGrpcBindHost } from "./helpers/grpc/bind-host";
 import { log } from "./helpers/logger";
 import {
 	assertMarketCaptureArchiveStartable,
@@ -35,8 +36,10 @@ import {
 } from "./helpers/otel";
 import { PublicMarketDataFeedSupervisor } from "./helpers/public-market-data-feed";
 import {
+	depositPollerStreamHealthPublisherConfigFromEnv,
 	StreamHealthPublisher,
 	streamHealthPublisherConfigFromEnv,
+	USER_DATA_STREAM_HEALTH_PRODUCER_ID,
 } from "./helpers/stream-health-publisher";
 import { UserAssetArchivePoller } from "./helpers/user-asset-archive-poller";
 import { UserDataStreamSupervisor } from "./helpers/user-data-stream-supervisor";
@@ -48,6 +51,37 @@ import {
 	type PolicyConfig,
 } from "./types";
 
+export { Action } from "./helpers/constants";
+export type { ActionRequest } from "./proto/cex_broker/ActionRequest";
+export type { ActionResponse } from "./proto/cex_broker/ActionResponse";
+export {
+	ACTION_VALIDATION_SCHEMA_VERSION,
+	type ActionValidationEnvelope,
+	ActionValidationEnvelopeSchema,
+	type ActionValidationReason,
+	ActionValidationReasonSchema,
+	type BatchResponseEntry,
+	BatchResponseEntrySchema,
+	type BatchResponseEnvelope,
+	BatchResponseEnvelopeSchema,
+	type MarketRuleEvidence,
+	MarketRuleEvidenceSchema,
+	type TradingFeeEvidence,
+	TradingFeeEvidenceSchema,
+	type TransferNetworkEvidence,
+	TransferNetworkEvidenceSchema,
+} from "./schemas/action-evidence";
+export {
+	type BatchChildRequest,
+	BatchChildRequestSchema,
+	type BatchPayload,
+	BatchPayloadSchema,
+	MAX_BATCH_CHILDREN,
+	MAX_BATCH_REQUEST_BYTES,
+	OrderTimeInForceSchema,
+	type ValidateActionPayload,
+	ValidateActionPayloadSchema,
+} from "./schemas/action-payloads";
 export type { PolicyConfig } from "./types";
 
 log.info("CCXT Version:", ccxt.version);
@@ -57,6 +91,7 @@ export default class CEXBroker {
 	#policyFilePath?: string;
 	#verityProverUrl: string = "http://localhost:8080";
 	port = 8086;
+	private readonly bindHost: string;
 	private policy: PolicyConfig;
 	private brokers: Record<string, BrokerPoolEntry> = {};
 	private whitelistIps: string[] = [
@@ -66,6 +101,7 @@ export default class CEXBroker {
 
 	private server: grpc.Server | null = null;
 	private useVerity: boolean = false;
+	private readonly unaryMarketOnly: boolean;
 	private otelMetrics?: OtelMetrics;
 	private otelLogs?: OtelLogs;
 	private brokerArchiver?: BrokerExecutionArchiver;
@@ -228,13 +264,20 @@ export default class CEXBroker {
 		policies: string | PolicyConfig,
 		config?: {
 			port?: number;
+			bindHost?: string;
 			whitelistIps?: string[];
 			useVerity?: boolean;
 			verityProverUrl?: string;
 			otelConfig?: OtelConfig;
+			unaryMarketOnly?: boolean;
 		},
 	) {
+		this.bindHost = resolveGrpcBindHost(
+			config?.bindHost,
+			process.env.CEX_BROKER_GRPC_BIND_HOST,
+		);
 		this.useVerity = config?.useVerity || false;
+		this.unaryMarketOnly = config?.unaryMarketOnly ?? false;
 
 		if (typeof policies === "string") {
 			this.#policyFilePath = policies;
@@ -259,10 +302,9 @@ export default class CEXBroker {
 			this.otelMetrics = createOtelMetricsFromEnv();
 			this.otelLogs = createOtelLogsFromEnv();
 		}
-		this.brokerArchiver = createBrokerExecutionArchiverFromEnv(
-			this.otelLogs,
-			this.otelMetrics,
-		);
+		this.brokerArchiver = this.unaryMarketOnly
+			? BrokerExecutionArchiver.disabled()
+			: createBrokerExecutionArchiverFromEnv(this.otelLogs, this.otelMetrics);
 		this.loadExchangeCredentials(apiCredentials);
 		this.whitelistIps = [
 			...((config ?? { whitelistIps: [] }).whitelistIps ?? []),
@@ -393,12 +435,14 @@ export default class CEXBroker {
 			await this.otelMetrics.initialize();
 		}
 		if (
+			!this.unaryMarketOnly &&
 			!this.userDataStreamSupervisor &&
 			Object.keys(this.brokers).length > 0
 		) {
-			const publisher = new StreamHealthPublisher(
-				streamHealthPublisherConfigFromEnv(),
-			);
+			const publisher = new StreamHealthPublisher({
+				...streamHealthPublisherConfigFromEnv(),
+				producerId: USER_DATA_STREAM_HEALTH_PRODUCER_ID,
+			});
 			this.userDataStreamSupervisor = new UserDataStreamSupervisor({
 				brokers: this.brokers,
 				publisher,
@@ -424,31 +468,35 @@ export default class CEXBroker {
 			undefined,
 			this.userDataStreamSupervisor,
 			this.publicMarketDataFeedSupervisor,
+			!this.unaryMarketOnly,
 		);
 
 		this.server.bindAsync(
-			`0.0.0.0:${this.port}`,
+			grpcBindAddress(this.bindHost, this.port),
 			grpc.ServerCredentials.createInsecure(),
 			(err, port) => {
 				if (err) {
 					log.error(err);
 					return;
 				}
-				log.info(`Your server as started on port ${port}`);
+				log.info(
+					`gRPC server listening on ${grpcBindAddress(this.bindHost, port)}`,
+				);
 			},
 		);
 
-		// Start the travel-rule deposit auto-clear reconciler. It self-disables when
-		// no exchange has `travelRule.rule[].deposits.enabled` in policy, so this is a
-		// no-op (exact current behavior) unless the feature is turned on.
-		this.depositReconciler = new TravelRuleDepositReconciler({
-			policy: this.policy,
-			brokers: this.brokers,
-			config: loadTravelRuleDepositReconcilerConfigFromEnv(process.env),
-			metrics: this.otelMetrics,
-		});
-		this.depositReconciler.start();
-
+		if (!this.unaryMarketOnly) {
+			// Start the travel-rule deposit auto-clear reconciler. It self-disables when
+			// no exchange has `travelRule.rule[].deposits.enabled` in policy, so this is a
+			// no-op (exact current behavior) unless the feature is turned on.
+			this.depositReconciler = new TravelRuleDepositReconciler({
+				policy: this.policy,
+				brokers: this.brokers,
+				config: loadTravelRuleDepositReconcilerConfigFromEnv(process.env),
+				metrics: this.otelMetrics,
+			});
+			this.depositReconciler.start();
+		}
 		// Fill capture starts only after the archive configuration has passed its
 		// forwarder and durable loss-journal validation.
 		if (this.brokerArchiver?.isEnabled()) {
@@ -460,10 +508,21 @@ export default class CEXBroker {
 			});
 			this.fillArchivePoller.start();
 
+			// Poll coverage rides the same durable stream-health path as the user
+			// streams, under its own producer identity and state file, so a stalled
+			// deposit is distinguishable from a poller that never checked it.
+			// No accounts means no poll targets, so skip the publisher rather than
+			// requiring stream-health state for an empty broker map.
 			this.depositArchivePoller = new DepositArchivePoller({
 				brokers: this.brokers,
 				archiver: this.brokerArchiver,
 				metrics: this.otelMetrics,
+				coveragePublisher:
+					Object.keys(this.brokers).length > 0
+						? new StreamHealthPublisher(
+								depositPollerStreamHealthPublisherConfigFromEnv(),
+							)
+						: undefined,
 			});
 			this.depositArchivePoller.start();
 

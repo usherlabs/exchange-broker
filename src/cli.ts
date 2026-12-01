@@ -12,11 +12,19 @@ program
 	.requiredOption("-p, --policy <path>", "Policy JSON file")
 	.option("--port <number>", "Port number (default: 8086)", "8086")
 	.option(
+		"--bind-host <ip>",
+		"gRPC bind host (IPv4 or IPv6; overrides CEX_BROKER_GRPC_BIND_HOST; default: 0.0.0.0)",
+	)
+	.option(
 		"-w, --whitelist <addresses...>",
 		"IPv4 address whitelist (space-separated list)",
 	)
 	.option("--whitelistAll", "Allow all IPv4 addresses (development mode)")
 	.option("--verityProverUrl <url>", "Verity Prover Url")
+	.option(
+		"--unary-market-only",
+		"Serve unary RPC and public market streams without account supervision or archival",
+	)
 	.action(async (options) => {
 		try {
 			const whitelist: string[] = options.whitelistAll
@@ -43,6 +51,8 @@ program
 				parseInt(options.port, 10),
 				whitelist, // Pass whitelist to your command,
 				options.verityProverUrl,
+				options.unaryMarketOnly,
+				options.bindHost,
 			);
 			let shutdownPromise: Promise<void> | undefined;
 			const onSignal = (signal: NodeJS.Signals): void => {

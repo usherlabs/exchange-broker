@@ -1,4 +1,4 @@
-import type { Exchange } from "@usherlabs/ccxt";
+import { type Exchange, Precise } from "ccxt";
 import fs from "fs";
 import Joi from "joi";
 import type {
@@ -50,9 +50,8 @@ export {
 	TravelRuleDepositReconciler,
 } from "./travel-rule-deposit-reconciler";
 export {
-	buildHttpClientOverrideFromMetadata,
-	createVerityHttpClientOverride,
-	verityHttpClientOverridePredicate,
+	buildVerityTransportFromMetadata,
+	setExchangeTransport,
 } from "./verity";
 
 /**
@@ -516,12 +515,20 @@ function getMatchedMarketPatterns(
 	);
 }
 
+/** Why an order resolution failed: broker policy, or the venue's market list. */
+export type OrderExecutionFailure =
+	| "policy_market_denied"
+	| "policy_limit_denied"
+	| "market_unavailable"
+	| "invalid_price";
+
 type OrderExecutionResolution = {
 	valid: boolean;
 	error?: string;
+	failure?: OrderExecutionFailure;
 	symbol?: string;
 	side?: "buy" | "sell";
-	amountBase?: number;
+	amountBase?: number | string;
 	limitsApplied?: boolean;
 	matchedPatterns?: string[];
 };
@@ -558,8 +565,9 @@ export async function resolveOrderExecution(
 	fromToken: string,
 	toToken: string,
 	amount: number,
-	price: number,
+	price: number | string,
 	marketTypeInput?: unknown,
+	amountBase?: string,
 ): Promise<OrderExecutionResolution> {
 	const brokerUpper = cex.trim().toUpperCase();
 	const fromUpper = fromToken.trim().toUpperCase();
@@ -576,6 +584,7 @@ export async function resolveOrderExecution(
 		return {
 			valid: false,
 			error: `Market ${brokerUpper}:${fromUpper}/${toUpper} (${marketType}) is not allowed. Allowed markets: ${policy.order.rule.markets.join(", ")}`,
+			failure: "policy_market_denied",
 			matchedPatterns,
 		};
 	}
@@ -590,10 +599,19 @@ export async function resolveOrderExecution(
 		return {
 			valid: false,
 			error: `Exchange ${brokerUpper} does not support ${fromUpper}/${toUpper} for marketType ${marketType}`,
+			failure: "market_unavailable",
 			matchedPatterns,
 		};
 	}
 
+	// Directional limits bound fromToken, not the legacy amount when an exact
+	// base quantity is supplied. Compare decimal values without float rounding.
+	const fromAmount =
+		amountBase === undefined
+			? undefined
+			: tradable.side === "sell"
+				? amountBase
+				: Precise.stringMul(amountBase, String(price));
 	const limits = policy.order.rule.limits ?? [];
 	if (limits.length > 0) {
 		const limit = limits.find(
@@ -604,27 +622,49 @@ export async function resolveOrderExecution(
 			return {
 				valid: false,
 				error: `Conversion from ${fromUpper} to ${toUpper} is not allowed`,
+				failure: "policy_limit_denied",
 				matchedPatterns,
 				limitsApplied: true,
 			};
 		}
 
-		if (amount < limit.min) {
+		if (
+			fromAmount === undefined
+				? amount < limit.min
+				: Precise.stringLt(fromAmount, String(limit.min))
+		) {
 			return {
 				valid: false,
-				error: `Amount ${amount} is below minimum ${limit.min} for ${fromUpper} to ${toUpper} conversion`,
+				error: `Amount ${fromAmount ?? amount} is below minimum ${limit.min} for ${fromUpper} to ${toUpper} conversion`,
+				failure: "policy_limit_denied",
 				matchedPatterns,
 				limitsApplied: true,
 			};
 		}
-		if (amount > limit.max) {
+		if (
+			fromAmount === undefined
+				? amount > limit.max
+				: Precise.stringGt(fromAmount, String(limit.max))
+		) {
 			return {
 				valid: false,
-				error: `Amount ${amount} exceeds maximum ${limit.max} for ${fromUpper} to ${toUpper} conversion`,
+				error: `Amount ${fromAmount ?? amount} exceeds maximum ${limit.max} for ${fromUpper} to ${toUpper} conversion`,
+				failure: "policy_limit_denied",
 				matchedPatterns,
 				limitsApplied: true,
 			};
 		}
+	}
+
+	if (amountBase !== undefined) {
+		return {
+			valid: true,
+			symbol: tradable.symbol,
+			side: tradable.side,
+			amountBase,
+			limitsApplied: limits.length > 0,
+			matchedPatterns,
+		};
 	}
 
 	if (tradable.side === "sell") {
@@ -638,11 +678,13 @@ export async function resolveOrderExecution(
 		};
 	}
 
-	if (!Number.isFinite(price) || price <= 0) {
+	const legacyPrice = Number(price);
+	if (!Number.isFinite(legacyPrice) || legacyPrice <= 0) {
 		return {
 			valid: false,
 			error:
 				"Price must be a finite number greater than 0 to compute base order amount",
+			failure: "invalid_price",
 			matchedPatterns,
 			limitsApplied: limits.length > 0,
 		};
@@ -652,7 +694,7 @@ export async function resolveOrderExecution(
 		valid: true,
 		symbol: tradable.symbol,
 		side: "buy",
-		amountBase: amount / price,
+		amountBase: amount / legacyPrice,
 		limitsApplied: limits.length > 0,
 		matchedPatterns,
 	};

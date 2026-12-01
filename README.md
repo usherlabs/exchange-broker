@@ -1,10 +1,10 @@
-# CEX Broker
+# Exchange Broker
 
-A high-performance gRPC-based cryptocurrency exchange broker service that provides unified access to multiple centralized exchanges (CEX) through the CCXT library. Built with TypeScript, Bun, and designed for reliable trading operations with policy enforcement, real-time streaming, and zero-knowledge proof integration.
+A gRPC service that gives one interface to the exchanges [CCXT](https://github.com/ccxt/ccxt) supports, for accounts the broker's operator owns. Exchanges that accept an API key and exchanges that accept a delegated trading key use the same interface. Built with TypeScript, Bun, and designed for reliable trading operations with policy enforcement, real-time streaming, and zero-knowledge proof integration.
 
 ## 🚀 Features
 
-- **Multi-Exchange Support**: Unified API to any CEX supported by [CCXT](https://github.com/ccxt/ccxt) (100+ exchanges)
+- **Multi-Exchange Support**: Unified API to any exchange supported by [CCXT](https://github.com/ccxt/ccxt) (100+ exchanges)
 - **gRPC Interface**: High-performance RPC communication with type safety
 - **Real-time Streaming**: Live orderbook, trades, ticker, OHLCV, balance, and order updates
 - **Policy Enforcement**: Configurable trading and withdrawal limits with real-time policy updates
@@ -17,6 +17,28 @@ A high-performance gRPC-based cryptocurrency exchange broker service that provid
 - **CLI Support**: Command-line interface for easy management
 - **Deposit Address Management**: Fetch deposit addresses for supported networks
 - **Advanced Order Management**: Create, fetch, and cancel orders with full details
+
+## Scope and credential boundary
+
+The broker places and reads orders, balances and market data on exchange accounts. It may hold a credential only if both of these are true:
+
+1. **The operator owns the account** the credential acts on.
+2. **The credential alone can act** on that account.
+
+It must not hold a wallet's owner key.
+
+| Credential | Operator owns the account | Acts alone | Belongs in the broker |
+| --- | --- | --- | --- |
+| Exchange API key and secret (for example Binance, MEXC) | Yes | Yes | Yes |
+| Delegated trading key for a wallet-based exchange (for example a Derive session key) | Yes | Yes | Yes |
+| DEX aggregator API key shared by a business across its customers | No | No | No. It returns quotes or transactions that a wallet still has to sign |
+| A wallet's owner key | Yes | Yes | No. It stays in the wallet |
+
+A DEX aggregator key that a customer owns also stays out, because the wallet still signs.
+
+- **One operator per broker.** The broker does not separate tenants; callers share its configured accounts.
+- **Canonical CCXT.** The broker uses the published `ccxt` release. A fork is considered only for an exchange the canonical release cannot serve.
+- **What is not enforced.** The broker cannot tell every owner key from a delegated key, so the operator is responsible for following the boundary.
 
 ## 📋 Prerequisites
 
@@ -31,22 +53,55 @@ See [SERVICES_ARCHITECTURE.md](SERVICES_ARCHITECTURE.md) for the authoritative b
 ## 🛠️ Installation
 
 1. **Clone the repository:**
+
    ```bash
    git clone <repository-url>
-   cd cex-broker
+   cd exchange-broker
    ```
 
 2. **Install dependencies:**
+
    ```bash
    bun install
    ```
 
 3. **Generate protobuf types:**
+
    ```bash
    bun run proto-gen
    ```
 
+### Typed npm package
+
+The package is `@fiet/exchange-broker`, formerly `@usherlabs/cex-broker`.
+The `cex-broker` command, the `CEXBroker` class, the protobuf package, image names
+and `CEX_BROKER_` environment variables keep their names. ESM consumers can import the default `CEXBroker`,
+`PolicyConfig`, canonical `Action`, batch request/response schemas and types,
+batch limits, venue-evidence schemas/types, and protobuf request/response types
+from `@fiet/exchange-broker`. See [typed package verification](docs/typed-package.md)
+for the public assets, strict consumer checks, provenance, and release procedure.
+
 ## ⚙️ Configuration
+
+### Unary RPC and public market streams only
+
+Use `--unary-market-only` to retain configured exchange credentials and unary
+RPC access without background account supervision, travel-rule deposit
+reconciliation, or archival. Public ORDERBOOK, TICKER, TRADES and OHLCV
+subscriptions remain available. BALANCE and ORDERS subscriptions return gRPC
+`UNIMPLEMENTED`. This mode does not make unary RPC read-only: financial actions
+still depend on the existing policy and caller authority.
+
+```bash
+bun run start-broker --policy policy/policy.json --unary-market-only
+```
+
+Library callers can pass `{ unaryMarketOnly: true }` as the constructor's third
+argument. The default is `false`, preserving full broker behavior and its archive
+requirements for configured accounts. The explicit mode ignores archive
+configuration, including archive exports; it does not require a forwarder,
+stream-health state or dead-letter journal. Do not select it for consumers that
+require account streams, automatic deposit reconciliation or archive evidence.
 
 ### Environment Variables
 
@@ -115,7 +170,7 @@ Canonical replay capture for FIET-901/FIET-903 adds deployment-owned archive rol
 Some exchanges (for example Hyperliquid, Vertex, Paradex, and Derive) authenticate with an on-chain wallet instead of exchange-issued API keys. The broker keeps the same `API_KEY` / `API_SECRET` interface and maps credentials internally based on each exchange's CCXT `requiredCredentials`:
 
 - `CEX_BROKER_<EXCHANGE>_API_KEY` → wallet address (`0x…`)
-- `CEX_BROKER_<EXCHANGE>_API_SECRET` → private key (`0x…` hex)
+- `CEX_BROKER_<EXCHANGE>_API_SECRET` → private key of a delegated trading key (`0x…` hex), not the wallet's owner key
 
 Example:
 
@@ -128,6 +183,8 @@ gRPC metadata uses the same parity interface: `api-key` carries the wallet addre
 
 Detection is automatic from CCXT `requiredCredentials`. A `dex: true` flag does not imply wallet auth; exchanges such as WOOFi Pro and Modetrade still use API keys.
 
+Create the delegated key at the exchange, restricted to trading where the exchange allows it. If an exchange offers no delegated key, do not configure a wallet's owner key for it; see [Scope and credential boundary](#scope-and-credential-boundary). Support for a delegated Derive account is [proposed](openspec/changes/add-derive-contract-orders/proposal.md) and not released.
+
 Treat `API_SECRET` values for wallet exchanges as signing keys with the same operational security as API secrets.
 
 #### Spot vs perp (`marketType`)
@@ -137,7 +194,7 @@ The broker **defaults to spot everywhere** unless a request explicitly opts into
 Pass `marketType` in action payloads (string map) or subscribe `options`:
 
 | `marketType` | Meaning |
-|--------------|---------|
+| -------------- | --------- |
 | omitted / `spot` | Spot markets and spot balances |
 | `swap` or `perp` | Perpetuals (resolves symbols like `ETH/USDC:USDC` on Hyperliquid) |
 | `future` | Dated futures where supported |
@@ -170,14 +227,108 @@ Policy markets support optional suffixes:
 
 For split futures exchanges (`binanceusdm`, `krakenfutures`, `kucoinfutures`), register the futures `cex` id separately. Fund movement between spot and futures wallets uses `Action.Call` or exchange-specific transfer actions.
 
+#### Exact order quantity and passive submission outcomes
+
+`CreateOrder` still requires `amount`, `fromToken`, `toToken`, and `price`.
+Send optional `amountBase` to place an exact base quantity on either side:
+
+```json
+{
+  "orderType": "limit",
+  "fromToken": "USDT",
+  "toToken": "BTC",
+  "amount": "1",
+  "amountBase": "0.000100000000000001",
+  "price": "25000.000000000001",
+  "clientOrderId": "order123",
+  "orderIntent": "passive_only"
+}
+```
+
+With `amountBase`, the broker passes its decimal string to CCXT unchanged and
+preserves a decimal-string `price`. Both strings must be positive plain decimals
+(digits, optionally a decimal point followed by digits); signs, whitespace,
+exponents, and zero are invalid. CCXT still applies the venue's precision and
+order rules. The required legacy `amount` must pass schema validation but is
+ignored for execution and policy limits. Market and direction allow-lists still
+apply. Directional limits compare exact base quantity on a sell, or exact
+`amountBase × price` on a buy, against the decimal text of numeric policy bounds.
+See [order policy](POLICY.md#order-rulelimits).
+
+Without `amountBase`, the existing numeric behavior is unchanged: a sell uses
+`amount`, a buy uses `amount / price`, and limits compare `amount`. Request
+quantity/notional telemetry remains numeric and approximate; it is not an exact
+accounting record.
+
+For `orderIntent: "passive_only"`, successful placement adds
+`passivePlacementOutcome: "accepted_passive"` to the JSON result. Errors carry
+stable message prefixes:
+
+| Prefix | Meaning |
+| --- | --- |
+| `passive_order_would_cross` | Explicit venue refusal because the order would take liquidity |
+| `passive_order_rejected` | Explicit post-only rejection |
+| `passive_order_unsupported` | Post-only is unsupported |
+| `passive_order_unknown` | Timeout, network failure, or unrecognized submission error; acceptance is unknown |
+
+On `passive_order_unknown`, look up the order before considering another create.
+Do not treat a missing response as rejection or automatically re-place the order.
+Authentication and insufficient-funds errors retain their own stable prefixes.
+
+#### Time in force and order lookup
+
+Limit orders accept an optional `timeInForce`: `GTC` (good till canceled),
+`IOC` (immediate or cancel), `FOK` (fill or kill), or `PO` (post only).
+The selected exchange and market must advertise the mode. For example, to
+request a limit IOC, include `"orderType": "limit", "timeInForce": "IOC"`
+in the usual CreateOrder payload. `PO` uses CCXT's post-only flag and shares
+its passive-placement outcomes. Do not combine first-class time in force with
+conflicting options in `params`. Invalid or unsupported combinations return
+`INVALID_ARGUMENT`. Omitting the field preserves existing behavior.
+
+`GetOrderDetails` accepts exactly one of `orderId` and `clientOrderId`. Use
+the market symbol for exchanges that require it. If the exchange has no native
+client-ID lookup for that route, the broker returns `FAILED_PRECONDITION`
+with `client_order_lookup_unsupported`; it never scans order history.
+
+#### Validate before acting
+
+Use `Action.ValidateAction` (18) with the same exchange and account metadata
+as execution. Leave the outer symbol empty and set `payload.request` to a
+JSON-encoded object with the inner action, symbol, and string-valued payload:
+
+```ts
+const payload = {
+  request: JSON.stringify({
+    action: Action.CreateOrder,
+    symbol: "BTC/USDT",
+    payload: {
+      fromToken: "BTC", toToken: "USDT", orderType: "limit",
+      amount: "0.01", price: "30000", timeInForce: "IOC",
+    },
+  }),
+};
+```
+
+Supported inner actions are `CreateOrder`, `Withdraw`, and
+`FetchDepositAddresses`. The result is a `cex-broker-action-validation/v1`
+JSON document with the checks applied, a `valid` flag, and either normalized
+values or refusal reasons. Validation uses broker policy and available venue
+metadata without placing an order, withdrawing funds, or fetching or creating a
+deposit address. It does not test account balances, fill probability, or venue
+acceptance and is not a reservation. Arbitrary venue parameters are not echoed
+or fully validated.
+
 #### Perp configuration actions
 
 Two capability-gated actions complement `Action.Call`:
 
 | Action | Value | Requires CCXT | Purpose |
-|--------|-------|---------------|---------|
+| -------- | ------- | --------------- | --------- |
 | `GetPerpConfigState` | `14` | `fetchPositions` | Read positions and per-symbol leverage/margin mode |
 | `SetPerpConfigState` | `15` | `setLeverage` | Set leverage (and margin mode) for a symbol |
+| `FetchMarketRules` | `16` | `loadMarkets` | Read typed spot execution constraints for one pair |
+| `Batch` | `17` | Action-specific | Execute an allowlisted sequence of read-only actions |
 
 `GetPerpConfigState` payload: optional `symbol`, optional `params` (JSON).
 
@@ -243,8 +394,8 @@ bun run start-broker --policy policy/policy.json --port 8086 --whitelist 127.0.0
 bun run start
 
 # Production build
-bun run build:ts
-bun run ./build/index.js
+bun run build
+node ./dist/commands/cli.js
 ```
 
 ### CLI Options
@@ -255,9 +406,23 @@ cex-broker --help
 Options:
   -p, --policy <path>                    Policy JSON file (required)
   --port <number>                        Port number (default: 8086)
+  --bind-host <ip>                       gRPC bind host (default: 0.0.0.0)
   -w, --whitelist <addresses...>         IPv4 address whitelist (space-separated list)
   -vu, --verityProverUrl <url>           Verity Prover URL for zero-knowledge proofs
 ```
+
+### gRPC Bind Host
+
+Set `--bind-host <ip>` or `CEX_BROKER_GRPC_BIND_HOST` to choose the local address on which gRPC listens.
+The CLI flag takes precedence over the environment variable.
+If neither is set, gRPC listens on all IPv4 interfaces (`0.0.0.0`), as before.
+Use `127.0.0.1` for IPv4 loopback only or `::1` for IPv6 loopback only.
+Use a bare IP address without brackets, a port, or a zone ID.
+An invalid value is rejected at startup.
+
+The bind host sets where gRPC listens.
+The IP allowlist (`--whitelist`) controls which client addresses may make RPCs on that listener.
+Changing the bind host does not change the IP allowlist.
 
 ### Available Scripts
 
@@ -302,6 +467,7 @@ The service exposes a gRPC interface with two main methods:
 Execute trading operations on supported exchanges.
 
 **Request:**
+
 ```protobuf
 message ActionRequest {
   Action action = 1;                        // The action to perform
@@ -312,13 +478,16 @@ message ActionRequest {
 ```
 
 **Response:**
+
 ```protobuf
 message ActionResponse {
-  string result = 2;                        // JSON string of the result data or ZK proof
+  string result = 1;                        // JSON string of the result data
+  string proof = 2;                         // Optional action-specific proof
 }
 ```
 
 **Available Actions:**
+
 - `NoAction` (0): No operation
 - `Deposit` (1): Confirm deposit transaction
 - `Withdraw` (2): Withdraw funds
@@ -328,8 +497,15 @@ message ActionResponse {
 - `FetchBalances` (6): Get account balances. Supports `balanceType`: "free", "used", "total" (defaults to "total").
 - `FetchDepositAddresses` (7): Get deposit addresses for a token/network
 - `FetchTicker` (8): Get ticker information
-- `FetchCurrency` (9): Get currency metadata (networks, fees, etc.) for a symbol
-- `Call` (10): Generic method invocation on the underlying broker instance. Provide `functionName`, optional `args` array, and optional `params` object.
+- `FetchCurrency` (9): Get `cex-transfer-network-evidence/v1` for one asset and required network.
+- `Call` (10): Generic method invocation on the underlying broker instance. Provide `functionName`, optional `args` array, and optional `params` object. This action is not batchable.
+- `FetchAccountId` (11): Get the selected account identifier.
+- `FetchFees` (12): Get authenticated `cex-trading-fee-evidence/v1` for one slash-delimited spot pair.
+- `InternalTransfer` (13): Transfer between configured exchange accounts.
+- `GetPerpConfigState` (14): Read positions and leverage/margin configuration.
+- `SetPerpConfigState` (15): Change leverage/margin configuration.
+- `FetchMarketRules` (16): Get `cex-market-rule-evidence/v1` for one active spot pair.
+- `Batch` (17): Execute up to 32 registry-approved read-only child actions sequentially, with a 256 KiB encoded request limit.
 
 #### Order Book Call Methods
 
@@ -451,13 +627,103 @@ const depositAddressRequest = {
   symbol: "USDT"
 };
 
-// Fetch currency metadata
+// Fetch one transfer-network fact (breaking hard-cut contract)
 const fetchCurrencyRequest = {
   action: 9, // FetchCurrency
-  payload: {},
-  cex: "binance",
-  symbol: "USDT"
+  payload: { network: "BEP20" },
+  cex: "mexc",
+  symbol: "USDC"
 };
+
+// Fetch authenticated account commission for one pair
+const fetchFeesRequest = {
+  action: 12, // FetchFees
+  payload: {},
+  cex: "mexc",
+  symbol: "ARB/USDC"
+};
+
+// Fetch typed market rules for one pair
+const fetchMarketRulesRequest = {
+  action: 16, // FetchMarketRules
+  payload: {},
+  cex: "mexc",
+  symbol: "ARB/USDC"
+};
+
+// Batch independent read-only actions. `requests` is a JSON string because
+// ActionRequest.payload remains map<string, string>.
+const batchRequest = {
+  action: 17, // Batch
+  cex: "mexc",
+  symbol: "",
+  payload: {
+    requests: JSON.stringify([
+      { id: "fees", action: 12, symbol: "ARB/USDC", payload: {} },
+      { id: "rules", action: 16, symbol: "ARB/USDC", payload: {} },
+      {
+        id: "network",
+        action: 9,
+        symbol: "USDC",
+        payload: { network: "BEP20" }
+      }
+    ])
+  }
+};
+```
+
+#### Read-only batch and venue evidence contracts
+
+`Batch` inherits the outer exchange and credential/account selection. Children
+cannot override routing. The v1 batchable set is `FetchBalances`, `FetchTicker`,
+`FetchCurrency`, `FetchAccountId`, `FetchFees`, `GetPerpConfigState`, and
+`FetchMarketRules`. `Call`, order/transfer actions, deposit discovery,
+configuration writes, nested batches, batches over 32 children, and encoded
+`payload.requests` values over 256 KiB are rejected before any child runs.
+Structurally invalid batches return gRPC `INVALID_ARGUMENT`; runtime child
+failures remain in an outer-`OK` `cex-broker-action-batch/v1` envelope with the
+same gRPC status as the corresponding unary call.
+
+`FetchFees` no longer accepts token-only symbols, `includeAllFees`, or
+`includeFundingFees`. It uses authenticated `fetchTradingFee` and never treats
+`loadMarkets`, market maker/taker defaults, or `broker.fees` as account
+commission. `FetchCurrency` requires one network and no longer returns an
+unscoped raw currency object.
+Its `withdrawalPrecision` is the selected network's observed precision in
+decimal places, or `null` when unavailable or unsupported. The broker normalizes
+non-negative integer counts and exact power-of-ten increments; it never substitutes
+currency-level precision. This observation supports precision-change warnings,
+not automatic changes to an operator's configured withdrawal precision.
+
+These facts have distinct authority:
+
+- account commission is the selected account's current maker/taker schedule;
+- realized fill commission belongs to executed trade/fill records;
+- transfer-network fees are inventory-movement costs;
+- Maker DEX venue-fee revenue is protocol liquidity-provider revenue.
+
+Each successful evidence result has its own observation timestamp and canonical
+source digest. The broker does not fabricate historical effective intervals or
+coerce observed pair values to an expected fee profile.
+
+A batch response preserves each action-specific JSON result string:
+
+```json
+{
+  "schemaVersion": "cex-broker-action-batch/v1",
+  "responses": [
+    {
+      "id": "fees",
+      "action": 12,
+      "symbol": "ARB/USDC",
+      "response": {
+        "result": "{\"schemaVersion\":\"cex-trading-fee-evidence/v1\"}",
+        "proof": ""
+      },
+      "error": null
+    }
+  ]
+}
 ```
 
 ### Subscribe (Streaming)
@@ -465,6 +731,7 @@ const fetchCurrencyRequest = {
 Real-time streaming of market data and account updates.
 
 **Request:**
+
 ```protobuf
 message SubscribeRequest {
   string cex = 1;                          // CEX identifier
@@ -475,6 +742,7 @@ message SubscribeRequest {
 ```
 
 **Response Stream:**
+
 ```protobuf
 message SubscribeResponse {
   string data = 1;                         // JSON string of the streaming data
@@ -485,6 +753,7 @@ message SubscribeResponse {
 ```
 
 **Available Subscription Types:**
+
 - `NO_ACTION` (0): Compatibility default; resolved to `ORDERBOOK`
 - `ORDERBOOK` (1): Real-time order book updates
 - `TRADES` (2): Live trade feed
@@ -832,6 +1101,7 @@ cex-broker/
 The broker automatically supports all exchanges available in CCXT. To add a new exchange:
 
 1. Add your API credentials to environment variables:
+
    ```env
    CEX_BROKER_<EXCHANGE>_API_KEY=your_api_key
    CEX_BROKER_<EXCHANGE>_API_SECRET=your_api_secret
@@ -846,12 +1116,14 @@ The broker automatically supports all exchanges available in CCXT. To add a new 
 Secondary brokers provide redundancy and load balancing:
 
 1. Configure secondary API keys:
+
    ```env
    CEX_BROKER_BINANCE_API_KEY_1=secondary_key_1
    CEX_BROKER_BINANCE_API_SECRET_1=secondary_secret_1
    ```
 
 2. Use secondary brokers in your gRPC calls:
+
    ```typescript
    const metadata = new grpc.Metadata();
    metadata.set('use-secondary-key', '1'); // Use secondary broker
@@ -894,6 +1166,7 @@ for (const [currency, info] of Object.entries(currencies)) {
 ```
 
 **Common Network Identifiers:**
+
 - `BEP20` / `BSC`: Binance Smart Chain
 - `ETH` / `ERC20`: Ethereum
 - `TRC20`: Tron
@@ -956,7 +1229,7 @@ bun run check
 - `@opentelemetry/*`: OpenTelemetry API, SDK metrics, OTLP HTTP exporter for metrics
 - `@grpc/grpc-js`: gRPC server implementation
 - `@grpc/proto-loader`: Protocol buffer loading
-- `@usherlabs/ccxt`: Enhanced CCXT library with Verity support
+- `ccxt`: Exchange connectivity (REST and WebSocket); Verity proofs are routed through its fetch hook
 - `commander`: CLI framework
 - `joi`: Configuration validation
 - `tslog`: TypeScript logging
@@ -965,7 +1238,7 @@ bun run check
 
 - `@biomejs/biome`: Code formatting and linting
 - `@types/bun`: Bun type definitions
-- `bun-plugin-dts`: TypeScript declaration generation
+- `dts-bundle-generator`: Explicit, source-relative TypeScript declaration bundles
 - `bun-types`: Additional Bun types
 - `husky`: Git hooks
 

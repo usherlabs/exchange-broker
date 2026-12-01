@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import ccxt, { type Exchange } from "@usherlabs/ccxt";
+import ccxt, { type Exchange } from "ccxt";
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -10,6 +10,7 @@ import {
 	resolveTravelRuleDecision,
 	withdrawViaLocalEntity,
 } from "../src/helpers";
+import { createBroker } from "../src/helpers/broker";
 import type { PolicyConfig } from "../src/types";
 
 const SELF_OWNED = { isAddressOwner: 1, sendTo: 1, declaration: true };
@@ -166,26 +167,39 @@ describe("resolveTravelRuleDecision", () => {
 });
 
 describe("registerBinanceTravelRuleWithdrawEndpoint", () => {
-	test("registers the endpoint on a Binance instance", () => {
+	test("sends the endpoints through a real Binance instance's request", async () => {
+		const exchange = new ccxt.binance();
 		const calls: unknown[][] = [];
-		const exchange = {
-			id: "binance",
-			defineRestApi: (...args: unknown[]) => calls.push(args),
-		} as unknown as Exchange;
+		exchange.request = async (...args: unknown[]) => {
+			calls.push(args);
+			return {};
+		};
 		registerBinanceTravelRuleWithdrawEndpoint(exchange);
-		expect(calls).toEqual([
-			[{ sapi: { post: { "localentity/withdraw/apply": 4.0002 } } }, "request"],
-		]);
+		const endpoints = exchange as unknown as Record<
+			string,
+			(params: unknown) => Promise<unknown>
+		>;
+		for (const [method, ...request] of [
+			[
+				"sapiPostLocalentityWithdrawApply",
+				"localentity/withdraw/apply",
+				["sapi"],
+				"POST",
+				{ a: 1 },
+				{ cost: 4.0002 },
+			],
+		]) {
+			await endpoints[method as string]?.({ a: 1 });
+			expect(calls.pop()).toEqual(request);
+		}
 	});
 
 	test("is a no-op for non-Binance exchanges", () => {
-		const calls: unknown[][] = [];
-		const exchange = {
-			id: "bybit",
-			defineRestApi: (...args: unknown[]) => calls.push(args),
-		} as unknown as Exchange;
+		const exchange = new ccxt.bybit();
 		registerBinanceTravelRuleWithdrawEndpoint(exchange);
-		expect(calls).toEqual([]);
+		expect(Object.keys(exchange)).not.toContain(
+			"sapiPostLocalentityWithdrawApply",
+		);
 	});
 });
 
@@ -323,15 +337,16 @@ describe("loadPolicy travel-rule validation", () => {
 	});
 });
 
-describe("binance localentity withdraw signing (ccxt patch)", () => {
-	// Guards the @usherlabs/ccxt patch: the localentity withdraw endpoint must be
-	// signed with rawencode (raw questionnaire JSON), exactly like
+describe("binance localentity withdraw signing", () => {
+	// Guards signBinanceTravelRuleRequestsRaw: the localentity withdraw endpoint
+	// must be signed with rawencode (raw questionnaire JSON), exactly like
 	// capital/withdraw/apply. Signing with urlencode percent-encodes the JSON and
 	// Binance rejects it with -1022 "Signature for this request is not valid" —
-	// which is what a live withdrawal actually hit before the patch. Uses the real
-	// ccxt so this fails if the patch is ever dropped (e.g. on a version bump).
+	// which is what a live withdrawal actually hit. Uses a broker-configured real
+	// ccxt exchange, so this fails if the override is not installed.
 	test("signs the questionnaire raw, not percent-encoded", () => {
-		const exchange = new ccxt.binance({ apiKey: "k", secret: "s" });
+		const exchange = createBroker("binance", { apiKey: "k", apiSecret: "s" });
+		if (!exchange) throw new Error("binance broker was not created");
 		const params = {
 			coin: "ARB",
 			address: "0x0000000000000000000000000000000000000000",
@@ -345,7 +360,7 @@ describe("binance localentity withdraw signing (ccxt patch)", () => {
 		};
 		const signed = exchange.sign(
 			"localentity/withdraw/apply",
-			"sapi",
+			["sapi"],
 			"POST",
 			params,
 		);

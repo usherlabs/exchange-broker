@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as grpc from "@grpc/grpc-js";
 import * as protoLoader from "@grpc/proto-loader";
-import type { Exchange } from "@usherlabs/ccxt";
+import type { Exchange } from "ccxt";
 import {
 	BinanceSpotUserDataStream,
 	setBinanceUserDataWebSocketFactoryForTests,
@@ -397,6 +397,7 @@ describe("Binance Subscribe user-data streams", () => {
 		supervisor = new UserDataStreamSupervisor({
 			brokers,
 			publisher: new StreamHealthPublisher({
+				producerId: "cex-broker-user-data",
 				deploymentId: "test-deployment",
 				statePath: join(supervisorStateDirectory, "state.json"),
 				forwarderUrl: "http://127.0.0.1:1/archive",

@@ -1,6 +1,6 @@
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
-import type { Exchange } from "@usherlabs/ccxt";
+import type { Exchange } from "ccxt";
 import type {
 	PolicyConfig,
 	TravelRuleDepositConfig,
@@ -561,7 +561,7 @@ export function loadTravelRuleDepositReconcilerConfigFromEnv(
 }
 
 // ---------------------------------------------------------------------------
-// Binance localentity implicit-method surface (registered via defineRestApi)
+// Binance localentity implicit-method surface (registered by travel-rule.ts)
 // ---------------------------------------------------------------------------
 
 type BinanceLocalEntityDeposit = Exchange & {

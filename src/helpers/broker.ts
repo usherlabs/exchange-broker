@@ -1,13 +1,16 @@
 import type { Metadata } from "@grpc/grpc-js";
-import type { Exchange } from "@usherlabs/ccxt";
-import ccxt from "@usherlabs/ccxt";
+import type { Exchange } from "ccxt";
+import ccxt from "ccxt";
 import type { BrokerAccountRole, BrokerCredentials } from "../types";
+import { guardBinanceWithdrawalHistory } from "./binance-withdrawal-history";
 import { buildCcxtConfig } from "./exchange-credentials";
 import { log } from "./logger";
 import {
 	registerBinanceTravelRuleDepositEndpoints,
 	registerBinanceTravelRuleWithdrawEndpoint,
+	signBinanceTravelRuleRequestsRaw,
 } from "./travel-rule";
+import { setExchangeTransport } from "./verity";
 
 export type BrokerAccount = {
 	exchange: Exchange;
@@ -55,12 +58,24 @@ export function applyCommonExchangeConfig(exchange: Exchange) {
 		recvWindow: 60000,
 		adjustForTimeDifference: true,
 	});
+	if (exchange.id === "binance") {
+		// CCXT 4.5.94 moved watchTicker to the full ticker stream; keep the stream
+		// that subscribers and the archive already receive.
+		exchange.options.watchTicker = {
+			...exchange.options.watchTicker,
+			name: "miniTicker",
+		};
+	}
 	// Register Binance's travel-rule endpoints (no-op for other exchanges): the
 	// withdraw apply endpoint and the deposit reconciler's read/provide-info
 	// endpoints. Registered here so every account instance carries them before the
 	// reconciler's first tick.
 	registerBinanceTravelRuleWithdrawEndpoint(exchange);
 	registerBinanceTravelRuleDepositEndpoints(exchange);
+	signBinanceTravelRuleRequestsRaw(exchange);
+	guardBinanceWithdrawalHistory(exchange);
+	// Must run before the instance's first request; see setExchangeTransport.
+	setExchangeTransport(exchange);
 }
 
 export function createBroker(

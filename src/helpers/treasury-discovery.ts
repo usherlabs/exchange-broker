@@ -1,4 +1,5 @@
-import type { Exchange } from "@usherlabs/ccxt";
+import type { Exchange } from "ccxt";
+import { isRecord } from "./shared/guards";
 
 export type ExchangeWithDiscovery = Exchange & {
 	has?: Record<string, unknown>;
@@ -23,6 +24,26 @@ export function callArgs(
 		argsArray.push(params);
 	}
 	return argsArray;
+}
+
+/**
+ * CCXT's withdraw takes (code, amount, address, params). Callers of the generic
+ * call may still send the earlier (code, amount, address, tag, params) form.
+ * Left as is, the fourth argument would be read as params and the caller's
+ * network dropped, so the tag moves into params where CCXT now reads it.
+ */
+export function withdrawCallArgs(args: unknown[]): unknown[] {
+	const [code, amount, address, tag, params] = args;
+	if (args.length < 5 && (args.length < 4 || isRecord(tag))) return args;
+	return [
+		code,
+		amount,
+		address,
+		{
+			...(isRecord(tag) ? tag : tag == null || tag === "" ? {} : { tag }),
+			...(isRecord(params) ? params : {}),
+		},
+	];
 }
 
 export async function handleTreasuryDiscoveryCall(

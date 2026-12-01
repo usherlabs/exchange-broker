@@ -1,15 +1,30 @@
 import * as grpc from "@grpc/grpc-js";
+import { Precise } from "ccxt";
 import { resolveOrderExecution } from "../../helpers";
 import {
 	archiveOrderExecutionInBackground,
 	captureMarketMetadataSnapshot,
 	rethrowArchiveDurabilityError,
 } from "../../helpers/broker-execution-archive";
+import {
+	clientOrderLookupUnsupportedMessage,
+	fetchOrderByReference,
+	supportsClientOrderLookup,
+} from "../../helpers/client-order-lookup";
 import { Action } from "../../helpers/constants";
+import { parseMarketType } from "../../helpers/market-type";
+import { isOrderNotFound } from "../../helpers/order-not-found";
 import {
 	emitOrderExecutionTelemetryInBackground,
 	extractOrderTelemetryIds,
 } from "../../helpers/order-telemetry";
+import {
+	buildCreateOrderParams,
+	checkTimeInForceRequest,
+	isPassiveCreateOrder,
+	precheckTimeInForce,
+	resolveTimeInForceSupport,
+} from "../../helpers/order-time-in-force";
 import { classifyPassiveOrderError } from "../../helpers/passive-order";
 import {
 	safeLogError,
@@ -48,8 +63,10 @@ async function handleCreateOrder(ctx: ExecuteActionContext): Promise<void> {
 
 	const orderValue = parsePayloadForAction(ctx, CreateOrderPayloadSchema);
 	if (orderValue === null) return;
-	const isPassiveOrder = orderValue.orderIntent === "passive_only";
-	if (isPassiveOrder && orderValue.orderType !== "limit") {
+	if (
+		orderValue.orderIntent === "passive_only" &&
+		orderValue.orderType !== "limit"
+	) {
 		return ctx.wrappedCallback(
 			{
 				code: grpc.status.INVALID_ARGUMENT,
@@ -59,17 +76,19 @@ async function handleCreateOrder(ctx: ExecuteActionContext): Promise<void> {
 			null,
 		);
 	}
-	const createOrderParams = {
-		...orderValue.params,
-		...(orderValue.clientOrderId !== undefined && {
-			clientOrderId: orderValue.clientOrderId,
-		}),
-		...(isPassiveOrder && { postOnly: true }),
-	};
+	const timeInForceError = checkTimeInForceRequest(orderValue);
+	if (timeInForceError !== undefined) {
+		return ctx.wrappedCallback(
+			{ code: grpc.status.INVALID_ARGUMENT, message: timeInForceError },
+			null,
+		);
+	}
+	const isPassiveOrder = isPassiveCreateOrder(orderValue);
+	const createOrderParams = buildCreateOrderParams(orderValue);
 	let resolvedOrderTelemetry: {
 		symbol?: string;
 		side?: string;
-		requestedQuantity?: number;
+		requestedQuantity?: number | string;
 	} = {};
 	let marketMetadataHash: string | undefined;
 	// A passive error code is a statement about what the VENUE did with our
@@ -88,6 +107,19 @@ async function handleCreateOrder(ctx: ExecuteActionContext): Promise<void> {
 				null,
 			);
 		}
+		if (orderValue.timeInForce !== undefined) {
+			const error = precheckTimeInForce(
+				broker,
+				parseMarketType(orderValue.marketType),
+				symbol || [orderValue.fromToken, orderValue.toToken].join("/"),
+				orderValue.timeInForce,
+			);
+			if (error)
+				return ctx.wrappedCallback(
+					{ code: grpc.status.INVALID_ARGUMENT, message: error },
+					null,
+				);
+		}
 		const resolution = await resolveOrderExecution(
 			policy,
 			broker,
@@ -97,6 +129,7 @@ async function handleCreateOrder(ctx: ExecuteActionContext): Promise<void> {
 			orderValue.amount,
 			orderValue.price,
 			orderValue.marketType,
+			orderValue.amountBase,
 		);
 		if (!resolution.valid || !resolution.symbol || !resolution.side) {
 			return ctx.wrappedCallback(
@@ -108,6 +141,19 @@ async function handleCreateOrder(ctx: ExecuteActionContext): Promise<void> {
 				},
 				null,
 			);
+		}
+		if (orderValue.timeInForce !== undefined) {
+			const support = resolveTimeInForceSupport(
+				broker,
+				resolution.symbol,
+				orderValue.timeInForce,
+			);
+			if (!support.supported) {
+				return ctx.wrappedCallback(
+					{ code: grpc.status.INVALID_ARGUMENT, message: support.message },
+					null,
+				);
+			}
 		}
 		resolvedOrderTelemetry = {
 			symbol: resolution.symbol,
@@ -137,12 +183,14 @@ async function handleCreateOrder(ctx: ExecuteActionContext): Promise<void> {
 			},
 		);
 		submission = "in_flight";
+		// CCXT accepts decimal strings at runtime; its declarations only name
+		// numbers here. Type assertions preserve the supplied bytes, not floats.
 		const order = await broker.createOrder(
 			resolution.symbol,
 			orderValue.orderType,
 			resolution.side,
-			resolution.amountBase ?? orderValue.amount,
-			orderValue.price,
+			(resolution.amountBase ?? orderValue.amount) as number,
+			orderValue.price as number,
 			createOrderParams,
 		);
 		submission = "placed";
@@ -153,8 +201,16 @@ async function handleCreateOrder(ctx: ExecuteActionContext): Promise<void> {
 			symbol: resolvedOrderTelemetry.symbol,
 			side: resolvedOrderTelemetry.side,
 			orderType: orderValue.orderType,
-			requestedQuantity: resolvedOrderTelemetry.requestedQuantity,
-			requestedNotional: orderValue.amount * orderValue.price,
+			requestedQuantity: Number(resolvedOrderTelemetry.requestedQuantity),
+			requestedNotional:
+				orderValue.amountBase === undefined
+					? orderValue.amount * Number(orderValue.price)
+					: Number(
+							Precise.stringMul(
+								orderValue.amountBase,
+								String(orderValue.price),
+							),
+						),
 			orderAuthor: orderValue.orderAuthor,
 			brokerObservedTimestamp: submissionTimestamp,
 			...telemetryIds,
@@ -189,9 +245,20 @@ async function handleCreateOrder(ctx: ExecuteActionContext): Promise<void> {
 			symbol: resolvedOrderTelemetry.symbol ?? symbol,
 			side: resolvedOrderTelemetry.side,
 			orderType: orderValue.orderType,
-			requestedQuantity:
-				resolvedOrderTelemetry.requestedQuantity ?? orderValue.amount,
-			requestedNotional: orderValue.amount * orderValue.price,
+			requestedQuantity: Number(
+				resolvedOrderTelemetry.requestedQuantity ??
+					orderValue.amountBase ??
+					orderValue.amount,
+			),
+			requestedNotional:
+				orderValue.amountBase === undefined
+					? orderValue.amount * Number(orderValue.price)
+					: Number(
+							Precise.stringMul(
+								orderValue.amountBase,
+								String(orderValue.price),
+							),
+						),
 			orderAuthor: orderValue.orderAuthor,
 			...extractOrderTelemetryIds(createOrderParams),
 		};
@@ -223,6 +290,16 @@ async function handleCreateOrder(ctx: ExecuteActionContext): Promise<void> {
 			null,
 		);
 	}
+}
+
+function lookupTelemetryIds(lookup: {
+	clientOrderId?: string;
+	params: Record<string, string | number>;
+}) {
+	const ids = extractOrderTelemetryIds(lookup.params);
+	return lookup.clientOrderId === undefined
+		? ids
+		: { ...ids, clientOrderId: lookup.clientOrderId };
 }
 
 async function handleGetOrderDetails(ctx: ExecuteActionContext): Promise<void> {
@@ -263,10 +340,23 @@ async function handleGetOrderDetails(ctx: ExecuteActionContext): Promise<void> {
 				null,
 			);
 		}
-		const orderDetails = await broker.fetchOrder(
-			getOrderValue.orderId,
+		if (
+			getOrderValue.clientOrderId !== undefined &&
+			!supportsClientOrderLookup(broker, symbol, getOrderValue.params)
+		) {
+			return ctx.wrappedCallback(
+				{
+					code: grpc.status.FAILED_PRECONDITION,
+					message: clientOrderLookupUnsupportedMessage(broker),
+				},
+				null,
+			);
+		}
+		const orderDetails = await fetchOrderByReference(
+			broker,
+			getOrderValue,
 			symbol,
-			{ ...getOrderValue.params },
+			getOrderValue.params,
 		);
 		if (selectedBrokerAccount?.label && symbol) {
 			orderActivityTracker?.record(cex, selectedBrokerAccount.label, symbol);
@@ -276,7 +366,7 @@ async function handleGetOrderDetails(ctx: ExecuteActionContext): Promise<void> {
 			cex,
 			accountLabel: selectedBrokerAccount?.label,
 			symbol,
-			...extractOrderTelemetryIds(getOrderValue.params),
+			...lookupTelemetryIds(getOrderValue),
 		};
 		emitOrderExecutionTelemetryInBackground(
 			otelMetrics,
@@ -291,6 +381,7 @@ async function handleGetOrderDetails(ctx: ExecuteActionContext): Promise<void> {
 		ctx.wrappedCallback(null, {
 			result: JSON.stringify({
 				orderId: orderDetails.id,
+				clientOrderId: orderDetails.clientOrderId,
 				status: orderDetails.status,
 				amount: orderDetails.amount,
 				filled: orderDetails.filled,
@@ -307,7 +398,7 @@ async function handleGetOrderDetails(ctx: ExecuteActionContext): Promise<void> {
 			cex,
 			accountLabel: selectedBrokerAccount?.label,
 			symbol,
-			...extractOrderTelemetryIds(getOrderValue.params),
+			...lookupTelemetryIds(getOrderValue),
 		};
 		emitOrderExecutionTelemetryInBackground(
 			otelMetrics,
@@ -323,7 +414,9 @@ async function handleGetOrderDetails(ctx: ExecuteActionContext): Promise<void> {
 		);
 		ctx.wrappedCallback(
 			{
-				code: grpc.status.INTERNAL,
+				code: isOrderNotFound(normalizedCex, error)
+					? grpc.status.NOT_FOUND
+					: grpc.status.INTERNAL,
 				message: `Failed to fetch order details from ${cex}: ${sanitizeErrorDetail(error)}`,
 			},
 			null,

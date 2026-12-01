@@ -14,6 +14,7 @@ import { getErrorMessage, safeLogError } from "../../helpers/shared/errors";
 import {
 	callArgs,
 	handleTreasuryDiscoveryCall,
+	withdrawCallArgs,
 } from "../../helpers/treasury-discovery";
 import { CallPayloadSchema } from "../../schemas/action-payloads";
 import type { ExecuteActionContext } from "./context";
@@ -43,7 +44,11 @@ export async function handleTreasuryCall(
 			);
 		}
 		// Prepare arguments
-		const argsArray = callArgs(callValue.args, callValue.params ?? {});
+		const positional = callArgs(callValue.args, callValue.params ?? {});
+		const argsArray =
+			callValue.functionName === "withdraw"
+				? withdrawCallArgs(positional)
+				: positional;
 		const treasuryDiscovery = await handleTreasuryDiscoveryCall(
 			broker,
 			callValue.functionName,
