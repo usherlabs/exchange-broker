@@ -17,6 +17,11 @@
   announced its shutdown.
 - `Call` accepts `withdraw` in CCXT's current form (`code, amount, address, params`)
   and still accepts the earlier form with a tag before params.
+- Recorded after release: CCXT now fills in position fields a venue leaves out, so
+  `GetPerpConfigState` may return estimates (for example `liquidationPrice`).
+- Recorded after release: withdrawing TRX on its own network must name `TRC20`,
+  not `TRX`. Withdrawals of memo currencies such as XRP and TON without `tag` in
+  `params` are refused before sending.
 
 ## 0.3.6
 
