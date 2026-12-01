@@ -3,7 +3,6 @@ import ccxt, { Precise } from "ccxt";
 import type { z } from "zod";
 import {
 	archiveOrderExecutionInBackground,
-	captureMarketMetadataSnapshot,
 	rethrowArchiveDurabilityError,
 } from "../../helpers/broker-execution-archive";
 import { Action } from "../../helpers/constants";
@@ -13,6 +12,7 @@ import {
 	contractOrderParams,
 	ensureContractMarkets,
 	establishedRejection,
+	isListedContract,
 	normalizeContractOrder,
 } from "../../helpers/contract-order";
 import { findContractOrderByClientId } from "../../helpers/contract-order-lookup";
@@ -27,6 +27,7 @@ import {
 import {
 	getSessionKeyAccount,
 	type SessionKeyAccount,
+	signedOrderCount,
 } from "../../helpers/session-key-account";
 import {
 	getErrorMessage,
@@ -45,7 +46,6 @@ function record(
 	context: OrderTelemetryContext,
 	order: ContractOrderResult | undefined,
 	error?: unknown,
-	marketMetadataHash?: string,
 ): void {
 	emitOrderExecutionTelemetryInBackground(
 		ctx.otelMetrics,
@@ -53,9 +53,7 @@ function record(
 		order,
 		error,
 	);
-	archiveOrderExecutionInBackground(ctx.brokerArchiver, context, order, error, {
-		marketMetadataHash,
-	});
+	archiveOrderExecutionInBackground(ctx.brokerArchiver, context, order, error);
 }
 
 function reject(
@@ -112,23 +110,9 @@ async function createContractOrder(ctx: ExecuteActionContext): Promise<void> {
 			terms.contract.symbol,
 		);
 	}
-	let marketMetadataHash: string | undefined;
-	let submitted = false;
+	const signedBefore = signedOrderCount(broker);
 	try {
-		marketMetadataHash = await captureMarketMetadataSnapshot(
-			ctx.brokerArchiver,
-			broker,
-			{
-				exchange: cex,
-				accountSelector: selectedBrokerAccount?.label,
-				symbol: terms.contract.symbol,
-				action: "CreateOrder",
-				brokerObservedTimestamp: context.brokerObservedTimestamp,
-				clientOrderId: terms.clientOrderId,
-			},
-		);
 		const params = contractOrderParams(broker, terms);
-		submitted = true;
 		// CCXT accepts decimal strings at runtime; its declarations only name
 		// numbers here.
 		const placed = await broker.createOrder(
@@ -143,13 +127,13 @@ async function createContractOrder(ctx: ExecuteActionContext): Promise<void> {
 		if (!order.id || order.clientOrderId !== terms.clientOrderId) {
 			throw new Error("The venue's reply does not identify the order");
 		}
-		record(ctx, context, order, undefined, marketMetadataHash);
+		record(ctx, context, order);
 		return ctx.wrappedCallback(null, { result: JSON.stringify(order) });
 	} catch (error) {
 		rethrowArchiveDurabilityError(error);
 		safeLogRedactedError("Contract order creation failed", error);
-		record(ctx, context, undefined, error, marketMetadataHash);
-		if (!submitted) {
+		record(ctx, context, undefined, error);
+		if (signedOrderCount(broker) === signedBefore) {
 			return reject(
 				ctx,
 				grpc.status.INTERNAL,
@@ -257,9 +241,20 @@ async function cancelContractOrder(ctx: ExecuteActionContext): Promise<void> {
 		);
 	}
 	try {
-		await ensureContractMarkets(ctx.broker);
+		if (!(await isListedContract(ctx.broker, ctx.symbol))) {
+			return reject(
+				ctx,
+				grpc.status.INVALID_ARGUMENT,
+				`${ctx.symbol} is not an option or perpetual listed by ${ctx.cex}`,
+			);
+		}
 		const cancelled = await ctx.broker.cancelOrder(payload.orderId, ctx.symbol);
 		const order = normalizeContractOrder(ctx.broker, cancelled.info);
+		if (order.id !== payload.orderId) {
+			throw new Error(
+				"order_outcome_unknown: The venue's reply does not identify the order; look it up by orderId",
+			);
+		}
 		record(ctx, context, order);
 		ctx.wrappedCallback(null, { result: JSON.stringify(order) });
 	} catch (error) {

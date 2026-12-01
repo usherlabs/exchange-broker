@@ -131,6 +131,14 @@ export function createSessionKeyExchange(
 			`Invalid ${name}: API_SECRET is the owner's own key; configure a session key`,
 		);
 	}
+	try {
+		// Order signing refuses a mixed-case address with a wrong checksum.
+		new ExchangeClass({}).ethAbiEncode(["address"], [owner]);
+	} catch {
+		throw new Error(
+			`Invalid ${name}: API_KEY must be the owner's wallet address, with a correct checksum`,
+		);
+	}
 	const account: SessionKeyAccount = {
 		owner,
 		signer,
@@ -147,6 +155,16 @@ export function createSessionKeyExchange(
 	containSessionKeyExchange(exchange, account, privateKey);
 	accounts.set(exchange, account);
 	return exchange;
+}
+
+const signedOrders = new WeakMap<Exchange, number>();
+
+/**
+ * How many order requests the account's client has signed. An order attempt
+ * that fails without raising it was never sent.
+ */
+export function signedOrderCount(exchange: Exchange): number {
+	return signedOrders.get(exchange) ?? 0;
 }
 
 /** Why a request cannot run on a session-key account, or undefined. */
@@ -280,7 +298,11 @@ function containSessionKeyExchange(
 		}
 		assertPinned(account, params);
 		// CCXT adds its own referral code; it is not part of the signed order.
-		return sign(path, api, method, without(params, "referral_code"));
+		const request = sign(path, api, method, without(params, "referral_code"));
+		if (path === "order") {
+			signedOrders.set(exchange, signedOrderCount(exchange) + 1);
+		}
+		return request;
 	};
 	client.handleDeriveSubaccountId = (_method, params) => {
 		assertPinned(account, params);

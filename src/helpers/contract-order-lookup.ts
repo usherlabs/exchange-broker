@@ -7,6 +7,8 @@ import { isRecord } from "./shared/guards";
 
 const PAGE_SIZE = 500;
 const MAX_PAGES = 20;
+/** The window ends after the venue's present, whatever the broker's clock. */
+const CLOCK_ALLOWANCE_MS = 60_000;
 
 type LookupClient = {
 	privatePostGetOpenOrders: (
@@ -70,7 +72,7 @@ export async function findContractOrderByClientId(
 	}
 	collect(open);
 
-	const until = Date.now();
+	const until = exchange.nonce() + CLOCK_ALLOWANCE_MS;
 	for (let page = 1; ; page += 1) {
 		const reply = await client.privatePostGetOrderHistory({
 			subaccount_id: subaccountId,

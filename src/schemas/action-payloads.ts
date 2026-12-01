@@ -162,7 +162,10 @@ export const ContractOrderLookupPayloadSchema = z
 			.string()
 			.regex(/^[1-9][0-9]{12}$/, "Must be a time in milliseconds")
 			.transform(Number)
-			.refine((value) => value <= Date.now(), "Must not be in the future")
+			.refine(
+				(value) => value <= Date.now() + 60_000,
+				"Must not be in the future",
+			)
 			.optional(),
 	})
 	.strict()

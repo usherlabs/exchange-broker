@@ -13,6 +13,7 @@ import {
 } from "../../helpers/broker-execution-archive";
 import { Action, getActionName, resolveAction } from "../../helpers/constants";
 import { selectBrokerAccountForCex } from "../../helpers/grpc/broker";
+import { stableGrpcErrorCode } from "../../helpers/grpc/status";
 import { log } from "../../helpers/logger";
 import type { OrderActivityTracker } from "../../helpers/order-activity-tracker";
 import { isOrderBookCallMethod } from "../../helpers/order-book";
@@ -191,7 +192,11 @@ export function createExecuteActionHandler(deps: ExecuteActionDeps) {
 				const refusal = sessionKeyRequestRefusal(action, call.request.payload);
 				if (refusal) {
 					return wrappedCallback(
-						{ code: grpc.status.PERMISSION_DENIED, message: refusal },
+						{
+							code:
+								stableGrpcErrorCode(refusal) ?? grpc.status.PERMISSION_DENIED,
+							message: refusal,
+						},
 						null,
 					);
 				}

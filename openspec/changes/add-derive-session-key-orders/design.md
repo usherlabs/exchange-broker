@@ -10,10 +10,12 @@ The design decisions are those of the archived change `2026-12-01-add-derive-con
 4. **No proof service.** A Verity proof would send the login headers to the prover, and a session key's login stays valid until the key expires. Derive requests are never proved.
 5. **Referral code.** CCXT adds its own code to each order. It is not part of the signed order and is removed, so no attribution is sent.
 6. **Signature expiry.** 600 seconds for IOC and FOK, 7 days for GTC and post-only. A resting order ends when its signature expires. Derive's minimum is 300 seconds; its maximum is not known, so testnet decides.
-7. **Rejections are a listed set of venue codes.** Everything else after submission starts is `order_outcome_unknown`, including 9000, 9001, -32603, a used nonce, a rate limit, and a reply that does not carry the order id and client order id.
+7. **Rejections are a listed set of venue codes.** Everything else after submission starts is `order_outcome_unknown`, including 9000, 9001, -32603, a used nonce, self-crossing, a rate limit, and a reply that does not carry the order id and client order id. An attempt that fails before the order request is signed is `order_not_submitted`.
 8. **Results are read from the venue's own order**, not CCXT's parsed one. Amounts are decimal strings. `cost` is the filled amount times the venue's average price, and is left out without a fill.
 9. **Lookup is capped** at 20 pages of 500 orders. A capped or malformed scan is incomplete even when one order matched, because a second match was not excluded.
-10. **Modules.** Decision 12 named one helper; the account, the orders and the lookup are separate because each is tested alone.
+10. **Markets.** An order is refused for its symbol, steps or status only on markets at most 10 seconds old. A failed load refuses nothing: the order is `order_not_submitted`. CCXT's `loadMarkets(true)` is avoided because a failed load would be replayed to every later call on the shared client.
+11. **No market snapshot** is archived with these orders, because CCXT has no unary order book for Derive.
+12. **Modules.** Decision 12 named one helper; the account, the orders and the lookup are separate because each is tested alone.
 
 ## Risks / Trade-offs
 

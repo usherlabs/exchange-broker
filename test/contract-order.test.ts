@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import * as grpc from "@grpc/grpc-js";
+import ccxt, { type Exchange } from "ccxt";
 import { handleOrders } from "../src/handlers/execute-action/orders";
 import { handleValidateAction } from "../src/handlers/execute-action/validate";
 import { Action } from "../src/helpers/constants";
@@ -10,7 +11,12 @@ import {
 	testPolicy,
 } from "./order-bounds-fixtures";
 import {
+	contractMarket,
 	emptyListing,
+	fullListing,
+	instrument,
+	listing,
+	MARKETS,
 	OPTION,
 	OWNER,
 	PERP,
@@ -18,6 +24,7 @@ import {
 	type Reply,
 	rawOrder,
 	SESSION_ADDRESS,
+	SESSION_KEY,
 	sessionKeyPool,
 } from "./session-key-fixtures";
 
@@ -66,7 +73,7 @@ async function validate(
 	payload: Record<string, string>,
 	options: { symbol?: string; policy?: PolicyConfig } = {},
 ) {
-	const { exchange, sent } = sessionKeyPool(emptyListing);
+	const { exchange, sent } = sessionKeyPool(fullListing);
 	const context = createActionContext(Action.ValidateAction, exchange, {
 		payload: {
 			request: JSON.stringify({
@@ -129,6 +136,82 @@ describe("contract order placement", () => {
 		const left =
 			Number(orders[0]?.body.signature_expiry_sec) - Date.now() / 1000;
 		expect(Math.abs(left - seconds)).toBeLessThan(5);
+	});
+
+	test("signs for the owner, subaccount and exact terms", async () => {
+		const signatureOf = async (
+			exchange: Exchange,
+			sent: { body: Record<string, unknown> }[],
+			params: Record<string, unknown>,
+			maxFee = "1.000000000000000001",
+		) => {
+			exchange.nonceString = () => "1767225600000123456";
+			await exchange.createOrder(
+				OPTION,
+				"limit",
+				"buy",
+				"0.2" as never,
+				"12.5" as never,
+				{
+					max_fee: maxFee,
+					clientOrderId: "client-1",
+					signature_expiry_sec: 1769817600,
+					timeInForce: "IOC",
+					...params,
+				},
+			);
+			return sent.at(-1)?.body.signature;
+		};
+		const { exchange, sent } = sessionKeyPool(accepted);
+		const reference = (owner: string, subaccountId: number) => {
+			const client = new ccxt.derive({
+				walletAddress: SESSION_ADDRESS,
+				privateKey: SESSION_KEY,
+				options: { deriveWalletAddress: owner, subaccount_id: subaccountId },
+			});
+			client.setMarkets(MARKETS as never);
+			const bodies: { body: Record<string, unknown> }[] = [];
+			client.fetchImplementation = async (
+				_url: string,
+				init: { body?: string },
+			) => {
+				bodies.push({ body: JSON.parse(init.body ?? "{}") });
+				return Response.json({ result: { order: rawOrder() } });
+			};
+			return { client: client as unknown as Exchange, bodies };
+		};
+		const signature = await signatureOf(exchange, sent, {});
+		const same = reference(OWNER, 7);
+		expect(signature).toBe(await signatureOf(same.client, same.bodies, {}));
+		for (const [owner, subaccountId] of [
+			[SESSION_ADDRESS, 7],
+			[OWNER, 8],
+		] as const) {
+			const other = reference(owner, subaccountId);
+			expect(signature).not.toBe(
+				await signatureOf(other.client, other.bodies, {}),
+			);
+		}
+		const fee = reference(OWNER, 7);
+		expect(signature).not.toBe(
+			await signatureOf(fee.client, fee.bodies, {}, "1.000000000000000002"),
+		);
+	});
+
+	test("an order that could not be signed was not submitted", async () => {
+		const { exchange, sent } = sessionKeyPool(accepted);
+		(exchange as unknown as { signOrder: () => never }).signOrder = () => {
+			throw new Error("cannot sign");
+		};
+		const context = createActionContext(Action.CreateOrder, exchange, {
+			payload: ORDER,
+			symbol: OPTION,
+			policy: OPEN_POLICY,
+			cex: "derive",
+		});
+		await handleOrders(context.ctx);
+		expect(context.getError()?.message).toStartWith("order_not_submitted");
+		expect(sent).toHaveLength(0);
 	});
 
 	test("opens a short", async () => {
@@ -239,7 +322,7 @@ describe("contract order placement", () => {
 			payload,
 			symbol,
 			policy,
-			reply: emptyListing,
+			reply: fullListing,
 		});
 		expect(placed.error?.code).toBe(grpc.status.INVALID_ARGUMENT);
 		expect(placed.sent).toHaveLength(0);
@@ -293,8 +376,65 @@ describe("contract order placement", () => {
 		expect(failed?.code).toBe(grpc.status.UNAVAILABLE);
 		expect(failed?.message).toStartWith("order_not_submitted");
 		expect(privateSent(sent)).toHaveLength(0);
+		// Another attempt is still "could not check", not "not listed".
+		expect((await place("ETH/USD:USDC-261225-1-C"))?.code).toBe(
+			grpc.status.UNAVAILABLE,
+		);
 		expect(await place(OPTION)).toBeNull();
 		expect(privateSent(sent)).toHaveLength(1);
+		// Other actions on the shared client are not affected.
+		await exchange.loadMarkets();
+	});
+
+	const onMarkets = async (
+		action: (typeof Action)[keyof typeof Action],
+		markets: unknown[],
+		payload: Record<string, string>,
+		reply: Reply,
+	) => {
+		const { exchange, sent } = sessionKeyPool(reply);
+		exchange.setMarkets(markets as never);
+		const context = createActionContext(action, exchange, {
+			payload,
+			symbol: OPTION,
+			policy: OPEN_POLICY,
+			cex: "derive",
+		});
+		await handleOrders(context.ctx);
+		return { error: context.getError(), sent: privateSent(sent) };
+	};
+
+	test.each([
+		{ name: "was not listed", markets: [MARKETS[1]] },
+		{ name: "was inactive", markets: [contractMarket({ active: false })] },
+		{
+			name: "had another tick size",
+			markets: [
+				contractMarket({ info: { ...contractMarket().info, tick_size: "5" } }),
+			],
+		},
+	])("an order is checked against fresh markets: $name", async ({
+		markets,
+	}) => {
+		const { error, sent } = await onMarkets(
+			Action.CreateOrder,
+			markets,
+			ORDER,
+			listing([instrument()]),
+		);
+		expect(error).toBeNull();
+		expect(sent).toHaveLength(1);
+	});
+
+	test("an order on a contract listed since is cancelled", async () => {
+		const { error, sent } = await onMarkets(
+			Action.CancelOrder,
+			[MARKETS[1]],
+			{ orderId: "order-1" },
+			listing([instrument()]),
+		);
+		expect(error).toBeNull();
+		expect(sent.map((request) => request.path)).toEqual(["private/cancel"]);
 	});
 
 	test("a venue that is not enabled refuses the form", async () => {
@@ -335,6 +475,7 @@ describe("contract order outcomes", () => {
 		["9001", venueError(9001, "Engine confirmation timeout")],
 		["-32603", venueError(-32603, "Internal error")],
 		["used nonce", venueError(11017, "Non unique nonce")],
+		["self-crossing", venueError(11007, "Self-crossing disallowed")],
 		["unlisted code", venueError(99999, "Something new")],
 		["rate limit", venueError(-32000, "Rate limit exceeded")],
 		[
@@ -430,6 +571,18 @@ describe("contract order results", () => {
 		expect(result).toMatchObject({ status: "canceled", cost: "2.42" });
 	});
 
+	test.each([
+		["no order", {}],
+		["another order", rawOrder({ order_id: "order-2" })],
+	])("a cancel reply with %s is unknown", async (_name, reply) => {
+		const { error } = await act(Action.CancelOrder, {
+			payload: { orderId: "order-1" },
+			reply: () => ({ result: reply }),
+		});
+		expect(error?.code).toBe(grpc.status.UNKNOWN);
+		expect(error?.message).toStartWith("order_outcome_unknown");
+	});
+
 	test("cancel refuses extra fields", async () => {
 		const { error, sent } = await act(Action.CancelOrder, {
 			payload: { orderId: "order-1", params: '{"label":"x"}' },
@@ -517,6 +670,7 @@ describe("contract order lookup", () => {
 		const { result, sent } = await lookup(open, pages as unknown[][]);
 		expect(result).toMatchObject({ orderId: "order-1", status });
 		expect(sent[0]?.path).toBe("private/get_open_orders");
+		expect(Number(sent[1]?.body.to_timestamp)).toBeGreaterThan(Date.now());
 		expect(sent[1]?.body).toMatchObject({
 			subaccount_id: 7,
 			from_timestamp: Number(SINCE),

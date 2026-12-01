@@ -20,7 +20,8 @@ import { isRecord } from "./shared/guards";
  */
 
 const CONTRACT_ORDER_EXCHANGES = new Set(["derive"]);
-const MARKET_RELOAD_INTERVAL_MS = 60_000;
+/** A refusal rests on markets at most this old. */
+const MARKET_RELOAD_INTERVAL_MS = 10_000;
 /** The venue refuses a signature that expires in under 300 seconds. */
 const IMMEDIATE_SIGNATURE_SECONDS = 600;
 /** A resting order also ends when its signature expires. */
@@ -29,13 +30,13 @@ const RESTING_SIGNATURE_SECONDS = 7 * 24 * 60 * 60;
 /**
  * Venue replies that mean the order was not accepted. Any other failure after
  * submission starts leaves the outcome unknown: in particular 9000
- * (confirmation timeout), 9001 and -32603 (internal error), and 11017 (a nonce
- * already used, which may be this order).
+ * (confirmation timeout), 9001 and -32603 (internal error), 11017 (a nonce
+ * already used, which may be this order), and conditions that could arise after
+ * part of an order matched (self-crossing, open order limit, reduce-only).
  */
 const REJECTION_CODES = new Set([
 	"-32602", // invalid params
 	"11000", // insufficient funds
-	"11007", // self-crossing disallowed
 	"11008", // post-only reject
 	"11009", // no liquidity for an immediate order
 	"11010", // post-only invalid order type
@@ -44,11 +45,9 @@ const REJECTION_CODES = new Set([
 	"11013", // invalid limit price
 	"11014", // fill-or-kill not filled
 	"11015", // market maker protection frozen
-	"11019", // open orders limit exceeded
 	"11021", // instrument not live
 	"11023", // max fee too low
 	"11024", // reduce-only not supported with this time in force
-	"11025", // reduce-only reject
 	"11027", // subaccount in liquidation
 	"12001", // instrument not found
 	"14001", // subaccount not found
@@ -129,36 +128,65 @@ function readContract(
 	};
 }
 
-const lastReload = new WeakMap<Exchange, number>();
+type MarketLoad = { loadedAt: number; loading?: Promise<void> };
+const marketLoads = new WeakMap<Exchange, MarketLoad>();
 
 /**
- * Loads markets once. CCXT keeps the rejected promise of a failed load and
- * returns it to every later plain loadMarkets call, so that is not used here:
- * one failed load would block every later order.
+ * Loads the markets now, sharing a load that is already running. CCXT's own
+ * loadMarkets(true) is not used: it keeps the rejected promise of a failed load
+ * and returns it to every later loadMarkets call on the shared client.
  */
+async function loadContractMarkets(exchange: Exchange): Promise<void> {
+	const state = marketLoads.get(exchange) ?? { loadedAt: 0 };
+	marketLoads.set(exchange, state);
+	state.loading ??= (async () => {
+		try {
+			await exchange.loadMarketsHelper(true);
+			state.loadedAt = Date.now();
+		} finally {
+			state.loading = undefined;
+		}
+	})();
+	await state.loading;
+}
+
+function marketAge(exchange: Exchange): number {
+	return Date.now() - (marketLoads.get(exchange)?.loadedAt ?? 0);
+}
+
 export async function ensureContractMarkets(exchange: Exchange): Promise<void> {
 	if (exchange.markets === undefined) {
-		await exchange.loadMarkets(true);
+		await loadContractMarkets(exchange);
 	}
 }
 
-/** Finds a contract by its exact symbol. A miss reloads at a bounded rate. */
+/**
+ * Reads a contract by its exact symbol. A missing or unacceptable contract is
+ * read again from fresh markets, so a new listing or a changed step is seen.
+ */
 async function findContract(
 	exchange: Exchange,
 	symbol: string,
+	acceptable: (contract: Contract) => boolean,
 ): Promise<Contract | undefined> {
 	await ensureContractMarkets(exchange);
-	const found = readContract(exchange, symbol);
-	if (found) {
-		return found;
+	const known = readContract(exchange, symbol);
+	if (known && acceptable(known)) {
+		return known;
 	}
-	const now = Date.now();
-	if (now - (lastReload.get(exchange) ?? 0) < MARKET_RELOAD_INTERVAL_MS) {
-		return undefined;
+	if (marketAge(exchange) < MARKET_RELOAD_INTERVAL_MS) {
+		return known;
 	}
-	lastReload.set(exchange, now);
-	await exchange.loadMarkets(true);
+	await loadContractMarkets(exchange);
 	return readContract(exchange, symbol);
+}
+
+/** True when the exchange lists the contract, after one refresh if needed. */
+export async function isListedContract(
+	exchange: Exchange,
+	symbol: string,
+): Promise<boolean> {
+	return (await findContract(exchange, symbol, () => true)) !== undefined;
 }
 
 function checkPolicy(
@@ -293,7 +321,11 @@ export async function checkContractOrder(input: {
 		});
 	}
 	const contract = symbol
-		? await findContract(input.exchange, symbol)
+		? await findContract(
+				input.exchange,
+				symbol,
+				(known) => !order || checkContract(order, known).length === 0,
+			)
 		: undefined;
 	if (symbol && !contract) {
 		reasons.push({

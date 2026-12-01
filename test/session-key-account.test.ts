@@ -106,6 +106,11 @@ describe("session-key account configuration", () => {
 		["missing subaccount", { subAccountId: undefined }, "SUBACCOUNTID"],
 		["malformed subaccount", { subAccountId: "7x" }, "SUBACCOUNTID"],
 		["malformed owner", { apiKey: "0x12" }, "API_KEY"],
+		[
+			"owner with a wrong checksum",
+			{ apiKey: "0x52908400098527886E0F7030069857D2E4169Ee7" },
+			"checksum",
+		],
 		["malformed key", { apiSecret: "0x12" }, "API_SECRET"],
 		["key out of range", { apiSecret: "00".repeat(32) }, "API_SECRET"],
 		["no key", { apiSecret: "" }, "API_SECRET"],
@@ -167,9 +172,18 @@ describe("requests cannot redirect a session-key account", () => {
 			const { error, sent } = await run(action, {
 				payload: payload as Record<string, string>,
 			});
-			expect(error?.code).toBe(grpc.status.PERMISSION_DENIED);
+			expect(error?.code).toBe(grpc.status.INVALID_ARGUMENT);
 			expect(sent).toHaveLength(0);
 		}
+	});
+
+	test("an order that names a wallet is an invalid request", async () => {
+		const { error, sent } = await run(Action.CreateOrder, {
+			symbol: OPTION,
+			payload: { wallet: OWNER },
+		});
+		expect(error?.code).toBe(grpc.status.INVALID_ARGUMENT);
+		expect(sent).toHaveLength(0);
 	});
 
 	test("the client itself refuses a redirect and keeps its configuration", async () => {
@@ -298,11 +312,13 @@ describe("session key material is not disclosed", () => {
 	});
 
 	test("an order result carries no signature", async () => {
-		const { result } = await run(Action.GetOrderDetails, {
+		const { error, result } = await run(Action.GetOrderDetails, {
 			symbol: OPTION,
 			payload: { orderId: "order-1" },
 			reply: () => ({ result: rawOrder() }),
 		});
+		expect(error).toBeNull();
+		expect(result).toMatchObject({ orderId: "order-1" });
 		expect(JSON.stringify(result)).not.toContain("ab".repeat(65));
 	});
 });

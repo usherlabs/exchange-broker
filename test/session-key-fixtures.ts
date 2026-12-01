@@ -130,5 +130,77 @@ export const emptyListing: Reply = ({ path }) => {
 	return { result: { instruments: [], pagination: { count: 0 } } };
 };
 
+export const instrument = (overrides: Record<string, unknown> = {}) => ({
+	instrument_type: "option",
+	instrument_name: "ETH-20261225-3000-P",
+	base_currency: "ETH",
+	quote_currency: "USD",
+	is_active: true,
+	option_details: {
+		expiry: Date.UTC(2026, 11, 25, 8) / 1000,
+		strike: "3000",
+		option_type: "P",
+	},
+	amount_step: "0.01",
+	tick_size: "0.1",
+	minimum_amount: "0.1",
+	maximum_amount: "1000",
+	base_asset_address: "0x00000000000000000000000000000000000000c3",
+	base_asset_sub_id: "39614082287924319838483674368",
+	...overrides,
+});
+
+/** An exchange that lists the given options and accepts private requests. */
+export const listing =
+	(
+		options: Record<string, unknown>[],
+		perps: Record<string, unknown>[] = [],
+	): Reply =>
+	(request) => {
+		if (request.path.startsWith("private/cancel"))
+			return { result: rawOrder({ order_status: "cancelled" }) };
+		if (request.path.startsWith("private/"))
+			return { result: { order: rawOrder() } };
+		if (!request.path.includes("get_all_instruments"))
+			return emptyListing(request);
+		const type = request.body.instrument_type;
+		const instruments =
+			type === "option" ? options : type === "perp" ? perps : [];
+		return {
+			result: { instruments, pagination: { count: instruments.length } },
+		};
+	};
+
+/** The contracts of MARKETS, as the exchange lists them. */
+export const fullListing = listing(
+	[
+		instrument(),
+		instrument({
+			instrument_name: "ETH-20261225-9-C",
+			is_active: false,
+			option_details: {
+				expiry: Date.UTC(2026, 11, 25, 8) / 1000,
+				strike: "9",
+				option_type: "C",
+			},
+		}),
+		instrument({
+			instrument_name: "ETH-20200101-1-C",
+			option_details: {
+				expiry: Date.UTC(2020, 0, 1, 8) / 1000,
+				strike: "1",
+				option_type: "C",
+			},
+		}),
+	],
+	[
+		instrument({
+			instrument_type: "perp",
+			instrument_name: "ETH-PERP",
+			option_details: undefined,
+		}),
+	],
+);
+
 export const privateSent = (sent: Sent[]) =>
 	sent.filter((request) => request.path.startsWith("private/"));
