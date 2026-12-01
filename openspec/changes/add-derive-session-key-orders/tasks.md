@@ -2,24 +2,24 @@ A task is done when its check passes, not when a stub or constructed reply exist
 
 ## 1. Session-key account
 
-- [ ] 1.1 Build the Derive client from owner address, session key and subaccount; startup refusals (spec: A Derive account acts through a session key)
-- [ ] 1.2 Ignore caller credentials, refuse overrides and unknown accounts, pin balances to the subaccount (spec: A request cannot redirect a session-key account)
-- [ ] 1.3 Refuse non-trading actions before dispatch, with a regression test that other accounts are unaffected (spec: A session-key account refuses actions that are not trading)
-- [ ] 1.4 Cover the key and login signatures in redaction (spec: Session key material is not disclosed)
+- [x] 1.1 Build the Derive client from owner address, session key and subaccount; startup refusals (spec: A Derive account acts through a session key)
+- [x] 1.2 Ignore caller credentials, refuse overrides and unknown accounts, pin balances to the subaccount (spec: A request cannot redirect a session-key account)
+- [x] 1.3 Refuse non-trading actions before dispatch, with a regression test that other accounts are unaffected (spec: A session-key account refuses actions that are not trading)
+- [x] 1.4 Cover the key and login signatures in redaction (spec: Session key material is not disclosed)
 
 ## 2. Contract orders
 
-- [ ] 2.1 Contract form of `CreateOrder` with exact symbol resolution (spec: A contract order names exactly one contract)
-- [ ] 2.2 Exact bounds, time in force, reduce-only, explicit signature expiry and attribution (specs: Contract order bounds are exact; Reduce-only is honored or refused)
-- [ ] 2.3 Apply existing policy without extending it (spec: Existing order policy is applied without being bypassed)
-- [ ] 2.4 Outcome classification with one submission per request (spec: Uncertain placement is reported as unknown)
-- [ ] 2.5 One result normalizer for create, lookup and cancel, used before archive and telemetry (spec: Contract order results come from the venue)
-- [ ] 2.6 `ValidateAction` for the contract form, sharing 2.1 to 2.3 (spec: Contract orders can be validated without placement)
+- [x] 2.1 Contract form of `CreateOrder` with exact symbol resolution (spec: A contract order names exactly one contract)
+- [x] 2.2 Exact bounds, time in force, reduce-only, explicit signature expiry and attribution (specs: Contract order bounds are exact; Reduce-only is honored or refused)
+- [x] 2.3 Apply existing policy without extending it (spec: Existing order policy is applied without being bypassed)
+- [x] 2.4 Outcome classification with one submission per request (spec: Uncertain placement is reported as unknown)
+- [x] 2.5 One result normalizer for create, lookup and cancel, used before archive and telemetry (spec: Contract order results come from the venue)
+- [x] 2.6 `ValidateAction` for the contract form, sharing 2.1 to 2.3 (spec: Contract orders can be validated without placement)
 
 ## 3. Recovery (required before contract orders are released)
 
-- [ ] 3.1 Bounded lookup by client order id, and lookup by order id for expired contracts (spec: Orders can be found by client order id)
-- [ ] 3.2 Tests for one, none, several and incomplete matches, and for an order that completes between the two reads
+- [x] 3.1 Bounded lookup by client order id, and lookup by order id for expired contracts (spec: Orders can be found by client order id)
+- [x] 3.2 Tests for one, none, several and incomplete matches, and for an order that completes between the two reads
 
 ## 4. Derive testnet acceptance
 

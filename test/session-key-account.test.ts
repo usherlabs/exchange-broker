@@ -1,15 +1,17 @@
 import { describe, expect, test } from "bun:test";
+import { EventEmitter } from "node:events";
 import * as grpc from "@grpc/grpc-js";
 import {
 	createExecuteActionHandler,
 	type ExecuteActionDeps,
 } from "../src/handlers/execute-action/handler";
+import { createSubscribeHandler } from "../src/handlers/subscribe/handler";
 import {
 	createBroker,
 	createBrokerPool,
 	selectBrokerAccount,
 } from "../src/helpers/broker";
-import { Action } from "../src/helpers/constants";
+import { Action, SubscriptionType } from "../src/helpers/constants";
 import { getSessionKeyAccount } from "../src/helpers/session-key-account";
 import { testPolicy } from "./order-bounds-fixtures";
 import {
@@ -302,5 +304,40 @@ describe("session key material is not disclosed", () => {
 			reply: () => ({ result: rawOrder() }),
 		});
 		expect(JSON.stringify(result)).not.toContain("ab".repeat(65));
+	});
+});
+
+describe("account streams", () => {
+	test.each([
+		["configured", SubscriptionType.BALANCE, true],
+		["configured", SubscriptionType.ORDERS, true],
+		["caller credentials only", SubscriptionType.ORDERS, false],
+	])("are refused: %s %p", async (_name, type, configured) => {
+		const { pool, sent } = sessionKeyPool(() => ({ result: {} }));
+		const metadata = new grpc.Metadata();
+		metadata.set("api-key", OWNER);
+		metadata.set("api-secret", SESSION_KEY);
+		const frames: { data: string }[] = [];
+		const call = Object.assign(new EventEmitter(), {
+			request: { cex: "derive", symbol: OPTION, type, options: {} },
+			metadata,
+			getPeer: () => "127.0.0.1:1",
+			cancelled: false,
+			destroyed: false,
+			writableEnded: false,
+			write: (frame: { data: string }) => {
+				frames.push(frame);
+				return true;
+			},
+			end: () => undefined,
+			destroy: () => undefined,
+		});
+		await createSubscribeHandler({
+			brokers: configured ? pool : {},
+			whitelistIps: ["*"],
+		} as never)(call as never);
+		expect(frames).toHaveLength(1);
+		expect(frames[0]?.data).toContain("not available");
+		expect(sent).toHaveLength(0);
 	});
 });
