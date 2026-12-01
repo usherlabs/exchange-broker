@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - Upgrade CCXT from 4.5.85 to 4.5.94. Requests for Binance, MEXC, OKX, Bybit and
   Hyperliquid are compared offline with the previous release. OKX streams now use
