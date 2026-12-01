@@ -4,11 +4,11 @@ Implementation decision rule: keep the outcomes and binding decisions in the pro
 
 - [x] 1.1 Archive `add-order-time-in-force-and-validate-action` so `cex-order-bounds` is a main spec; `openspec validate --all --strict` passes
 - [x] 1.2 Update the repository URL in `package.json` and `docs/typed-package.md` for the renamed repository; package checks pass
-- [ ] 1.3 Operator confirms the npm trusted publisher names the renamed repository
+- [x] 1.3 Operator confirms the npm trusted publisher names the renamed repository
 
 ## 2. Release what is already merged
 
-- [ ] 2.1 With the operator's approval, release the merged time-in-force, lookup and validation work alone; the published package contains `ValidateAction`
+- [x] 2.1 With the operator's approval, release the merged time-in-force, lookup and validation work alone; the published package contains `ValidateAction`
 
 ## 3. CCXT upgrade (own pull request and release)
 
