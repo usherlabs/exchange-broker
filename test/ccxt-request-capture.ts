@@ -266,7 +266,13 @@ function venueMarkets(venue: Venue) {
 		];
 	}
 	const id = venue === "okx" ? "ETH-USDT" : "ETHUSDT";
-	return [market("ETH", "USDT", { id, symbol: "ETH/USDT" })];
+	return [
+		market("ETH", "USDT", {
+			id,
+			symbol: "ETH/USDT",
+			info: { orderTypes: ["LIMIT", "LIMIT_MAKER", "MARKET"] },
+		}),
+	];
 }
 
 function capturePolicy(travelRule: boolean): PolicyConfig {
@@ -517,6 +523,24 @@ function venueCases(venue: Venue): Case[] {
 				marginMode: "cross",
 			}),
 		);
+	}
+	if (venue === "okx") {
+		// Without a fee, CCXT refuses these before sending anything.
+		for (const chain of ["ETH", "BSC", "ARB"]) {
+			cases.push(
+				action(
+					`withdraw.fee.${chain}`,
+					Action.Withdraw,
+					{
+						recipientAddress: WHITELISTED_ADDRESS,
+						amount: "12.5",
+						chain,
+						params: JSON.stringify({ fee: "1" }),
+					},
+					asset,
+				),
+			);
+		}
 	}
 	if (venue === "binance") {
 		cases.push(
