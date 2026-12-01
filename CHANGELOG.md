@@ -3,7 +3,8 @@
 ## Unreleased
 
 - Upgrade CCXT from 4.5.85 to 4.5.94. Requests for Binance, MEXC, OKX, Bybit and
-  Hyperliquid are compared offline with the previous release.
+  Hyperliquid are compared offline with the previous release. OKX streams now use
+  port 443 instead of 8443.
 - **BREAKING:** CoinEx is no longer supported; CCXT removed it after the exchange
   announced its shutdown.
 - `Call` accepts `withdraw` in CCXT's current form (`code, amount, address, params`)

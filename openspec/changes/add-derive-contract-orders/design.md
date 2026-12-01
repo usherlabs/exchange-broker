@@ -11,7 +11,7 @@ Read at `fad22db` with CCXT 4.5.85, against CCXT 4.5.94 source and Derive's docu
 
 ## CCXT upgrade findings
 
-Checked on 2026-12-01 against 4.5.85, 4.5.94 and 4.5.95: package metadata, method signatures, the parts of the base class the broker depends on, and the REST paths in the captures. The rest of the base class and the websocket clients are not read, and no capture covers websocket streams.
+Checked on 2026-12-01 against 4.5.85, 4.5.94 and 4.5.95: package metadata, method signatures, the parts of the base class the broker depends on, the REST paths in the captures, and the stream paths below. The rest of the base class is not read in full.
 
 - **Version: 4.5.94.** Derive's v3 API first appears in 4.5.88, but an option's sub-id stays integral only from 4.5.93. 4.5.94 has a further Derive fix. 4.5.95 leaves Derive unchanged and adds Hyperliquid transfer and agent methods that the generic `Call` action would expose, so it brings risk without benefit.
 - **Package:** engines, exports and runtime dependencies are unchanged except `undici` (7.29.1 to 7.30.2).
@@ -19,6 +19,8 @@ Checked on 2026-12-01 against 4.5.85, 4.5.94 and 4.5.95: package metadata, metho
 - **The generic `Call` action** passes arguments by position, so the earlier `withdraw` form would also have lost its network. It is normalized.
 - **CoinEx is gone** from every release that serves Derive v3, because the exchange is closing. It is removed from the supported list.
 - **Captures:** 302 of 321 cases are identical, including signatures. The other 19 are recorded with reasons in `test/fixtures/ccxt-requests/reviewed-differences.json` and await the operator's review: fifteen OKX withdrawals that CCXT used to refuse without a fee and now sends, and four uses of the earlier `Call` withdraw form, which no longer send an empty tag.
+- **Streams:** 53 cases (order book, ticker, trades, OHLCV, unwatch, and account streams except Binance's, which the broker implements itself) run against a loopback server on both releases. 42 are identical, including parsed results. The other 11 are OKX's port moving from 8443 to 443. Bybit's balance stream received no reply in either release, so only its frames are compared. Reconnection, pings and long-running resubscription are not covered.
+- **Binance ticker:** 4.5.94 moves `watchTicker` from the `miniTicker` stream to the full `ticker` stream. The broker keeps `miniTicker`, so subscribers and the archive see no change.
 - **OKX, unchanged here:** the broker passes OKX's full chain id, which CCXT prefixes again (`USDT-USDT-ERC20`). The broker configures no OKX passphrase, so CCXT refuses private OKX calls before sending anything. Both must be fixed before OKX accounts are used.
 
 ## Goals / Non-Goals
