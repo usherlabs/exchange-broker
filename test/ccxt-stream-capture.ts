@@ -784,6 +784,8 @@ async function captureWatch(venue: Venue, watch: Watch): Promise<StreamCase> {
 				: `throw:${(error as Error).constructor.name}`;
 	} finally {
 		clearTimeout(timer);
+		// Some unwatch calls resolve before their frame reaches the server.
+		await Bun.sleep(200);
 		await exchange.close().catch(() => {});
 		server.stop(true);
 	}
