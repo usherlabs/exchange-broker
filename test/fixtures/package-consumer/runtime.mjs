@@ -17,9 +17,9 @@ for (const method of ["log", "info", "warn", "error", "debug"]) {
 	console[method] = (...args) => output.push(args.join(" "));
 }
 const { default: CEXBroker, Action, BatchResponseEnvelopeSchema, MAX_BATCH_REQUEST_BYTES } =
-	await import("@usherlabs/cex-broker");
-const { default: descriptor } = await import("@usherlabs/cex-broker/proto/node.descriptor");
-const protoPath = fileURLToPath(import.meta.resolve("@usherlabs/cex-broker/proto/node.proto"));
+	await import("@fiet/exchange-broker");
+const { default: descriptor } = await import("@fiet/exchange-broker/proto/node.descriptor");
+const protoPath = fileURLToPath(import.meta.resolve("@fiet/exchange-broker/proto/node.proto"));
 assert.deepEqual((await protobuf.load(protoPath)).toJSON(), descriptor);
 
 const streams = new Map();

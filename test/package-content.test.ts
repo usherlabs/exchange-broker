@@ -68,7 +68,7 @@ afterEach(() => {
 
 describe("package content gate", () => {
 	test("reads npm 12 package-keyed pack output", () => {
-		const filename = "usherlabs-cex-broker-0.3.2.tgz";
+		const filename = "fiet-exchange-broker-0.3.2.tgz";
 		expect(
 			npmPackFilename(
 				JSON.stringify({ [manifest.name]: { filename } }),

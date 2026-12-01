@@ -1,10 +1,10 @@
-# CEX Broker
+# Exchange Broker
 
-A high-performance gRPC-based cryptocurrency exchange broker service that provides unified access to multiple centralized exchanges (CEX) through the CCXT library. Built with TypeScript, Bun, and designed for reliable trading operations with policy enforcement, real-time streaming, and zero-knowledge proof integration.
+A gRPC service that gives one interface to the exchanges [CCXT](https://github.com/ccxt/ccxt) supports, for accounts the broker's operator owns. Exchanges that accept an API key and exchanges that accept a delegated trading key use the same interface. Built with TypeScript, Bun, and designed for reliable trading operations with policy enforcement, real-time streaming, and zero-knowledge proof integration.
 
 ## 🚀 Features
 
-- **Multi-Exchange Support**: Unified API to any CEX supported by [CCXT](https://github.com/ccxt/ccxt) (100+ exchanges)
+- **Multi-Exchange Support**: Unified API to any exchange supported by [CCXT](https://github.com/ccxt/ccxt) (100+ exchanges)
 - **gRPC Interface**: High-performance RPC communication with type safety
 - **Real-time Streaming**: Live orderbook, trades, ticker, OHLCV, balance, and order updates
 - **Policy Enforcement**: Configurable trading and withdrawal limits with real-time policy updates
@@ -17,6 +17,28 @@ A high-performance gRPC-based cryptocurrency exchange broker service that provid
 - **CLI Support**: Command-line interface for easy management
 - **Deposit Address Management**: Fetch deposit addresses for supported networks
 - **Advanced Order Management**: Create, fetch, and cancel orders with full details
+
+## Scope and credential boundary
+
+The broker places and reads orders, balances and market data on exchange accounts. It may hold a credential only if both of these are true:
+
+1. **The operator owns the account** the credential acts on.
+2. **The credential alone can act** on that account.
+
+It must not hold a wallet's owner key.
+
+| Credential | Operator owns the account | Acts alone | Belongs in the broker |
+| --- | --- | --- | --- |
+| Exchange API key and secret (for example Binance, MEXC) | Yes | Yes | Yes |
+| Delegated trading key for a wallet-based exchange (for example a Derive session key) | Yes | Yes | Yes |
+| DEX aggregator API key shared by a business across its customers | No | No | No. It returns quotes or transactions that a wallet still has to sign |
+| A wallet's owner key | Yes | Yes | No. It stays in the wallet |
+
+A DEX aggregator key that a customer owns also stays out, because the wallet still signs.
+
+- **One operator per broker.** The broker does not separate tenants; callers share its configured accounts.
+- **Canonical CCXT.** The broker uses the published `ccxt` release. A fork is considered only for an exchange the canonical release cannot serve.
+- **What is not enforced.** The broker cannot tell every owner key from a delegated key, so the operator is responsible for following the boundary.
 
 ## 📋 Prerequisites
 
@@ -34,7 +56,7 @@ See [SERVICES_ARCHITECTURE.md](SERVICES_ARCHITECTURE.md) for the authoritative b
 
    ```bash
    git clone <repository-url>
-   cd cex-broker
+   cd exchange-broker
    ```
 
 2. **Install dependencies:**
@@ -51,11 +73,12 @@ See [SERVICES_ARCHITECTURE.md](SERVICES_ARCHITECTURE.md) for the authoritative b
 
 ### Typed npm package
 
-The 0.3.2 candidate repairs the missing declarations in 0.3.1; it is not a
-publication claim. ESM consumers can import the default `CEXBroker`,
+The package is `@fiet/exchange-broker`, formerly `@usherlabs/cex-broker`.
+The `cex-broker` command, the `CEXBroker` class, the protobuf package, image names
+and `CEX_BROKER_` environment variables keep their names. ESM consumers can import the default `CEXBroker`,
 `PolicyConfig`, canonical `Action`, batch request/response schemas and types,
 batch limits, venue-evidence schemas/types, and protobuf request/response types
-from `@usherlabs/cex-broker`. See [typed package verification](docs/typed-package.md)
+from `@fiet/exchange-broker`. See [typed package verification](docs/typed-package.md)
 for the public assets, strict consumer checks, provenance, and release procedure.
 
 ## ⚙️ Configuration
@@ -147,7 +170,7 @@ Canonical replay capture for FIET-901/FIET-903 adds deployment-owned archive rol
 Some exchanges (for example Hyperliquid, Vertex, Paradex, and Derive) authenticate with an on-chain wallet instead of exchange-issued API keys. The broker keeps the same `API_KEY` / `API_SECRET` interface and maps credentials internally based on each exchange's CCXT `requiredCredentials`:
 
 - `CEX_BROKER_<EXCHANGE>_API_KEY` → wallet address (`0x…`)
-- `CEX_BROKER_<EXCHANGE>_API_SECRET` → private key (`0x…` hex)
+- `CEX_BROKER_<EXCHANGE>_API_SECRET` → private key of a delegated trading key (`0x…` hex), not the wallet's owner key
 
 Example:
 
@@ -159,6 +182,8 @@ CEX_BROKER_HYPERLIQUID_API_SECRET=0xabcdef1234567890abcdef1234567890abcdef123456
 gRPC metadata uses the same parity interface: `api-key` carries the wallet address and `api-secret` carries the private key.
 
 Detection is automatic from CCXT `requiredCredentials`. A `dex: true` flag does not imply wallet auth; exchanges such as WOOFi Pro and Modetrade still use API keys.
+
+Create the delegated key at the exchange, restricted to trading where the exchange allows it. If an exchange offers no delegated key, do not configure a wallet's owner key for it; see [Scope and credential boundary](#scope-and-credential-boundary). Support for a delegated Derive account is [proposed](openspec/changes/add-derive-contract-orders/proposal.md) and not released.
 
 Treat `API_SECRET` values for wallet exchanges as signing keys with the same operational security as API secrets.
 

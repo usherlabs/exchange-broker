@@ -31,7 +31,7 @@ A client that runs broker actions after one human approval cannot trade options 
 - Serving several tenants from one broker.
 - New order policy. Nothing in this change bounds leverage, short exposure or premium.
 - Deposits, withdrawals, transfers and registering session keys.
-- Renaming the package, proto, images or environment variables.
+- Renaming the proto, images, command, class or environment variables. The npm package is renamed separately.
 
 ## Capabilities
 

@@ -94,7 +94,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/package-candidate"
           npm pack --pack-destination "$RUNNER_TEMP/package-candidate"
-          echo "tarball=$RUNNER_TEMP/package-candidate/usherlabs-cex-broker-$(node -p "require('./package.json').version").tgz" >> "$GITHUB_OUTPUT"
+          echo "tarball=$RUNNER_TEMP/package-candidate/fiet-exchange-broker-$(node -p "require('./package.json').version").tgz" >> "$GITHUB_OUTPUT"
 
       - name: Verify the immutable tarball
         run: bun run check:package --tarball "${{ steps.package.outputs.tarball }}" --expected-git-head "${{ github.sha }}" --output "$RUNNER_TEMP/package-check"

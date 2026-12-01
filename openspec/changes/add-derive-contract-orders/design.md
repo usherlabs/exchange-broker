@@ -66,7 +66,7 @@ Known and left alone: an unknown market type falls back to spot in older paths, 
 3. Release Derive support after testnet acceptance. An operator with a Derive account adds the subaccount and replaces any owner key.
 4. Roll back by returning to the previous package version. Open Derive orders stay at the venue and must be cancelled there or with the venue's own tools.
 
-The repository has moved to a new name. Publishing needs the package's trusted publisher and repository URL to match it before step 1.
+The repository has moved to a new name. Publishing needs the package's trusted publisher and repository URL to match it before step 1. The npm package takes the new name after step 2, so steps 1 and 2 are published under the old name, and returning to a version from before the rename means installing the old package name.
 
 ## Open Questions
 
