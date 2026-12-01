@@ -35,7 +35,7 @@ The broker may hold a credential only when its operator owns the account and the
 - Interfaces: inbound plaintext gRPC on the configured trusted network; outbound CCXT exchange connections; optional archive-forwarder HTTP, OpenTelemetry, and Verity connections.
 - Credentials: environment/deployment broker accounts take precedence over complete request `api-key`/`api-secret` metadata; supported public operations may use a credentialless exchange only when neither source exists. Archive role never determines credential selection or exchange permissions.
 - Persistence: none in the minimal profile. With archival enabled, the process owns its bounded delivery queue and configured durable archive loss journal; ClickHouse persistence remains behind the forwarder.
-- Deployment and failure: required for every profile except research-only reads. A broker outage interrupts both direct clients and collector subscriptions. Missing or disabled archival never blocks the gRPC service. When an enabled writer lacks complete production market provenance, canonical market archival is skipped with a bounded warning while RPCs remain available; FIET-901 deployment verification separately requires `broker_read`, an explicit deployment ID, and a capture bundle ID.
+- Deployment and failure: required for every profile except research-only reads. A broker outage interrupts both direct clients and collector subscriptions. Missing or disabled archival never blocks the gRPC service. When an enabled writer lacks complete production market provenance, canonical market archival is skipped with a bounded warning while RPCs remain available; canonical capture deployment verification separately requires `broker_read`, an explicit deployment ID, and a capture bundle ID.
 - Operations: [README.md](README.md) and [docs/canonical-market-data-replay.md](docs/canonical-market-data-replay.md).
 
 Public ORDERBOOK workers retain normalized price-aggregated L2 `[price, amount]` levels before subscriber projection. FIET Maker uses those levels as immediate-hedgeability evidence: displayed bids inside a position band bound sell capacity and displayed asks bound buy capacity. This does not claim L3 order identity, queue priority, executed volume, or guaranteed fills. A subscriber `depthLimit` is a top-N presentation count, whereas policy sufficiency is a price-band property: retained bid and ask boundaries must cross every configured band (or explicitly prove visible-book exhaustion). Deployments using the archive for Maker replay align archive depth with the policy depth and verify band coverage; the ordinary 25-level default is not automatically sufficient for a deeper policy.
@@ -50,7 +50,7 @@ ORDERBOOK physical identity is venue-resolved. Binance and MEXC have candidate d
 - Interfaces: outbound plaintext gRPC `Subscribe` calls to the required `CEX_BROKER_URL=host:port` target; optional outbound OpenTelemetry metrics.
 - Credentials: none. The collector does not load CEX keys, send API credential metadata, write archives, or connect to ClickHouse. The full broker resolves its deployment credentials.
 - Persistence: none. Canonical JSON contains only subscriptions and feed options; archive environment and capture identity belong to the broker deployment.
-- Deployment and failure: optional for request-driven broker use, required (or replaceable by an equivalent persistent subscriber) for continuous FIET-901 capture. Every feed has an isolated reconnect supervisor with bounded backoff; stopping the collector cancels its streams but does not stop the remote broker.
+- Deployment and failure: optional for request-driven broker use, required (or replaceable by an equivalent persistent subscriber) for continuous canonical capture. Every feed has an isolated reconnect supervisor with bounded backoff; stopping the collector cancels its streams but does not stop the remote broker.
 - Operations: [docs/canonical-market-data-replay.md](docs/canonical-market-data-replay.md).
 
 ### Archive-forwarder
@@ -108,7 +108,7 @@ Run in a maintenance window with no concurrent DDL on the two tables, and quiesc
 
 Scope holds: unrelated legacy-object retirement and dead-view disposition are separately held. This migration touches only the two capital tables and refuses everything else.
 
-CEX venues, ClickHouse, OpenTelemetry infrastructure, and Verity are external dependencies. FIET Maker/Hummingbot runtimes, `fiet-observer`, and other archive or metrics producers are owned by their respective repositories. Exchange Broker publishes no vendor acquisition, historical reconstruction, preparation-package, promotion, or canonical-Parquet product. Maker/FIET-1015 owns cold sourcing and reconstruction; FIET-907 may consume evidence but owns no CEX historical write path.
+CEX venues, ClickHouse, OpenTelemetry infrastructure, and Verity are external dependencies. FIET Maker/Hummingbot runtimes, `fiet-observer`, and other archive or metrics producers are owned by their respective repositories. Exchange Broker publishes no vendor acquisition, historical reconstruction, preparation-package, promotion, or canonical-Parquet product. Maker owns cold sourcing and reconstruction; downstream consumers may use the evidence but own no CEX historical write path.
 
 ## Deployment profiles
 
@@ -116,7 +116,7 @@ CEX venues, ClickHouse, OpenTelemetry infrastructure, and Verity are external de
 | --- | --- | --- | --- |
 | Minimal broker | Full broker | OpenTelemetry, Verity | Full third-party gRPC surface; no continuous archive guarantee. |
 | Archived broker | Full broker, archive-forwarder, ClickHouse | OpenTelemetry, Verity | Requests and active subscriptions can be archived; coverage lasts only while subscribers are connected. |
-| Continuous FIET-901 capture | Deployment-verified `broker_read` full broker, market-data collector, archive-forwarder, ClickHouse | Research readers | The collector keeps feed subscriptions alive while the broker owns CEX access, provenance, and archive delivery. |
+| Continuous canonical capture | Deployment-verified `broker_read` full broker, market-data collector, archive-forwarder, ClickHouse | Research readers | The collector keeps feed subscriptions alive while the broker owns CEX access, provenance, and archive delivery. |
 | Research-only | ClickHouse plus the selected viewer or offline tool | Candle viewer, Python/Hummingbot readers | Reads existing data without running or impersonating the broker ingest path. |
 
 ## Test and cross-service compositions

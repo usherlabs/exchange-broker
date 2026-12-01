@@ -99,5 +99,5 @@ operator preserves/repairs the file and restarts. Never delete or replace a spoo
 file with pending work during rollback. Stop admission, preserve the volume, and
 retain the additive ClickHouse columns.
 
-The production feed/archive observation window is a separate FIET-937 cutover
+The production feed/archive observation window is a separate cutover
 gate. Repository conformance checks do not claim that observation has run.

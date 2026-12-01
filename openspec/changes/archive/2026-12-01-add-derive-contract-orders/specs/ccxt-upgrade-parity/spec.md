@@ -14,3 +14,10 @@ A CCXT upgrade SHALL NOT change the method, URL, body or authentication-relevant
 #### Scenario: Unreviewed difference
 - **WHEN** the captured requests of the two releases differ in a way no one has reviewed
 - **THEN** the parity check fails and names the venue and action
+
+### Requirement: Position values come from the venue
+The broker SHALL NOT return position values that CCXT's shared position normalization estimated because the venue's parser supplied none. It MAY return a percentage computed from a supplied profit and initial margin, and a contract size taken from the market.
+
+#### Scenario: Liquidation price not reported
+- **WHEN** a venue's position has no liquidation price
+- **THEN** `GetPerpConfigState` returns no liquidation price for it

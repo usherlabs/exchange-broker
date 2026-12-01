@@ -2,8 +2,8 @@
 
 ## Public contract
 
-Version 0.3.2 is a candidate until separately approved and published. Do not
-replace immutable 0.3.1. The package is ESM, with `types` conditions before
+A version is a candidate until separately approved and published. Never replace a
+published version. The package is ESM, with `types` conditions before
 `import` conditions. ESM library consumers need Node (validated on Node 24), not
 Bun, repository source, patches, or install-time development scripts. The advertised
 `cex-broker` CLI retains its existing `#!/usr/bin/env bun` shebang and requires Bun
@@ -91,7 +91,7 @@ bun run build
 OUT=$(mktemp -d /tmp/cex-broker-package.XXXXXX)
 # Ordinary prepack is independently exercised; it builds once and never packs.
 npm pack --pack-destination "$OUT"
-bun run check:package --tarball "$OUT/fiet-exchange-broker-0.3.2.tgz" \
+bun run check:package --tarball "$OUT"/fiet-exchange-broker-*.tgz \
   --expected-git-head "$(git rev-parse HEAD)" --output "$OUT/verified"
 ```
 
@@ -156,11 +156,16 @@ Tag-triggered releases retain their existing image-publication behavior. The
 archive-forwarder and market-data-collector workflows are separate and are not
 triggered by this manual npm-only dispatch.
 
+The workflow can publish only after npm's trusted publisher for
+`@fiet/exchange-broker` names this repository and `publish.yml`. Version 0.5.0, the
+first under this name, was published by hand from CI's verified tarball and has no
+provenance attestation.
+
 After approval/publication, independently retrieve the registry artifact, verify
 its exact version, gitHead or attested provenance, integrity, inventory and proto
 hash against approved evidence, and rerun the installed-package/consumer checks
 against that tarball at the approved checkout. A registry package version query
-must show 0.3.2 is unused before release; never overwrite it. Only then can
+must show the new version is unused before release; never overwrite it. Only then can
 publication-dependent release criteria and the downstream adoption handoff be
 finalized. Downstream contract/decoder adoption precedes coordinated deployment;
 observed fees do not authorize historical schedules.
