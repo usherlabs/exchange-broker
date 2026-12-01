@@ -551,6 +551,8 @@ async function captureWatch(venue: Venue, watch: Watch): Promise<StreamCase> {
 	}) as Exchange;
 	if (venue === "okx") exchange.password = "capture-passphrase";
 	const own = exchange as unknown as Record<string, unknown>;
+	// CCXT refuses plain ws:// URLs without a proxy agent; loopback needs none.
+	own.getHttpAgentIfNeeded = () => undefined;
 	for (const name of ["uuid", "uuid16", "uuid22"])
 		own[name] = () => "0123456789abcdef";
 	own.milliseconds = () => T;
