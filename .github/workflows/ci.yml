@@ -88,8 +88,18 @@ jobs:
         run: bun run test
         env:
           CLICKHOUSE_REQUIRED: "1"
+          CCXT_REQUEST_CAPTURE_OUT: ${{ runner.temp }}/ccxt-request-capture.json
           CLICKHOUSE_USER: default
           CLICKHOUSE_PASSWORD: integration-test
+
+      # The requests this CCXT version makes the broker send, for parity review.
+      - name: Retain CCXT request capture
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ccxt-request-capture
+          path: ${{ runner.temp }}/ccxt-request-capture.json
+          if-no-files-found: ignore
 
       - name: Cache pinned ClickHouse Local
         uses: actions/cache@v4
