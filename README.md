@@ -321,9 +321,11 @@ or fully validated.
 
 #### Derive accounts and contract orders
 
-> Not released, and tested offline only. Derive testnet acceptance is still open.
+> Not released. Tested on Derive testnet: option and perpetual orders, shorts, reduce-only closes, post-only, a resting order and its cancel, and lookup.
 
 A Derive account is the owner's wallet address, a session key and one subaccount. Create the session key at Derive, limited to order book trading, with a short expiry and an IP allowlist. Never configure the wallet's owner key; the broker refuses to start with it.
+
+The broker refuses withdrawals and transfers itself, but do not rely on the key's scope for them: on testnet, the session key used for acceptance could withdraw to the owner's wallet and transfer to another of the owner's subaccounts when called directly.
 
 ```env
 CEX_BROKER_DERIVE_API_KEY=0x...        # owner's wallet address
@@ -339,10 +341,10 @@ The owner, key and subaccount cannot be changed by a request, and caller-supplie
 | --- | --- |
 | `side` | `buy` or `sell`. A sell may open a short |
 | `amountBase`, `price` | Decimal strings, on the contract's amount step and tick size. They are refused, not rounded |
-| `maxFee` | Most you will pay in fees, in USDC per unit of the base asset |
+| `maxFee` | Most you will pay in fees, in USDC per unit of the base asset. Derive refuses a value below its own minimum (`order_rejected: 11023`); on testnet an ETH option needed about 6, the perpetual less than 1 |
 | `timeInForce` | `GTC`, `IOC`, `FOK` or `PO`. A `GTC` or `PO` order ends after 7 days at the latest |
 | `clientOrderId` | 1 to 64 characters; use a unique one for each order |
-| `reduceOnly` | Optional, `"true"` or `"false"`. Only with `IOC` or `FOK` |
+| `reduceOnly` | Optional, `"true"` or `"false"`. Only with `IOC` or `FOK`. A reduce-only order that would grow the position returns `order_outcome_unknown` |
 
 | Result | Meaning |
 | --- | --- |
@@ -350,7 +352,9 @@ The owner, key and subaccount cannot be changed by a request, and caller-supplie
 | `order_outcome_unknown` | The order may exist. Look it up; do not resend it |
 | `order_not_submitted` | The order was not sent |
 
-Look up an order with `GetOrderDetails` and either `orderId`, or `clientOrderId` with `since` (milliseconds, before the order was sent). `order_not_observed` does not mean the order was not placed. `client_order_id_ambiguous` and `order_lookup_incomplete` return no order.
+An `IOC` or `FOK` order that finds nothing to match is `order_rejected` (`11009`); Derive keeps no order for it.
+
+Look up an order with `GetOrderDetails` and either `orderId`, or `clientOrderId` with `since` (milliseconds, before the order was sent). `order_not_observed` does not mean the order was not placed. `client_order_id_ambiguous` and `order_lookup_incomplete` return no order. On testnet a finished order could be found by `clientOrderId` within 4 seconds, and `GetPerpConfigState` showed a fill after a few seconds.
 
 The broker does not limit leverage, short exposure or premium. Use a dedicated subaccount that holds no more than you accept losing. See [order policy](POLICY.md#contract-orders) for what the policy does.
 

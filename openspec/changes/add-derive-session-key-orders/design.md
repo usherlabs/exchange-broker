@@ -9,7 +9,7 @@ The design decisions are those of the archived change `2026-12-01-add-derive-con
 3. **No account streams.** CCXT's Derive order stream returns raw orders with their signatures and keeps a stale fee, so BALANCE and ORDERS subscriptions are refused. Public feeds are unchanged.
 4. **No proof service.** A Verity proof would send the login headers to the prover, and a session key's login stays valid until the key expires. Derive requests are never proved.
 5. **Referral code.** CCXT adds its own code to each order. It is not part of the signed order and is removed, so no attribution is sent.
-6. **Signature expiry.** 600 seconds for IOC and FOK, 7 days for GTC and post-only. A resting order ends when its signature expires. Derive's minimum is 300 seconds; its maximum is not known, so testnet decides.
+6. **Signature expiry.** 600 seconds for IOC and FOK, 7 days for GTC and post-only. A resting order ends when its signature expires. Derive's minimum is 300 seconds. Testnet accepted both, and also CCXT's default of about 90 days.
 7. **Rejections are a listed set of venue codes.** Everything else after submission starts is `order_outcome_unknown`, including 9000, 9001, -32603, a used nonce, self-crossing, a rate limit, and a reply that does not carry the order id and client order id. An attempt that fails before the order request is signed is `order_not_submitted`.
 8. **Results are read from the venue's own order**, not CCXT's parsed one. Amounts are decimal strings. `cost` is the filled amount times the venue's average price, and is left out without a fill.
 9. **Lookup is capped** at 20 pages of 500 orders. A capped or malformed scan is incomplete even when one order matched, because a second match was not excluded.
@@ -19,12 +19,21 @@ The design decisions are those of the archived change `2026-12-01-add-derive-con
 
 ## Risks / Trade-offs
 
-- [Nothing here has met the venue] → testnet, tasks 4.1 to 4.5. Until then the replies in tests are constructed.
-- [The signer address is sent in lower case; Derive has an error for addresses that are not checksummed] → testnet.
-- [Whether `referral_code` may be absent] → testnet.
-- [Pages of history may shift during a scan] → the window's end is fixed before the first page; testnet measures it.
+- [The session key's scope does not contain it] → on testnet the acceptance key could withdraw to the owner's wallet and transfer to the owner's other subaccount when called directly. The client and dispatch refuse both; the README says not to rely on the key's scope.
+- [Pages of history may shift during a scan] → the window's end is fixed before the first page.
 - [No limit on leverage, shorts or premium] → README; dedicated small subaccount; the key's scope and expiry.
+
+## Testnet results (2026-12-02)
+
+- **D6:** the acceptance session key traded: option and perpetual buys, sells to open, reduce-only closes, post-only, a resting order and its cancel, through the broker. It was not limited to trading at the venue (see Risks).
+- **D7:** a finished order was found by client order id 3.6 seconds after it was sent (not at 2.1 seconds); a cancelled order was in history 12 seconds after the cancel (not at 0.7 seconds). Positions lagged fills by a few seconds.
+- A dropped reply was recovered by client order id, and one order existed.
+- The signer is accepted in lower case, and an order without `referral_code` is accepted.
+- Codes seen: 11008, 11009, 11013 and 11023 as rejections; 11025 (reduce-only would grow the position) is left unknown, because nothing shows it cannot follow a partial match; 14021 refused a request from an address outside the key's IP allowlist, and is now a rejection.
+- An immediate order with nothing to match is refused with 11009; Derive keeps no order for it.
+- Contracts are named `ETH/USDC:USDC` and `ETH/USDC:USDC-YYMMDD-STRIKE-C|P`; the earlier documentation said `USD`.
 
 ## Open Questions
 
-- D6, D7, the signature-expiry range, and the two venue details above.
+- Whether Derive offers a session key scope that cannot withdraw or transfer.
+- An order for another subaccount through the key: the owner's other testnet subaccount lists no tradable instrument, so the venue refused it for that reason, and the check is inconclusive.

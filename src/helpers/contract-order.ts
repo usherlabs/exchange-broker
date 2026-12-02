@@ -52,6 +52,7 @@ const REJECTION_CODES = new Set([
 	"12001", // instrument not found
 	"14001", // subaccount not found
 	"14014", // signature invalid
+	"14021", // request refused before it is read; testnet uses it for an IP outside the allowlist
 	"14023", // signer is not a registered session key
 	"14029", // session key IP not allowed
 	"14030", // session key expired

@@ -6,7 +6,8 @@
   key and a subaccount. The owner's key is refused, and `Call`, deposits,
   withdrawals, transfers and caller-supplied credentials are not available on it.
 - Add option and perpetual orders on Derive: `CreateOrder`, `CancelOrder`,
-  `ValidateAction`, and lookup by order id or client order id. Tested offline only.
+  `ValidateAction`, and lookup by order id or client order id. Tested on Derive
+  testnet.
 - `GetPerpConfigState` returns only position values the exchange reported. CCXT no
   longer fills in missing ones, as it did in 0.4.0 and 0.5.0.
 

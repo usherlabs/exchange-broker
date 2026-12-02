@@ -23,14 +23,14 @@ A task is done when its check passes, not when a stub or constructed reply exist
 
 ## 4. Derive testnet acceptance
 
-- [ ] 4.1 Operator provides a testnet subaccount and a session key limited to order book trading, through the documented credential source; no key enters the repository
-- [ ] 4.2 With that key: option and perpetual buys, sell to open, reduce-only close, zero-fill immediate-or-cancel, resting order and cancel; record the scopes each needed (D6)
-- [ ] 4.3 With that key: withdrawal, transfer and another subaccount's order fail at the venue
-- [ ] 4.4 Drop the reply to an order, recover it by client order id and confirm one order exists; measure how soon terminal orders appear in history (D7)
-- [ ] 4.5 Replace constructed replies in result tests with recorded, redacted testnet replies
+- [x] 4.1 Operator provides a testnet subaccount and a session key limited to order book trading, through the documented credential source; no key enters the repository
+- [x] 4.2 With that key: option and perpetual buys, sell to open, reduce-only close, zero-fill immediate-or-cancel, resting order and cancel; record the scopes each needed (D6)
+- [ ] 4.3 With that key: withdrawal, transfer and another subaccount's order fail at the venue (testnet: withdrawal and transfer were accepted at the venue; the broker refuses both itself. Another subaccount's order was inconclusive. Needs the operator's decision)
+- [x] 4.4 Drop the reply to an order, recover it by client order id and confirm one order exists; measure how soon terminal orders appear in history (D7)
+- [x] 4.5 Replace constructed replies in result tests with recorded, redacted testnet replies (recorded replies are in `test/fixtures/derive-testnet`; constructed replies remain for cases testnet did not produce)
 
 ## 5. Documentation and release
 
-- [ ] 5.1 README (session key, never a wallet's owner key; dedicated subaccount; what is not limited; testnet), POLICY.md, CHANGELOG
+- [x] 5.1 README (session key, never a wallet's owner key; dedicated subaccount; what is not limited; testnet), POLICY.md, CHANGELOG
 - [ ] 5.2 `bun run check`, `bun run build:ts`, `bun run test`, `bun run check:server-lines`, package checks and `openspec validate --all --strict`
 - [ ] 5.3 With the operator's approval, release

@@ -1,0 +1,10 @@
+{
+	"path": "private/order",
+	"error": {
+		"error": {
+			"code": 11023,
+			"message": "Max fee order param is too low",
+			"data": "signed max_fee must be >= 1.004704526576"
+		}
+	}
+}
