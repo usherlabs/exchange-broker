@@ -12,6 +12,7 @@ import {
 	supportsClientOrderLookup,
 } from "../../helpers/client-order-lookup";
 import { Action } from "../../helpers/constants";
+import { isContractOrderExchange } from "../../helpers/contract-order";
 import { parseMarketType } from "../../helpers/market-type";
 import { isOrderNotFound } from "../../helpers/order-not-found";
 import {
@@ -38,6 +39,7 @@ import {
 } from "../../schemas/action-payloads";
 import type { ExecuteActionContext } from "./context";
 import { parsePayloadForAction, rejectWithGrpcError } from "./context";
+import { handleContractOrders } from "./contract-orders";
 
 async function handleCreateOrder(ctx: ExecuteActionContext): Promise<void> {
 	const {
@@ -518,6 +520,8 @@ async function handleCancelOrder(ctx: ExecuteActionContext): Promise<void> {
 }
 
 export async function handleOrders(ctx: ExecuteActionContext): Promise<void> {
+	if (isContractOrderExchange(ctx.normalizedCex))
+		return handleContractOrders(ctx);
 	if (ctx.action === Action.CreateOrder) return handleCreateOrder(ctx);
 	if (ctx.action === Action.GetOrderDetails) return handleGetOrderDetails(ctx);
 	if (ctx.action === Action.CancelOrder) return handleCancelOrder(ctx);

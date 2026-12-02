@@ -1,0 +1,43 @@
+{
+	"path": "private/cancel",
+	"reply": {
+		"id": "5d9c01b7-5319-4c36-9044-115c91c384b8",
+		"result": {
+			"subaccount_id": 7,
+			"order_id": "69412b4d-2f3f-4a17-8465-c841b4fffa59",
+			"instrument_name": "ETH-PERP",
+			"direction": "buy",
+			"label": "tn-cap-order-resting-86149006",
+			"quote_id": null,
+			"amount": "0.1",
+			"average_price": "0",
+			"cancel_reason": "user_request",
+			"creation_timestamp": 1796186149291,
+			"filled_amount": "0",
+			"is_transfer": false,
+			"last_update_timestamp": 1796186149849,
+			"limit_price": "1643.14",
+			"signed_limit_price": null,
+			"max_fee": "5",
+			"mmp": false,
+			"nonce": "1796186148902880541",
+			"order_fee": "0",
+			"order_status": "cancelled",
+			"order_type": "limit",
+			"replaced_order_id": null,
+			"signature": "0xababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+			"signature_expiry_sec": 1796790948,
+			"signer": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+			"time_in_force": "gtc",
+			"trigger_type": null,
+			"trigger_price": null,
+			"trigger_price_type": null,
+			"trigger_reject_message": null,
+			"extra_fee": "0",
+			"algo_type": null,
+			"algo_duration_sec": null,
+			"algo_num_slices": null,
+			"algo_slices_completed": null
+		}
+	}
+}

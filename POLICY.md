@@ -337,6 +337,10 @@ Example:
 
 ---
 
+### Contract orders
+
+A Derive contract order is admitted only when `markets` contains `*` or `DERIVE:*`, because a pair pattern cannot describe an option or a perpetual. It is refused when `limits` is non-empty, because from/to limits cannot be applied to a contract. The policy does not limit leverage, short exposure or premium.
+
 ## Deposit policy (`deposit`)
 
 | | |

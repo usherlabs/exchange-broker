@@ -41,6 +41,7 @@ import {
 	type PublicFeedName,
 	PublicMarketDataFeedSupervisor,
 } from "../../helpers/public-market-data-feed";
+import { isSessionKeyExchange } from "../../helpers/session-key-account";
 import { getErrorMessage } from "../../helpers/shared/errors";
 import { extractTraceId } from "../../helpers/trace-context";
 import type {
@@ -572,6 +573,21 @@ export function createSubscribeHandler(deps: SubscribeDeps) {
 			}
 
 			const normalizedCex = cex.trim().toLowerCase();
+			if (isSessionKeyExchange(normalizedCex)) {
+				await writeTerminalError(
+					{
+						data: JSON.stringify({
+							error:
+								"Account streams are not available on a session-key account",
+						}),
+						timestamp: Date.now(),
+						symbol,
+						type: subscriptionType,
+					},
+					grpc.status.UNIMPLEMENTED,
+				);
+				return;
+			}
 			const brokerPool = brokers[normalizedCex as keyof typeof brokers];
 			const selectedBrokerAccount = selectBrokerAccount(brokerPool, metadata);
 			const selectedBroker =

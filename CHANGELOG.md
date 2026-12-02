@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **BREAKING for a configured Derive account:** it is the owner's address, a session
+  key and a subaccount. The owner's key is refused, and `Call`, deposits,
+  withdrawals, transfers and caller-supplied credentials are not available on it.
+- Add option and perpetual orders on Derive: `CreateOrder`, `CancelOrder`,
+  `ValidateAction`, and lookup by order id or client order id. Tested on Derive
+  testnet.
+
 ## 0.5.1
 
 - `GetPerpConfigState` returns only position values the exchange reported. CCXT no

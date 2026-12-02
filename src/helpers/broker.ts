@@ -6,6 +6,12 @@ import { guardBinanceWithdrawalHistory } from "./binance-withdrawal-history";
 import { buildCcxtConfig } from "./exchange-credentials";
 import { log } from "./logger";
 import {
+	createSessionKeyExchange,
+	getSessionKeyAccount,
+	isExactAccountSelector,
+	isSessionKeyExchange,
+} from "./session-key-account";
+import {
 	registerBinanceTravelRuleDepositEndpoints,
 	registerBinanceTravelRuleWithdrawEndpoint,
 	signBinanceTravelRuleRequestsRaw,
@@ -106,6 +112,11 @@ export function createBroker(
 		apiSecret = creds.apiSecret;
 	}
 
+	// A session-key account is only ever the configured one.
+	if (isSessionKeyExchange(cex)) {
+		return null;
+	}
+
 	const ExchangeClass = (ccxt.pro as Record<string, typeof Exchange>)[cex];
 	if (!ExchangeClass || !apiKey || !apiSecret) {
 		return null;
@@ -150,10 +161,16 @@ function createBrokerAccount(
 	creds: BrokerCredentials,
 	index?: number,
 ): BrokerAccount | null {
-	const exchange = createBroker(brokerName, {
-		apiKey: creds.apiKey,
-		apiSecret: creds.apiSecret,
-	});
+	let exchange: Exchange | null;
+	if (isSessionKeyExchange(brokerName)) {
+		exchange = createSessionKeyExchange(brokerName, label, creds);
+		applyCommonExchangeConfig(exchange);
+	} else {
+		exchange = createBroker(brokerName, {
+			apiKey: creds.apiKey,
+			apiSecret: creds.apiSecret,
+		});
+	}
 	if (!exchange) {
 		return null;
 	}
@@ -192,6 +209,11 @@ export function createBrokerPool(
 				? (credsRecord.apiSecret as string)
 				: undefined;
 		if (!primaryApiKey || !primaryApiSecret) {
+			if (isSessionKeyExchange(brokerName)) {
+				throw new Error(
+					`Invalid ${brokerName} account 'primary': API_KEY and API_SECRET are required`,
+				);
+			}
 			log.warn(`❌ Missing API_KEY and/or API_SECRET for "${brokerName}"`);
 			continue;
 		}
@@ -329,5 +351,11 @@ export function selectBrokerAccount(
 	brokers: BrokerPoolEntry | undefined,
 	metadata: Metadata,
 ): BrokerAccount | null {
+	if (
+		getSessionKeyAccount(brokers?.primary.exchange) &&
+		!isExactAccountSelector(metadata)
+	) {
+		return null;
+	}
 	return resolveBrokerAccount(brokers, getCurrentBrokerSelector(metadata));
 }
