@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The broker exits when it refuses to start. It used to print the error and keep
+  running.
+
 ## 0.5.1
 
 - `GetPerpConfigState` returns only position values the exchange reported. CCXT no

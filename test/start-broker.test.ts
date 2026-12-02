@@ -1,7 +1,31 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import { startBrokerCommand } from "../src/commands/start-broker";
+import CEXBroker from "../src/index";
 
 describe("Start Broker Command", () => {
+	describe("Refused start", () => {
+		test.each([
+			["loadEnvConfig", "credentials refused"],
+			["run", "archive refused"],
+		] as const)("stops the broker when %s throws", async (method, message) => {
+			const failing = spyOn(CEXBroker.prototype, method).mockImplementation(
+				(() => {
+					throw new Error(message);
+				}) as never,
+			);
+			const stop = spyOn(CEXBroker.prototype, "stop");
+			try {
+				await expect(
+					startBrokerCommand("./policy/policy.json", 0, [], "", true),
+				).rejects.toThrow(message);
+				expect(stop).toHaveBeenCalledTimes(1);
+			} finally {
+				failing.mockRestore();
+				stop.mockRestore();
+			}
+		});
+	});
+
 	describe("Function Signature", () => {
 		test("should have correct function signature", () => {
 			expect(typeof startBrokerCommand).toBe("function");
