@@ -276,13 +276,13 @@ export default class CEXBroker {
 			config?.bindHost,
 			process.env.CEX_BROKER_GRPC_BIND_HOST,
 		);
+		this.port = config?.port ?? 8086;
 		this.useVerity = config?.useVerity || false;
 		this.unaryMarketOnly = config?.unaryMarketOnly ?? false;
 
 		if (typeof policies === "string") {
 			this.#policyFilePath = policies;
 			this.policy = loadPolicy(policies);
-			this.port = config?.port ?? 8086;
 		} else {
 			this.policy = normalizePolicyConfig(policies);
 		}
@@ -326,7 +326,9 @@ export default class CEXBroker {
 						`Policies reloaded from ${filePath} at ${new Date().toISOString()}`,
 					);
 					// Rerun broker with updated policies
-					this.run();
+					this.run().catch((error) => {
+						log.error(`Error restarting broker after policy reload: ${error}`);
+					});
 				} catch (err) {
 					log.error(`Error reloading policies: ${err}`);
 				}
@@ -455,7 +457,7 @@ export default class CEXBroker {
 			otelMetrics: this.otelMetrics,
 		});
 
-		this.server = getServer(
+		const server = getServer(
 			this.policy,
 			this.brokers,
 			this.whitelistIps,
@@ -470,20 +472,25 @@ export default class CEXBroker {
 			this.publicMarketDataFeedSupervisor,
 			!this.unaryMarketOnly,
 		);
+		this.server = server;
 
-		this.server.bindAsync(
-			grpcBindAddress(this.bindHost, this.port),
-			grpc.ServerCredentials.createInsecure(),
-			(err, port) => {
-				if (err) {
-					log.error(err);
-					return;
-				}
-				log.info(
-					`gRPC server listening on ${grpcBindAddress(this.bindHost, port)}`,
-				);
-			},
-		);
+		// A broker that cannot listen must not report a successful start.
+		await new Promise<void>((resolve, reject) => {
+			server.bindAsync(
+				grpcBindAddress(this.bindHost, this.port),
+				grpc.ServerCredentials.createInsecure(),
+				(err, port) => {
+					if (err) {
+						reject(err);
+						return;
+					}
+					log.info(
+						`gRPC server listening on ${grpcBindAddress(this.bindHost, port)}`,
+					);
+					resolve();
+				},
+			);
+		});
 
 		if (!this.unaryMarketOnly) {
 			// Start the travel-rule deposit auto-clear reconciler. It self-disables when
