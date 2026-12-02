@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- The broker refuses to start when it cannot listen on its gRPC address, for example
+  when the port is in use. It used to log the error and keep running without a
+  server. A failed restart after a policy reload is logged.
+- `CEXBroker` honours the `port` option when the policy is passed as an object. It
+  used to listen on 8086.
+
 ## 0.5.1
 
 - **BREAKING for a configured Derive account:** it is the owner's address, a session

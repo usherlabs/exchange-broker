@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { type AddressInfo, createServer } from "node:net";
 import CEXBroker from "../src/index";
 import type { PolicyConfig } from "../src/types";
 
@@ -123,6 +124,7 @@ describe("CEXBroker", () => {
 
 		test("should initialize with custom port", () => {
 			broker = new CEXBroker({}, testPolicy, { port: 9090 });
+			expect(broker.port).toBe(9090);
 			expect(broker).toBeDefined();
 			// Note: The port property might not be directly accessible due to private implementation
 		});
@@ -213,6 +215,20 @@ describe("CEXBroker", () => {
 			broker = new CEXBroker({}, testPolicy);
 			await broker.stop();
 			expect(broker).toBeDefined();
+		});
+
+		test("rejects when the gRPC port is already in use", async () => {
+			const holder = createServer();
+			await new Promise<void>((resolve) =>
+				holder.listen(0, "127.0.0.1", resolve),
+			);
+			const { port } = holder.address() as AddressInfo;
+			try {
+				broker = new CEXBroker({}, testPolicy, { port, bindHost: "127.0.0.1" });
+				await expect(broker.run()).rejects.toThrow();
+			} finally {
+				await new Promise((resolve) => holder.close(resolve));
+			}
 		});
 
 		test("should handle server startup errors", async () => {
