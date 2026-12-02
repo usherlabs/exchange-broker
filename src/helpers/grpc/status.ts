@@ -43,7 +43,20 @@ export function stableGrpcErrorCode(message: string): grpc.status | undefined {
 	) {
 		return grpc.status.FAILED_PRECONDITION;
 	}
+	if (message.startsWith("order_not_observed:")) return grpc.status.NOT_FOUND;
+	if (message.startsWith("session_key_account_redirect:"))
+		return grpc.status.INVALID_ARGUMENT;
 	if (
+		message.startsWith("order_rejected:") ||
+		message.startsWith("client_order_id_ambiguous:") ||
+		message.startsWith("order_lookup_incomplete:") ||
+		message.startsWith("order_symbol_mismatch:")
+	) {
+		return grpc.status.FAILED_PRECONDITION;
+	}
+	if (message.startsWith("order_outcome_unknown:")) return grpc.status.UNKNOWN;
+	if (
+		message.startsWith("session_key_account_refused:") ||
 		message.startsWith("policy_withdrawal_denied:") ||
 		message.startsWith("policy_deposit_denied:")
 	) {

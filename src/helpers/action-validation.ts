@@ -6,6 +6,10 @@ import {
 	WithdrawPayloadSchema,
 } from "../schemas/action-payloads";
 import type { PolicyConfig } from "../types";
+import {
+	isContractOrderExchange,
+	validateContractOrderAction,
+} from "./contract-order";
 import { parsePayload } from "./grpc/payload";
 import {
 	type OrderExecutionFailure,
@@ -160,6 +164,9 @@ export async function validateCreateOrderAction(
 	input: ActionValidationInput,
 ): Promise<ActionValidationOutcome> {
 	const { policy, broker, cex } = input;
+	if (isContractOrderExchange(cex)) {
+		return validateContractOrderAction(input);
+	}
 	input.checks.push("payload");
 	const parsed = parsePayload(CreateOrderPayloadSchema, input.payload);
 	if (!parsed.success) {

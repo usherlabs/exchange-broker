@@ -1,0 +1,10 @@
+{
+	"path": "private/order",
+	"error": {
+		"error": {
+			"code": 11025,
+			"message": "Reduce only reject",
+			"data": "A reduce-only order was rejected because it would have increased position size. Balance_amount 0"
+		}
+	}
+}

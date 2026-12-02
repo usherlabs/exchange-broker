@@ -13,6 +13,10 @@ import {
 	resolveAction,
 } from "../../helpers/constants";
 import { mapCcxtErrorToGrpcStatus } from "../../helpers/grpc/status";
+import {
+	getSessionKeyAccount,
+	sessionKeyRequestRefusal,
+} from "../../helpers/session-key-account";
 import { safeLogRedactedError } from "../../helpers/shared/errors";
 import {
 	ACTION_VALIDATION_SCHEMA_VERSION,
@@ -70,15 +74,23 @@ export async function handleValidateAction(
 
 	const checks = ["target_action"];
 	let outcome: ActionValidationOutcome;
+	const refusal = getSessionKeyAccount(ctx.broker)
+		? sessionKeyRequestRefusal(innerAction, inner.payload)
+		: undefined;
 	try {
-		outcome = await validator({
-			policy: ctx.policy,
-			broker: ctx.broker,
-			cex: ctx.cex,
-			symbol: inner.symbol,
-			payload: inner.payload,
-			checks,
-		});
+		outcome = refusal
+			? {
+					valid: false,
+					reasons: [{ code: "capability_unsupported", message: refusal }],
+				}
+			: await validator({
+					policy: ctx.policy,
+					broker: ctx.broker,
+					cex: ctx.cex,
+					symbol: inner.symbol,
+					payload: inner.payload,
+					checks,
+				});
 	} catch (error) {
 		safeLogRedactedError(
 			`ValidateAction ${getActionName(innerAction)} could not reach ${ctx.normalizedCex}`,

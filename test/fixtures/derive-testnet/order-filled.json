@@ -1,0 +1,73 @@
+{
+	"path": "private/order",
+	"reply": {
+		"id": "849feddb-109a-41e5-89f0-ee1ac6fa029c",
+		"result": {
+			"order": {
+				"subaccount_id": 7,
+				"order_id": "dc18f326-ffb0-4104-b8fc-6bc802039c4b",
+				"instrument_name": "ETH-PERP",
+				"direction": "buy",
+				"label": "tn-cap-order-filled-86150236",
+				"quote_id": null,
+				"amount": "0.1",
+				"average_price": "1674.99",
+				"cancel_reason": "",
+				"creation_timestamp": 1796186150503,
+				"filled_amount": "0.1",
+				"is_transfer": false,
+				"last_update_timestamp": 1796186150503,
+				"limit_price": "1707.48",
+				"signed_limit_price": null,
+				"max_fee": "5",
+				"mmp": false,
+				"nonce": "1796186150124079034",
+				"order_fee": "0.060235259767",
+				"order_status": "filled",
+				"order_type": "limit",
+				"replaced_order_id": null,
+				"signature": "0xababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+				"signature_expiry_sec": 1796186750,
+				"signer": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+				"time_in_force": "ioc",
+				"trigger_type": null,
+				"trigger_price": null,
+				"trigger_price_type": null,
+				"trigger_reject_message": null,
+				"extra_fee": "0",
+				"algo_type": null,
+				"algo_duration_sec": null,
+				"algo_num_slices": null,
+				"algo_slices_completed": null
+			},
+			"trades": [
+				{
+					"subaccount_id": 7,
+					"order_id": "dc18f326-ffb0-4104-b8fc-6bc802039c4b",
+					"instrument_name": "ETH-PERP",
+					"direction": "buy",
+					"label": "tn-cap-order-filled-86150236",
+					"quote_id": null,
+					"trade_id": "daae41f3-451c-4d48-8a27-727eebc1a06e",
+					"rfq_id": null,
+					"timestamp": 1796186150503,
+					"mark_price": "1674.489443509369",
+					"index_price": "1674.50865890633",
+					"trade_price": "1674.99",
+					"trade_amount": "0.1",
+					"liquidity_role": "taker",
+					"realized_pnl": "0",
+					"realized_pnl_excl_fees": "0",
+					"is_transfer": false,
+					"batch_status": null,
+					"trade_fee": "0.060235259767",
+					"expected_rebate": "0",
+					"tx_hash": null,
+					"op_uuid": "01a23509-9667-7ae0-85d7-d70da2123ea7",
+					"extra_fee": "0",
+					"block_trade_id": null
+				}
+			]
+		}
+	}
+}
