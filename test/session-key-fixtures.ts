@@ -4,8 +4,8 @@ import { createBrokerPool } from "../src/helpers/broker";
 export const SESSION_KEY = `0x${"11".repeat(32)}`;
 export const SESSION_ADDRESS = "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a";
 export const OWNER = "0x00000000000000000000000000000000000000b2";
-export const OPTION = "ETH/USD:USDC-261225-3000-P";
-export const PERP = "ETH/USD:USDC";
+export const OPTION = "ETH/USDC:USDC-261225-3000-P";
+export const PERP = "ETH/USDC:USDC";
 const FAR = Date.UTC(2099, 0, 1);
 
 export function contractMarket(overrides: Record<string, unknown> = {}) {
@@ -13,7 +13,7 @@ export function contractMarket(overrides: Record<string, unknown> = {}) {
 		id: "ETH-20261225-3000-P",
 		symbol: OPTION,
 		base: "ETH",
-		quote: "USD",
+		quote: "USDC",
 		settle: "USDC",
 		type: "option",
 		spot: false,
@@ -48,12 +48,12 @@ export const MARKETS = [
 	}),
 	contractMarket({
 		id: "ETH-20200101-1-C",
-		symbol: "ETH/USD:USDC-200101-1-C",
+		symbol: "ETH/USDC:USDC-200101-1-C",
 		expiry: 1,
 	}),
 	contractMarket({
 		id: "ETH-20261225-9-C",
-		symbol: "ETH/USD:USDC-261225-9-C",
+		symbol: "ETH/USDC:USDC-261225-9-C",
 		active: false,
 	}),
 ];
@@ -134,7 +134,7 @@ export const instrument = (overrides: Record<string, unknown> = {}) => ({
 	instrument_type: "option",
 	instrument_name: "ETH-20261225-3000-P",
 	base_currency: "ETH",
-	quote_currency: "USD",
+	quote_currency: "USDC",
 	is_active: true,
 	option_details: {
 		expiry: Date.UTC(2026, 11, 25, 8) / 1000,

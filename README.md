@@ -333,7 +333,7 @@ CEX_BROKER_DERIVE_SUBACCOUNTID=12345
 
 The owner, key and subaccount cannot be changed by a request, and caller-supplied credentials are ignored. `Call`, `Deposit`, `Withdraw`, `FetchDepositAddresses`, `InternalTransfer` and `SetPerpConfigState` are refused, and so are BALANCE and ORDERS subscriptions. Derive requests are never sent to a Verity prover.
 
-`CreateOrder` on Derive names one option or perpetual in the request's `symbol` (for example `ETH/USD:USDC-261225-3000-P` or `ETH/USD:USDC`). Its payload has only these fields:
+`CreateOrder` on Derive names one option or perpetual in the request's `symbol` (for example `ETH/USDC:USDC-261225-3000-P` or `ETH/USDC:USDC`). Its payload has only these fields:
 
 | Field | Meaning |
 | --- | --- |

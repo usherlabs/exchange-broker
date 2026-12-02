@@ -469,7 +469,7 @@ function contractSymbol(exchange: Exchange, instrument: string): string {
 		instrument,
 	);
 	return option
-		? `${option[1]}/USD:USDC-${option[2]}-${option[3]?.replace("_", ".")}-${option[4]}`
+		? `${option[1]}/USDC:USDC-${option[2]}-${option[3]?.replace("_", ".")}-${option[4]}`
 		: instrument;
 }
 

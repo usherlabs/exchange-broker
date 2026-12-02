@@ -10,7 +10,7 @@ import ccxt from "ccxt";
 const SESSION_KEY = `0x${"11".repeat(32)}`;
 const SESSION_ADDRESS = "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A";
 const OWNER = "0x00000000000000000000000000000000000000b2";
-const OPTION = "ETH/USD:USDC-261225-3000-P";
+const OPTION = "ETH/USDC:USDC-261225-3000-P";
 // Above 2 ** 53, so adding one is lost if it is ever handled as a double.
 const SUB_ID = 39614082287924319838483674368n;
 
