@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.1
 
 - `GetPerpConfigState` returns only position values the exchange reported. CCXT no
   longer fills in missing ones, as it did in 0.4.0 and 0.5.0.
