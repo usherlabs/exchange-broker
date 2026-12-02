@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.1
 
 - **BREAKING for a configured Derive account:** it is the owner's address, a session
   key and a subaccount. The owner's key is refused, and `Call`, deposits,
@@ -10,9 +10,6 @@
   testnet.
 - The broker exits when it refuses to start. It used to print the error and keep
   running.
-
-## 0.5.1
-
 - `GetPerpConfigState` returns only position values the exchange reported. CCXT no
   longer fills in missing ones, as it did in 0.4.0 and 0.5.0.
 
