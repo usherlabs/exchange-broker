@@ -321,7 +321,7 @@ or fully validated.
 
 #### Derive accounts and contract orders
 
-> Not released. Tested on Derive testnet: option and perpetual orders, shorts, reduce-only closes, post-only, a resting order and its cancel, and lookup.
+> Since 0.5.1. Tested on Derive testnet: option and perpetual orders, shorts, reduce-only closes, post-only, a resting order and its cancel, and lookup.
 
 A Derive account is the owner's wallet address, a session key and one subaccount. Create the session key at Derive, limited to order book trading, with a short expiry and an IP allowlist. Never configure the wallet's owner key; the broker refuses to start with it.
 
