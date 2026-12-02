@@ -32,5 +32,5 @@ A task is done when its check passes, not when a stub or constructed reply exist
 ## 5. Documentation and release
 
 - [x] 5.1 README (session key, never a wallet's owner key; dedicated subaccount; what is not limited; testnet), POLICY.md, CHANGELOG
-- [ ] 5.2 `bun run check`, `bun run build:ts`, `bun run test`, `bun run check:server-lines`, package checks and `openspec validate --all --strict`
-- [ ] 5.3 With the operator's approval, release
+- [x] 5.2 `bun run check`, `bun run build:ts`, `bun run test`, `bun run check:server-lines`, package checks and `openspec validate --all --strict` (CI and the publish workflow at the 0.5.1 release commit)
+- [x] 5.3 With the operator's approval, release (published as 0.5.1 from `44be8d2`, with npm provenance)
