@@ -19,7 +19,14 @@ export async function startBrokerCommand(
 		unaryMarketOnly,
 		bindHost,
 	});
-	broker.loadEnvConfig();
-	await broker.run();
+	try {
+		broker.loadEnvConfig();
+		await broker.run();
+	} catch (error) {
+		// The broker watches its policy file from construction; without a stop, a
+		// refused start leaves the process running.
+		await broker.stop().catch(() => undefined);
+		throw error;
+	}
 	return broker;
 }

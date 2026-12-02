@@ -8,6 +8,8 @@
 - Add option and perpetual orders on Derive: `CreateOrder`, `CancelOrder`,
   `ValidateAction`, and lookup by order id or client order id. Tested on Derive
   testnet.
+- The broker exits when it refuses to start. It used to print the error and keep
+  running.
 
 ## 0.5.1
 
