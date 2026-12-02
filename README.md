@@ -325,7 +325,7 @@ or fully validated.
 
 A Derive account is the owner's wallet address, a session key and one subaccount. Create the session key at Derive, limited to order book trading, with a short expiry and an IP allowlist. Never configure the wallet's owner key; the broker refuses to start with it.
 
-The broker refuses withdrawals and transfers itself, but do not rely on the key's scope for them: on testnet, the session key used for acceptance could withdraw to the owner's wallet and transfer to another of the owner's subaccounts when called directly.
+Leave out the session key's withdraw and transfer scopes. The broker refuses both itself, but a key with those scopes can move the subaccount's funds when used directly. On testnet, a key without them could still place, cancel and look up orders and read balances and positions, and Derive refused its withdrawals and transfers (`14031`).
 
 ```env
 CEX_BROKER_DERIVE_API_KEY=0x...        # owner's wallet address

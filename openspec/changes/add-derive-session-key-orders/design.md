@@ -19,13 +19,13 @@ The design decisions are those of the archived change `2026-12-01-add-derive-con
 
 ## Risks / Trade-offs
 
-- [The session key's scope does not contain it] → on testnet the acceptance key could withdraw to the owner's wallet and transfer to the owner's other subaccount when called directly. The client and dispatch refuse both; the README says not to rely on the key's scope.
+- [A session key given withdraw or transfer scopes can move funds when used directly] → the client and dispatch refuse both, and the README says to leave those scopes out.
 - [Pages of history may shift during a scan] → the window's end is fixed before the first page.
 - [No limit on leverage, shorts or premium] → README; dedicated small subaccount; the key's scope and expiry.
 
 ## Testnet results (2026-12-02)
 
-- **D6:** the acceptance session key traded: option and perpetual buys, sells to open, reduce-only closes, post-only, a resting order and its cancel, through the broker. It was not limited to trading at the venue (see Risks).
+- **D6:** the acceptance session key traded: option and perpetual buys, sells to open, reduce-only closes, post-only, a resting order and its cancel, through the broker. That key had every scope but liquidation, session key management and account information, and could withdraw and transfer when used directly. With the withdraw and transfer scopes removed, trading, cancel and reads still worked, and Derive refused withdrawals and transfers with 14031.
 - **D7:** a finished order was found by client order id 3.6 seconds after it was sent (not at 2.1 seconds); a cancelled order was in history 12 seconds after the cancel (not at 0.7 seconds). Positions lagged fills by a few seconds.
 - A dropped reply was recovered by client order id, and one order existed.
 - The signer is accepted in lower case, and an order without `referral_code` is accepted.
@@ -35,5 +35,4 @@ The design decisions are those of the archived change `2026-12-01-add-derive-con
 
 ## Open Questions
 
-- Whether Derive offers a session key scope that cannot withdraw or transfer.
 - An order for another subaccount through the key: the owner's other testnet subaccount lists no tradable instrument, so the venue refused it for that reason, and the check is inconclusive.
