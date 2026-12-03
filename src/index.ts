@@ -90,6 +90,8 @@ export default class CEXBroker {
 	#brokerConfig: ExchangeCredentials = {};
 	#policyFilePath?: string;
 	#verityProverUrl: string = "http://localhost:8080";
+	#serving = false;
+	#onFatalError?: (error: unknown) => void;
 	port = 8086;
 	private readonly bindHost: string;
 	private policy: PolicyConfig;
@@ -270,8 +272,11 @@ export default class CEXBroker {
 			verityProverUrl?: string;
 			otelConfig?: OtelConfig;
 			unaryMarketOnly?: boolean;
+			/** Called after the broker stops itself because it can no longer serve. */
+			onFatalError?: (error: unknown) => void;
 		},
 	) {
+		this.#onFatalError = config?.onFatalError;
 		this.bindHost = resolveGrpcBindHost(
 			config?.bindHost,
 			process.env.CEX_BROKER_GRPC_BIND_HOST,
@@ -326,14 +331,29 @@ export default class CEXBroker {
 						`Policies reloaded from ${filePath} at ${new Date().toISOString()}`,
 					);
 					// Rerun broker with updated policies
-					this.run().catch((error) => {
-						log.error(`Error restarting broker after policy reload: ${error}`);
-					});
+					this.run().catch((error) => this.#handleReloadFailure(error));
 				} catch (err) {
 					log.error(`Error reloading policies: ${err}`);
 				}
 			}
 		});
+	}
+
+	/**
+	 * A reload that fails before the old server is shut down keeps it serving. One
+	 * that fails later leaves no server, so the broker stops rather than run idle.
+	 */
+	#handleReloadFailure(error: unknown): void {
+		if (this.#serving) {
+			log.error(`Error restarting broker after policy reload: ${error}`);
+			return;
+		}
+		log.error(
+			`Broker stopped: it could not serve after a policy reload: ${error}`,
+		);
+		void this.stop()
+			.catch((stopError) => log.error(`Error stopping broker: ${stopError}`))
+			.finally(() => this.#onFatalError?.(error));
 	}
 
 	/**
@@ -369,6 +389,7 @@ export default class CEXBroker {
 			this.balanceUpdateArchiveConsumer = undefined;
 		}
 		if (this.server) {
+			this.#serving = false;
 			await this.server.forceShutdown();
 		}
 		if (this.publicMarketDataFeedSupervisor) {
@@ -398,6 +419,7 @@ export default class CEXBroker {
 		});
 		assertMarketCaptureArchiveStartable(marketArchiveState);
 		if (this.server) {
+			this.#serving = false;
 			await this.server.forceShutdown();
 		}
 		if (this.publicMarketDataFeedSupervisor) {
@@ -487,6 +509,7 @@ export default class CEXBroker {
 					log.info(
 						`gRPC server listening on ${grpcBindAddress(this.bindHost, port)}`,
 					);
+					this.#serving = true;
 					resolve();
 				},
 			);
