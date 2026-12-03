@@ -4,7 +4,9 @@
 
 - The broker refuses to start when it cannot listen on its gRPC address, for example
   when the port is in use. It used to log the error and keep running without a
-  server. A failed restart after a policy reload is logged.
+  server. A restart after a policy reload that leaves no server stops the broker,
+  and the command exits with a failure status. A reload that fails while the old
+  server is still running is logged and the server keeps running.
 - `CEXBroker` honours the `port` option when the policy is passed as an object. It
   used to listen on 8086.
 

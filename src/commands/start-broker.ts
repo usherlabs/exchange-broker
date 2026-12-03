@@ -18,6 +18,10 @@ export async function startBrokerCommand(
 		useVerity: !!verityProverUrl,
 		unaryMarketOnly,
 		bindHost,
+		// The broker has already stopped itself; exit with a failure status.
+		onFatalError: () => {
+			process.exitCode = 1;
+		},
 	});
 	try {
 		broker.loadEnvConfig();
