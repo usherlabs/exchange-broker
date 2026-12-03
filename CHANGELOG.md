@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.2
 
 - The broker refuses to start when it cannot listen on its gRPC address, for example
   when the port is in use. It used to log the error and keep running without a

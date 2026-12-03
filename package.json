@@ -1,6 +1,6 @@
 {
 	"name": "@fiet/exchange-broker",
-	"version": "0.5.1",
+	"version": "0.5.2",
 	"description": "Unified gRPC API to exchanges, for accounts the operator owns.",
 	"repository": {
 		"type": "git",
