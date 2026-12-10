@@ -1,0 +1,2 @@
+# Every merge to master deploys (infra-plane docs/deploy-caller.md), so a code owner approves every change.
+* @rsoury
