@@ -46,6 +46,7 @@ import {
 	projectOrderBookSnapshot,
 	resolveOrderBookAcquisitionProfile,
 } from "./orderbook-profile";
+import { SharedPublicMarkets } from "./shared-markets";
 import {
 	type PublicFeedFrame,
 	PublicFeedSubscriberBuffer,
@@ -665,6 +666,7 @@ export class PublicMarketDataFeedSupervisor {
 	readonly #retirementFailures: unknown[] = [];
 	readonly #archiveSink: PublicMarketDataArchiveSink;
 	readonly #metrics?: Metrics;
+	readonly #publicMarkets: SharedPublicMarkets;
 	#closing = false;
 
 	constructor(private readonly options: PublicMarketDataFeedSupervisorOptions) {
@@ -672,6 +674,9 @@ export class PublicMarketDataFeedSupervisor {
 			options.archiveSink ??
 			createDefaultArchiveSink(options.brokerArchiver, options.otelMetrics);
 		this.#metrics = options.metrics ?? options.otelMetrics;
+		this.#publicMarkets = new SharedPublicMarkets(
+			options.createPublicBroker ?? createPublicBroker,
+		);
 	}
 
 	async subscribe(
@@ -804,9 +809,7 @@ export class PublicMarketDataFeedSupervisor {
 				? createBroker(exchangeName, metadata)
 				: null;
 		if (requestBroker) return { exchange: requestBroker, owned: true };
-		const publicBroker = this.options.createPublicBroker
-			? this.options.createPublicBroker(exchangeName)
-			: createPublicBroker(exchangeName);
+		const publicBroker = this.#publicMarkets.createClient(exchangeName);
 		return publicBroker ? { exchange: publicBroker, owned: true } : null;
 	}
 

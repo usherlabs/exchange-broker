@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Public subscriptions without API keys now share one loaded market list per
+  exchange instead of each loading its own. The list is checked again when a new
+  subscription finds it more than five minutes old.
+
 ## 0.5.2
 
 - The broker refuses to start when it cannot listen on its gRPC address, for example
