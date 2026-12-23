@@ -14,13 +14,16 @@ import {
 } from "../src/helpers/public-market-data-feed";
 import { CEX_BROKER_PACKAGE_DEFINITION } from "../src/proto-package-definition";
 
-function frame(data: string, timestamp = 1): SubscribeResponse {
-	return {
-		data,
-		timestamp,
-		symbol: "BTC/USDT",
-		type: SubscriptionType.ORDERBOOK,
-	};
+function frame(
+	data: string,
+	timestamp = 1,
+	type: SubscribeResponse["type"] = SubscriptionType.TRADES,
+): SubscribeResponse {
+	return { data, timestamp, symbol: "BTC/USDT", type };
+}
+
+function book(data: string, timestamp = 1): SubscribeResponse {
+	return frame(data, timestamp, SubscriptionType.ORDERBOOK);
 }
 
 describe("PublicFeedSubscriberBuffer", () => {
@@ -58,10 +61,10 @@ describe("PublicFeedSubscriberBuffer", () => {
 	test("fails an empty buffer when one wire frame exceeds byte capacity", async () => {
 		const buffer = new PublicFeedSubscriberBuffer({
 			frameLimit: 16,
-			byteLimit: encodeSubscribeResponseWireSize(frame("x")) - 1,
+			byteLimit: encodeSubscribeResponseWireSize(book("x")) - 1,
 		});
 
-		expect(buffer.enqueue(frame("x"))).toBe(false);
+		expect(buffer.enqueue(book("x"))).toBe(false);
 		expect(buffer.queuedFrames).toBe(0);
 		await expect(buffer[Symbol.asyncIterator]().next()).rejects.toThrow(
 			"Public market-data subscriber fell behind",
@@ -79,6 +82,43 @@ describe("PublicFeedSubscriberBuffer", () => {
 		expect(buffer.queuedBytes).toBe(0);
 		await expect(buffer[Symbol.asyncIterator]().next()).rejects.toThrow(
 			"Public market-data subscriber fell behind",
+		);
+	});
+
+	test.each([
+		SubscriptionType.TRADES,
+		SubscriptionType.TICKER,
+		SubscriptionType.OHLCV,
+	])("keeps every frame of type %p and fails at the limit", async (type) => {
+		const buffer = new PublicFeedSubscriberBuffer();
+		for (let i = 0; i < PUBLIC_FEED_SUBSCRIBER_FRAME_LIMIT; i += 1) {
+			expect(buffer.enqueue(frame(`${i}`, i, type))).toBe(true);
+		}
+		expect(buffer.queuedFrames).toBe(PUBLIC_FEED_SUBSCRIBER_FRAME_LIMIT);
+		expect(buffer.enqueue(frame("one too many", 17, type))).toBe(false);
+	});
+
+	test("holds only the newest order book for a subscriber that stops reading", async () => {
+		const buffer = new PublicFeedSubscriberBuffer();
+		for (let i = 1; i <= 10_000; i += 1) {
+			expect(buffer.enqueue(book(`book ${i}`, i))).toBe(true);
+			expect(buffer.queuedFrames).toBe(1);
+		}
+		const newest = book("book 10000", 10_000);
+		expect(buffer.queuedBytes).toBe(encodeSubscribeResponseWireSize(newest));
+
+		const iterator = buffer[Symbol.asyncIterator]();
+		expect((await iterator.next()).value).toEqual(newest);
+		expect(buffer.queuedBytes).toBe(0);
+	});
+
+	test("never lets an order book replace an error", async () => {
+		const buffer = new PublicFeedSubscriberBuffer();
+		buffer.enqueue(book("before"));
+		buffer.fail(new Error("upstream failed"));
+		expect(buffer.enqueue(book("after"))).toBe(false);
+		await expect(buffer[Symbol.asyncIterator]().next()).rejects.toThrow(
+			"upstream failed",
 		);
 	});
 

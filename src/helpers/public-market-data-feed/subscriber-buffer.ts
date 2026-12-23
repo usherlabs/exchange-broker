@@ -1,5 +1,5 @@
 import { Buffer } from "node:buffer";
-import type { SubscriptionType } from "../constants";
+import { SubscriptionType } from "../constants";
 
 export type PublicFeedFrame = {
 	data: string;
@@ -62,7 +62,10 @@ export type PublicFeedSubscriberBufferOptions = {
 	byteLimit?: number;
 };
 
-/** Fixed-capacity O(1) FIFO for disposable public gRPC subscriber frames. */
+/**
+ * Fixed-capacity O(1) FIFO for disposable public gRPC subscriber frames.
+ * An ORDERBOOK frame is a complete book, so a newer one replaces any still waiting.
+ */
 export class PublicFeedSubscriberBuffer
 	implements AsyncIterable<PublicFeedFrame>
 {
@@ -101,6 +104,7 @@ export class PublicFeedSubscriberBuffer
 
 	enqueue(frame: PublicFeedFrame): boolean {
 		if (this.#closed) return false;
+		if (frame.type === SubscriptionType.ORDERBOOK) this.#clear();
 		const size = encodeSubscribeResponseWireSize(frame);
 		if (this.#count >= this.frameLimit || this.#bytes + size > this.byteLimit) {
 			this.fail(new Error(PUBLIC_FEED_SUBSCRIBER_OVERFLOW_ERROR));

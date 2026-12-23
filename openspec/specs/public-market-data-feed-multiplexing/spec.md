@@ -129,10 +129,16 @@ An OHLCV worker SHALL own one live bar tracker and at most one successfully arch
 - **AND** the shared tracker and archived-bootstrap state MUST remain unchanged
 
 ### Requirement: Subscriber fanout is bounded and isolates slow clients
-Each public feed subscription SHALL use an in-process O(1) ring buffer limited to 16 queued frames and 1 MiB of protobuf-wire-encoded queued `SubscribeResponse` data. The production limits MUST be fixed, and test construction MUST support smaller injected limits solely to prove boundary behavior. Frames MUST remain FIFO while within capacity.
+Each public feed subscription SHALL use an in-process O(1) ring buffer limited to 16 queued frames and 1 MiB of protobuf-wire-encoded queued `SubscribeResponse` data. The production limits MUST be fixed, and test construction MUST support smaller injected limits solely to prove boundary behavior. TRADES, TICKER and OHLCV frames MUST remain FIFO while within capacity. An ORDERBOOK frame is a complete book, so a newer ORDERBOOK frame MUST replace one still waiting in the queue instead of adding to it.
+
+#### Scenario: Order book subscriber falls behind
+- **WHEN** new order books arrive while an ORDERBOOK subscriber still has one queued
+- **THEN** the broker MUST keep only the newest book in the queue and MUST NOT terminate the subscriber for the number of books that arrived
+- **AND** archival MUST still receive every accepted observation
+- **AND** a feed error MUST still be delivered and MUST NOT be replaced by a book
 
 #### Scenario: Subscriber exceeds the frame limit
-- **WHEN** enqueueing a frame would exceed one subscriber's 16-frame limit
+- **WHEN** enqueueing a TRADES, TICKER or OHLCV frame would exceed one subscriber's 16-frame limit
 - **THEN** the broker MUST terminate only that subscriber with `Public market-data subscriber fell behind` in the existing JSON terminal error form through the normal `writeSubscribeError` terminal path
 - **AND** archival, the worker, and healthy subscribers MUST continue
 
