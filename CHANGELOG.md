@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Public subscriptions without API keys now share one loaded market list per
+  exchange instead of each loading its own. The list is checked again when a new
+  subscription finds it more than five minutes old.
+- A public `ORDERBOOK` subscriber that falls behind now skips to the newest book
+  instead of being dropped with `Public market-data subscriber fell behind`.
+  Other feeds still deliver every message and keep the 16-frame limit.
+
 ## 0.5.2
 
 - The broker refuses to start when it cannot listen on its gRPC address, for example

@@ -242,6 +242,49 @@ describe("subscribe handler", () => {
 		expect(controlledWatch.calls).toHaveLength(2);
 	});
 
+	test("skips to the newest order book after a stall, then reports the feed error", async () => {
+		let pending = Promise.withResolvers<unknown>();
+		let watches = 0;
+		const exchange = {
+			watchOrderBook: () => {
+				watches += 1;
+				pending = Promise.withResolvers<unknown>();
+				return pending.promise;
+			},
+		} as unknown as Exchange;
+		const { call, state } = createSubscribeCall(
+			{ cex: "binance", symbol: "BTC/USDT", type: SubscriptionType.ORDERBOOK },
+			{ writeResults: [false] },
+		);
+		const handlerPromise = createSubscribeHandler({
+			brokers: createPool(exchange),
+			whitelistIps: ["*"],
+		})(call);
+
+		await waitFor(() => watches === 1);
+		for (let i = 1; i <= 100; i += 1) {
+			pending.resolve({ bids: [[i, 1]], asks: [[i + 1, 1]], timestamp: i });
+			await waitFor(() => watches === i + 1);
+		}
+		expect(state.writes).toHaveLength(1);
+
+		call.emit("drain");
+		await waitFor(() => state.writes.length === 2);
+		pending.reject(new Error("socket dropped"));
+		await handlerPromise;
+
+		const [first, newest, error] = state.writes.map((write) =>
+			JSON.parse(write.data),
+		);
+		expect(first).toMatchObject({ bids: [[1, 1]], timestamp: 1 });
+		expect(newest).toMatchObject({ bids: [[100, 1]], timestamp: 100 });
+		expect(error).toEqual({
+			error: "Failed to fetch orderbook: socket dropped",
+		});
+		expect(state.writes).toHaveLength(3);
+		expect(state.endCount).toBe(1);
+	});
+
 	test("keeps a subscription active when close fires without cancellation", async () => {
 		const controlledWatch = createControlledWatch();
 		const exchange = {
