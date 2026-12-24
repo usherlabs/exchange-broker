@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.3
 
 - Public subscriptions without API keys now share one loaded market list per
   exchange instead of each loading its own. The list is checked again when a new
