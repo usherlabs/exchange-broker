@@ -137,6 +137,17 @@ OTEL_SERVICE_NAME=cex-broker
 
 **Note**: Only configure API keys for exchanges you plan to use. The system will automatically detect and initialize configured exchanges.
 
+### Log level
+
+`LOG_LEVEL` sets the lowest level the broker logs. It has no `CEX_BROKER_` prefix.
+
+```env
+# trace, debug, info, warn, error or fatal (default: info)
+LOG_LEVEL=info
+```
+
+The accepted levels, from most to least verbose, are `trace`, `debug`, `info`, `warn`, `error` and `fatal`, in any letter case. The default is `info`, which also applies when the value is empty. An unknown value means `info` too, and the broker logs one warning that names the value and the accepted levels.
+
 ### Research / Backtest (ClickHouse Path B)
 
 Archive subscribe streams (OHLCV, orderbook, trades, ticker) to ClickHouse via the **archive forwarder**, visualize candles in the browser, run Python backtests, and optionally feed Hummingbot from the same warehouse.

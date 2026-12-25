@@ -4,11 +4,26 @@ import { TsLogTransport } from "@loglayer/transport-tslog";
 import { LogLayer } from "loglayer";
 import { serializeError } from "serialize-error";
 import { Logger } from "tslog";
+import { type LogLevelName, parseLogLevel } from "./log-level";
+
+// tslog numbers its levels; 0 is its "silly" level, which the broker never uses.
+const TSLOG_MIN_LEVELS: Record<LogLevelName, number> = {
+	trace: 1,
+	debug: 2,
+	info: 3,
+	warn: 4,
+	error: 5,
+	fatal: 6,
+};
+
+const { level: logLevel, warning: logLevelWarning } = parseLogLevel(
+	process.env.LOG_LEVEL,
+);
 
 const tslogLogger = new Logger({
 	type: process.env.NODE_ENV === "production" ? "json" : "pretty",
 	stylePrettyLogs: process.env.NODE_ENV !== "production",
-	minLevel: process.env.LOG_LEVEL === "debug" ? 0 : 3,
+	minLevel: TSLOG_MIN_LEVELS[logLevel],
 });
 
 const baseLogger = new LogLayer({
@@ -32,8 +47,11 @@ export function detachOtelLogTransport(): void {
 	baseLogger.removeTransport(OTEL_TRANSPORT_ID);
 }
 
-if (process.env.LOG_LEVEL !== "debug") {
-	baseLogger.setLevel("info");
+// LogLayer filters before any transport, so this also covers OpenTelemetry logs.
+baseLogger.setLevel(logLevel);
+
+if (logLevelWarning) {
+	baseLogger.warn(logLevelWarning);
 }
 
 // Preserve broad call-site compatibility during migration from tslog to LogLayer.
