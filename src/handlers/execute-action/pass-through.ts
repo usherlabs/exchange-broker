@@ -4,11 +4,10 @@ import { fetchAccountId } from "../../helpers/account-id";
 import { Action } from "../../helpers/constants";
 import { stableGrpcErrorCode } from "../../helpers/grpc/status";
 import {
-	DepositMethodUnsupportedError,
-	HYPERLIQUID_DEPOSIT_NETWORK,
-	readHyperliquidDepositInstruction,
-	resolveHyperliquidDepositRoute,
-} from "../../helpers/hyperliquid-deposit-instruction";
+	describeHyperliquidDeposit,
+	parseHyperliquidDepositRequest,
+} from "../../helpers/hyperliquid-deposit";
+import { DepositMethodUnsupportedError } from "../../helpers/hyperliquid-deposit-source";
 import {
 	marketTypeToCcxtType,
 	parseMarketType,
@@ -57,14 +56,14 @@ async function handleFetchAccountId(ctx: ExecuteActionContext): Promise<void> {
 	}
 }
 
-/** Hyperliquid has no deposit address: it answers with its deposit method. */
+/** Hyperliquid has no deposit address of its own: it answers with a method. */
 async function handleHyperliquidDepositMethod(
 	ctx: ExecuteActionContext,
 	symbol: string,
 	request: FetchDepositAddressesPayload,
 ): Promise<void> {
 	try {
-		const route = resolveHyperliquidDepositRoute(
+		const deposit = parseHyperliquidDepositRequest(
 			ctx.broker,
 			symbol,
 			request.chain,
@@ -73,8 +72,8 @@ async function handleHyperliquidDepositMethod(
 		const depositValidation = validateDeposit(
 			ctx.policy,
 			ctx.cex,
-			HYPERLIQUID_DEPOSIT_NETWORK,
-			symbol,
+			deposit.network,
+			deposit.asset,
 		);
 		if (!depositValidation.valid) {
 			return ctx.wrappedCallback(
@@ -85,7 +84,7 @@ async function handleHyperliquidDepositMethod(
 				null,
 			);
 		}
-		successWithProof(ctx, [await readHyperliquidDepositInstruction(route)]);
+		successWithProof(ctx, [await describeHyperliquidDeposit(deposit)]);
 	} catch (error) {
 		const message = getErrorMessage(error);
 		if (error instanceof DepositMethodUnsupportedError) {

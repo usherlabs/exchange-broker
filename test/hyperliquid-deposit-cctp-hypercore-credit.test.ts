@@ -2,10 +2,13 @@ import { afterEach, describe, expect, test } from "bun:test";
 import * as grpc from "@grpc/grpc-js";
 import { handleDeposit } from "../src/handlers/execute-action/deposit";
 import { Action } from "../src/helpers/constants";
+import mainnet from "./fixtures/hyperliquid-deposit/cctp-mainnet.json";
 import {
 	ACCOUNT,
+	confirmMainnetDeposit,
 	hyperliquid,
 	json,
+	MAINNET_INFO_URL,
 	MESSAGES_URL,
 	recordedLedger,
 	recordedMessages,
@@ -65,27 +68,20 @@ function burn(change: (body: Body) => void) {
 async function deposit(
 	/** An undefined field is left out of the request. */
 	payload: Record<string, string | undefined> = {},
-	options: {
-		symbol?: string;
-		broker?: ReturnType<typeof hyperliquid>;
-	} = {},
 ) {
-	const fixture = createActionContext(
-		Action.Deposit,
-		options.broker ?? hyperliquid(),
-		{
-			symbol: options.symbol ?? "USDC",
-			payload: JSON.parse(
-				JSON.stringify({
-					recipientAddress: ACCOUNT,
-					amount: "5",
-					transactionHash: TRANSACTION_HASH,
-					since: String(SOURCE_TIME),
-					...payload,
-				}),
-			),
-		},
-	);
+	const fixture = createActionContext(Action.Deposit, hyperliquid(), {
+		symbol: "USDC",
+		payload: JSON.parse(
+			JSON.stringify({
+				recipientAddress: ACCOUNT,
+				amount: "5",
+				transactionHash: TRANSACTION_HASH,
+				since: String(SOURCE_TIME),
+				params: '{"network":"SEPOLIA"}',
+				...payload,
+			}),
+		),
+	});
 	const archived: Record<string, unknown>[] = [];
 	Object.assign(fixture.ctx, {
 		selectedBrokerAccount: { label: "primary" },
@@ -101,7 +97,7 @@ async function deposit(
 	return { ...fixture, archived };
 }
 
-describe("Deposit on Hyperliquid", () => {
+describe("Deposit of USDC through CCTP", () => {
 	test("confirms the recorded deposit from the ledger", async () => {
 		const requests = sources();
 		const fixture = await deposit({ recipientAddress: ACCOUNT });
@@ -310,12 +306,11 @@ describe("Deposit on Hyperliquid", () => {
 	});
 
 	test.each([
-		["another asset", {}, { symbol: "USDT" }],
-		["another network", { params: '{"network":"ARBITRUM"}' }, {}],
-		["another chain", { params: '{"chain":"ARBITRUM"}' }, {}],
-	])("refuses %s", async (_name, payload, options) => {
+		["another network", { params: '{"network":"ARBITRUM"}' }],
+		["another chain", { params: '{"chain":"ARBITRUM"}' }],
+	])("refuses %s", async (_name, payload) => {
 		const requests = sources();
-		const fixture = await deposit(payload, options);
+		const fixture = await deposit(payload);
 		expect(fixture.getError()?.code).toBe(grpc.status.UNIMPLEMENTED);
 		expect(fixture.getError()?.message).toStartWith(
 			"deposit_method_unsupported: ",
@@ -324,6 +319,11 @@ describe("Deposit on Hyperliquid", () => {
 	});
 
 	test.each([
+		["no network", { params: undefined }],
+		[
+			"two networks",
+			{ params: '{"network":"SEPOLIA","chain":"BASE_SEPOLIA"}' },
+		],
 		["no source time", { since: undefined }],
 		["a source time in seconds", { since: "1798011252" }],
 		["a malformed transaction hash", { transactionHash: "0x12" }],
@@ -359,5 +359,33 @@ describe("Deposit on Hyperliquid", () => {
 			"deposit_observation_unavailable: ",
 		);
 		expect(fixture.getResponse()).toBeNull();
+	});
+
+	test.each([
+		["perps", "SOLANA", 5, mainnet.solana, "14.14409", 13.88],
+		["spot", "AVALANCHE", 1, mainnet.avalanche, "20861", 20860.694952],
+	] as const)("confirms a recorded mainnet deposit to %s", async (_balance, network, domain, recorded, amount, credited) => {
+		const { account, transactionHash, messages, ledger } = recorded;
+		const { restore: undo } = stubSources(({ url }) => {
+			if (url === MAINNET_INFO_URL) {
+				return json(ledger);
+			}
+			return url ===
+				`https://iris-api.circle.com/v2/messages/${domain}?transactionHash=${transactionHash}`
+				? json(messages)
+				: undefined;
+		});
+		restore = undo;
+		const fixture = await confirmMainnetDeposit(account, "USDC", network, {
+			amount,
+			transactionHash,
+			since: String((ledger[0]?.time as number) - 60_000),
+		});
+		expect(fixture.getResult()).toMatchObject({
+			status: "credited",
+			brokerNetworkId: network,
+			observedAmount: credited,
+			raw: ledger[0],
+		});
 	});
 });

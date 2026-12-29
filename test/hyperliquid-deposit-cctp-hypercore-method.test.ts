@@ -88,14 +88,18 @@ async function validate(request: Request = {}) {
 }
 
 const UNSUPPORTED: [string, () => Request][] = [
-	["outside sandbox mode", () => ({ broker: hyperliquid({ sandbox: false }) })],
-	["another network", () => ({ chain: "ARBITRUM" })],
-	["another asset", () => ({ symbol: "USDT" })],
+	[
+		"a testnet network on mainnet",
+		() => ({ broker: hyperliquid({ sandbox: false }) }),
+	],
+	["a mainnet network on testnet", () => ({ chain: "ARBITRUM" })],
+	["a network without USDC in CCTP", () => ({ chain: "BSC" })],
+	["a token id", () => ({ symbol: "USDC:0x6d1e7cde53ba9467b783cb7c530ce054" })],
 	["another balance", () => ({ params: { balance: "margin" } })],
 	["another parameter", () => ({ params: { network: "ARBITRUM" } })],
 ];
 
-describe("FetchDepositAddresses on Hyperliquid", () => {
+describe("FetchDepositAddresses for USDC through CCTP", () => {
 	test("returns the perps method for the configured account, and no address", async () => {
 		const requests = sources();
 		const fixture = await fetchMethod();
@@ -126,6 +130,47 @@ describe("FetchDepositAddresses on Hyperliquid", () => {
 		expect(requests).toEqual([
 			{ url: FEES_URL },
 			{ url: MAINNET_INFO_URL, body: { type: "userRole", user: ACCOUNT } },
+		]);
+	});
+
+	test.each([
+		[
+			"ARB",
+			3,
+			"eip155:42161",
+			"0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+			"0x28b5a0e9c621a5badaa536219b3a228c8168cf5d",
+		],
+		[
+			"SOLANA",
+			5,
+			"solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+			"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+			"CCTPV2vPZJS2u2BBsUoscuikbYjnpFmbFsvVuJdgUMQe",
+		],
+	])("returns the mainnet method from %s", async (chain, domain, ...source) => {
+		const [sourceChain, token, tokenMessenger] = source;
+		const stub = stubSources(({ url }) => {
+			if (url === MAINNET_INFO_URL) {
+				return json({ role: "user" });
+			}
+			return url ===
+				`https://iris-api.circle.com/v2/burn/USDC/fees/${domain}/19?forward=true&hyperCoreDeposit=true`
+				? json(recordedFees())
+				: undefined;
+		});
+		restore = stub.restore;
+		const fixture = await fetchMethod({
+			chain,
+			broker: hyperliquid({ sandbox: false }),
+		});
+		expect(fixture.getResult()).toEqual([
+			expect.objectContaining({
+				sourceChain,
+				token,
+				tokenMessenger,
+				forwarder: "0xb21d281dedb17ae5b501f6aa8256fe38c4e45757",
+			}),
 		]);
 	});
 

@@ -1,13 +1,18 @@
-import { spyOn } from "bun:test";
+import { expect, spyOn } from "bun:test";
 import ccxt, { type Exchange } from "ccxt";
+import { handleDeposit } from "../src/handlers/execute-action/deposit";
+import { handlePassThrough } from "../src/handlers/execute-action/pass-through";
+import { Action } from "../src/helpers/constants";
+import type { PolicyConfig } from "../src/types";
 import circleFees from "./fixtures/hyperliquid-deposit/circle-fees.json";
 import circleMessages from "./fixtures/hyperliquid-deposit/circle-messages.json";
 import ledger from "./fixtures/hyperliquid-deposit/hyperliquid-ledger.json";
+import { createActionContext, testPolicy } from "./order-bounds-fixtures";
 
 /**
- * Replies recorded from Circle's sandbox and Hyperliquid testnet for one public
- * testnet deposit: 5 USDC burned on Sepolia, 4.759463 USDC credited. Tests
- * answer from these and never open a connection.
+ * Replies recorded from Circle, Hyperliquid and Unit for public deposits. Those
+ * below are of one testnet deposit: 5 USDC burned on Sepolia, 4.759463 USDC
+ * credited. Tests answer from these and never open a connection.
  */
 
 export const ACCOUNT = "0x4cc612378f2fd369e8bcb90357ca4a08326eee1f";
@@ -23,6 +28,8 @@ export const FEES_URL =
 export const MESSAGES_URL = `https://iris-api-sandbox.circle.com/v2/messages/0?transactionHash=${TRANSACTION_HASH}`;
 export const MAINNET_INFO_URL = "https://api.hyperliquid.xyz/info";
 export const TESTNET_INFO_URL = "https://api.hyperliquid-testnet.xyz/info";
+
+export const MAINNET_RPC_URL = "https://rpc.hyperliquid.xyz/evm";
 
 export const recordedFees = () => structuredClone(circleFees);
 export const recordedMessages = () => structuredClone(circleMessages);
@@ -72,4 +79,52 @@ export function stubSources(
 		return response;
 	}) as unknown as typeof fetch);
 	return { requests, restore: () => spy.mockRestore() };
+}
+
+/** Asks for the deposit method on a mainnet account. */
+export async function fetchMainnetMethod(
+	account: string,
+	symbol: string,
+	chain: string,
+	options: { params?: Record<string, string>; policy?: PolicyConfig } = {},
+) {
+	const fixture = createActionContext(
+		Action.FetchDepositAddresses,
+		hyperliquid({ sandbox: false, walletAddress: account }),
+		{
+			symbol,
+			payload: {
+				chain,
+				...(options.params && { params: JSON.stringify(options.params) }),
+			},
+			policy: options.policy ?? testPolicy({ deposit: {} }),
+		},
+	);
+	await handlePassThrough(fixture.ctx);
+	expect(fixture.getCallbackCount()).toBe(1);
+	return fixture;
+}
+
+/** Asks whether a deposit to a mainnet account was credited. */
+export async function confirmMainnetDeposit(
+	account: string,
+	symbol: string,
+	network: string,
+	payload: Record<string, string>,
+) {
+	const fixture = createActionContext(
+		Action.Deposit,
+		hyperliquid({ sandbox: false, walletAddress: account }),
+		{
+			symbol,
+			payload: {
+				recipientAddress: account,
+				params: JSON.stringify({ network }),
+				...payload,
+			},
+		},
+	);
+	await handleDeposit(fixture.ctx);
+	expect(fixture.getCallbackCount()).toBe(1);
+	return fixture;
 }

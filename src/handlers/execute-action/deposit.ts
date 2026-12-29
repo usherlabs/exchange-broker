@@ -1,5 +1,6 @@
 import * as grpc from "@grpc/grpc-js";
 import ccxt from "ccxt";
+import { normalizeBrokerNetworkId } from "../../helpers";
 import {
 	archiveTransferEventInBackground,
 	normalizeCcxtTransactionForArchive,
@@ -13,11 +14,11 @@ import {
 	stringAmountEquals,
 } from "../../helpers/deposit";
 import { stableGrpcErrorCode } from "../../helpers/grpc/status";
-import { confirmHyperliquidDeposit } from "../../helpers/hyperliquid-deposit-credit";
 import {
-	DepositMethodUnsupportedError,
-	HYPERLIQUID_DEPOSIT_NETWORK,
-} from "../../helpers/hyperliquid-deposit-instruction";
+	confirmHyperliquidDeposit,
+	parseHyperliquidDepositRequest,
+} from "../../helpers/hyperliquid-deposit";
+import { DepositMethodUnsupportedError } from "../../helpers/hyperliquid-deposit-source";
 import { log } from "../../helpers/logger";
 import { getErrorMessage, safeLogError } from "../../helpers/shared/errors";
 import {
@@ -36,15 +37,36 @@ import {
 	successWithProof,
 } from "./context";
 
-/** A testnet deposit is confirmed from Circle and Hyperliquid's ledger. */
+/** Confirmed from the deposit's own source and Hyperliquid's ledger. */
 async function handleHyperliquidDeposit(
 	ctx: ExecuteActionContext,
 	symbol: string,
 	value: DepositPayload,
 ): Promise<void> {
 	const { normalizedCex, selectedBrokerAccount } = ctx;
+	const { network, chain = network } = value.params;
+	if (
+		chain === undefined ||
+		(network !== undefined &&
+			normalizeBrokerNetworkId(String(network)) !==
+				normalizeBrokerNetworkId(String(chain)))
+	) {
+		return ctx.wrappedCallback(
+			{
+				code: grpc.status.INVALID_ARGUMENT,
+				message:
+					"ValidationError: params.network must name the network the deposit was sent on",
+			},
+			null,
+		);
+	}
 	try {
-		const credit = await confirmHyperliquidDeposit(ctx.broker, symbol, value);
+		const deposit = parseHyperliquidDepositRequest(
+			ctx.broker,
+			symbol,
+			String(chain),
+		);
+		const credit = await confirmHyperliquidDeposit(deposit, value);
 		if (credit.status === "invalid_request" || credit.status === "mismatch") {
 			return ctx.wrappedCallback(
 				{
@@ -62,9 +84,9 @@ async function handleHyperliquidDeposit(
 			exchange: normalizedCex,
 			accountSelector: selectedBrokerAccount?.label,
 			asset: symbol,
-			operatorAlias: HYPERLIQUID_DEPOSIT_NETWORK,
-			brokerNetworkId: HYPERLIQUID_DEPOSIT_NETWORK,
-			exchangeNetworkId: HYPERLIQUID_DEPOSIT_NETWORK,
+			operatorAlias: deposit.network,
+			brokerNetworkId: deposit.network,
+			exchangeNetworkId: deposit.network,
 			txid: value.transactionHash,
 			transactionId: value.transactionHash,
 			address: value.recipientAddress,
@@ -88,7 +110,7 @@ async function handleHyperliquidDeposit(
 				status: "ok",
 				amount: credit.creditedAmount,
 				address: credit.account,
-				network: HYPERLIQUID_DEPOSIT_NETWORK,
+				network: deposit.network,
 				externalId: value.transactionHash,
 				txid: value.transactionHash,
 				exchangeTimestamp: normalizeTimestamp(credit.creditedAt),
@@ -141,7 +163,7 @@ export async function handleDeposit(ctx: ExecuteActionContext): Promise<void> {
 	}
 	const value = parsePayloadForAction(ctx, DepositPayloadSchema);
 	if (value === null) return;
-	if (normalizedCex === "hyperliquid" && broker.isSandboxModeEnabled) {
+	if (normalizedCex === "hyperliquid") {
 		return handleHyperliquidDeposit(ctx, symbol, value);
 	}
 	let depositNetwork: TransferNetworkResolution | undefined;

@@ -12,12 +12,13 @@ import {
 } from "./contract-order";
 import { parsePayload } from "./grpc/payload";
 import {
-	CCTP_HYPERCORE_ROUTE,
-	DepositMethodUnsupportedError,
-	HYPERLIQUID_DEPOSIT_NETWORK,
+	type HyperliquidDepositRequest,
 	type HyperliquidDepositRoute,
+	parseHyperliquidDepositRequest,
 	resolveHyperliquidDepositRoute,
-} from "./hyperliquid-deposit-instruction";
+	summarizeHyperliquidDepositRoute,
+} from "./hyperliquid-deposit";
+import { DepositMethodUnsupportedError } from "./hyperliquid-deposit-source";
 import {
 	type OrderExecutionFailure,
 	resolveOrderExecution,
@@ -591,50 +592,50 @@ export async function validateWithdrawAction(
 	};
 }
 
-/** The same checks as the deposit method itself, without reading a source. */
-function validateHyperliquidDepositMethod(
+/** The deposit method's own checks. It reads whether the asset is accepted. */
+async function validateHyperliquidDepositMethod(
 	input: ActionValidationInput,
 	request: { chain: string; params: Record<string, string> },
-): ActionValidationOutcome {
+): Promise<ActionValidationOutcome> {
 	const { policy, broker, cex, symbol } = input;
 	input.checks.push("deposit_method");
+	let deposit: HyperliquidDepositRequest;
 	let route: HyperliquidDepositRoute;
 	try {
-		route = resolveHyperliquidDepositRoute(
+		deposit = parseHyperliquidDepositRequest(
 			broker,
 			symbol,
 			request.chain,
 			request.params,
 		);
+		input.checks.push("deposit_policy");
+		if (!validateDeposit(policy, cex, deposit.network, deposit.asset).valid) {
+			return refuse([
+				{
+					code: "policy_denied",
+					message: "policy_deposit_denied: Deposit refused by broker policy",
+				},
+			]);
+		}
+		route = await resolveHyperliquidDepositRoute(deposit);
 	} catch (error) {
 		if (!(error instanceof DepositMethodUnsupportedError)) {
 			throw error;
 		}
 		return refuse([{ code: "capability_unsupported", message: error.message }]);
 	}
-	input.checks.push("deposit_policy");
-	if (
-		!validateDeposit(policy, cex, HYPERLIQUID_DEPOSIT_NETWORK, symbol).valid
-	) {
-		return refuse([
-			{
-				code: "policy_denied",
-				message: "policy_deposit_denied: Deposit refused by broker policy",
-			},
-		]);
-	}
+	const { network } = deposit;
 	return {
 		valid: true,
 		normalized: {
 			asset: symbol,
 			network: networkSummary({
-				operatorAlias: HYPERLIQUID_DEPOSIT_NETWORK,
-				brokerNetworkId: HYPERLIQUID_DEPOSIT_NETWORK,
-				exchangeNetworkId: HYPERLIQUID_DEPOSIT_NETWORK,
+				operatorAlias: network,
+				brokerNetworkId: network,
+				exchangeNetworkId: network,
 				networkKey: null,
 			}),
-			method: CCTP_HYPERCORE_ROUTE.method,
-			balance: route.balance,
+			...summarizeHyperliquidDepositRoute(route),
 		},
 	};
 }

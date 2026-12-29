@@ -1,3 +1,4 @@
+import { spyOn } from "bun:test";
 import ccxt, { type Exchange } from "ccxt";
 import { dispatchExecuteAction } from "../src/handlers/execute-action/registry";
 import { normalizeBrokerNetworkId } from "../src/helpers";
@@ -639,11 +640,26 @@ export async function captureRequests(): Promise<Capture> {
 		for (const testCase of venueCases(venue)) {
 			const requests: CapturedRequest[] = [];
 			const exchange = await captureExchange(venue, requests);
+			// Hyperliquid deposits read their sources without CCXT.
+			const direct = spyOn(globalThis, "fetch").mockImplementation((async (
+				url: string,
+				init?: RequestInit,
+			) => {
+				requests.push({
+					method: init?.method ?? "GET",
+					url: String(url),
+					headers: Object.fromEntries(new Headers(init?.headers)),
+					...(init?.body !== undefined && { body: String(init.body) }),
+				});
+				return new Response(null, { status: 503 });
+			}) as unknown as typeof fetch);
 			let outcome: string;
 			try {
 				outcome = await testCase.run(exchange);
 			} catch (error) {
 				outcome = `throw:${(error as Error).constructor.name}`;
+			} finally {
+				direct.mockRestore();
 			}
 			capture[`${venue}/${testCase.name}`] = {
 				outcome,

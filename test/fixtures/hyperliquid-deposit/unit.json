@@ -1,0 +1,262 @@
+{
+	"account": "0xdea6adedebf650404b2f461467a3df8c3658e153",
+	"flows": {
+		"assets": [
+			{
+				"erc20TokenInfo": {
+					"contractAddress": "0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b",
+					"transferGas": 60000
+				},
+				"hypeTokenInfo": {
+					"name": "UVIRT",
+					"szDecimals": 1,
+					"tokenId": "0x85b8124314ae77b78b4b6f20ecd93149",
+					"weiDecimals": 6
+				},
+				"minAmount": "20000000000000000000",
+				"nativeChain": "base",
+				"nativeDecimals": 18,
+				"symbol": "VIRTUAL"
+			},
+			{
+				"erc20TokenInfo": {
+					"contractAddress": "",
+					"transferGas": 0
+				},
+				"hypeTokenInfo": {
+					"name": "UPUMP",
+					"szDecimals": 0,
+					"tokenId": "0x544e60f98a36d7b22c0fb5824b84f795",
+					"weiDecimals": 6
+				},
+				"minAmount": "15000000000",
+				"nativeChain": "solana",
+				"nativeDecimals": 6,
+				"splTokenInfo": {
+					"mintAddress": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+					"programID": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+				},
+				"symbol": "PUMP"
+			},
+			{
+				"erc20TokenInfo": {
+					"contractAddress": "",
+					"transferGas": 0
+				},
+				"hypeTokenInfo": {
+					"name": "UBTC",
+					"szDecimals": 5,
+					"tokenId": "0x8f254b963e8468305d409b33aa137c67",
+					"weiDecimals": 10
+				},
+				"minAmount": "25000",
+				"nativeChain": "bitcoin",
+				"nativeDecimals": 8,
+				"symbol": "BTC"
+			},
+			{
+				"erc20TokenInfo": {
+					"contractAddress": "",
+					"transferGas": 0
+				},
+				"hypeTokenInfo": {
+					"name": "UZEC",
+					"szDecimals": 4,
+					"tokenId": "0x1c994ad3381d31c86c8c2d74ed89a365",
+					"weiDecimals": 9
+				},
+				"minAmount": "5454545.454545454545454",
+				"nativeChain": "zcash",
+				"nativeDecimals": 8,
+				"symbol": "ZEC"
+			},
+			{
+				"erc20TokenInfo": {
+					"contractAddress": "",
+					"transferGas": 0
+				},
+				"hypeTokenInfo": {
+					"name": "UETH",
+					"szDecimals": 4,
+					"tokenId": "0xe1edd30daaf5caac3fe63569e24748da",
+					"weiDecimals": 9
+				},
+				"minAmount": "5000000000000000",
+				"nativeChain": "ethereum",
+				"nativeDecimals": 18,
+				"symbol": "ETH"
+			}
+		]
+	},
+	"fees": {
+		"bitcoin": {
+			"deposit-fee-in-units": 3.34577883588e-05,
+			"deposit-fee-rate-sats-per-vb": 8,
+			"deposit-size-v-bytes": 113,
+			"depositEta": "31m",
+			"depositFee": 3345,
+			"withdrawal-fee-in-units": 7.15e-06,
+			"withdrawal-fee-rate-sats-per-vb": 5,
+			"withdrawal-size-v-bytes": 143,
+			"withdrawalEta": "64m",
+			"withdrawalFee": 715
+		},
+		"ethereum": {
+			"base-fee": 1265625000,
+			"deposit-fee-in-units": 0.0007862881694199,
+			"depositEta": "3m",
+			"depositFee": 786288169419873,
+			"erc20-deposit-eta": "3m",
+			"erc20-deposit-fee": 976304047850433,
+			"erc20-deposit-fee-in-units": 0.0009763040478504,
+			"erc20-deposit-gas": 192528,
+			"erc20-withdrawal-eta": "7m",
+			"erc20-withdrawal-fee": 242090651838060,
+			"erc20-withdrawal-fee-in-units": 0.0002420906518381,
+			"erc20-withdrawal-gas": 170028,
+			"eth-deposit-gas": 21000,
+			"eth-withdrawal-gas": 50000,
+			"priority-fee": 20,
+			"withdrawal-fee-in-units": 6.3281251e-05,
+			"withdrawalEta": "7m",
+			"withdrawalFee": 63281251000000
+		},
+		"zcash": {
+			"deposit-fee-in-units": 0.005681404,
+			"depositEta": "126m",
+			"depositFee": 568140,
+			"withdrawal-fee-in-units": 0.00015,
+			"withdrawalEta": "130m",
+			"withdrawalFee": 15000
+		},
+		"spl": {
+			"deposit-fee-in-units": 0.020008566,
+			"depositEta": "1m",
+			"depositFee": 20008566,
+			"withdrawal-fee-in-units": 0.002815836,
+			"withdrawalEta": "4m",
+			"withdrawalFee": 2815836
+		},
+		"base": {
+			"base-fee": 126562500,
+			"deposit-fee-in-units": 0.0007623888564999,
+			"depositEta": "6m",
+			"depositFee": 762388856499873,
+			"erc20-deposit-eta": "6m",
+			"erc20-deposit-fee": 781561971999873,
+			"erc20-deposit-fee-in-units": 0.0007815619719999,
+			"erc20-deposit-gas": 192528,
+			"erc20-withdrawal-eta": "4m",
+			"erc20-withdrawal-fee": 24379092928764,
+			"erc20-withdrawal-fee-in-units": 2.43790929288e-05,
+			"erc20-withdrawal-gas": 170028,
+			"eth-deposit-gas": 21000,
+			"eth-withdrawal-gas": 50000,
+			"priority-fee": 1000000,
+			"withdrawal-fee-in-units": 6.378125e-06,
+			"withdrawalEta": "4m",
+			"withdrawalFee": 6378125000000
+		},
+		"base-erc20": {
+			"erc20-deposit-eta": "6m",
+			"erc20-deposit-fee": 781561971999873,
+			"erc20-deposit-fee-in-units": 0.0007815619719999,
+			"erc20-deposit-gas": 192528,
+			"erc20-withdrawal-eta": "4m",
+			"erc20-withdrawal-fee": 24379092928764,
+			"erc20-withdrawal-fee-in-units": 2.43790929288e-05,
+			"erc20-withdrawal-gas": 170028
+		}
+	},
+	"addresses": {
+		"btc": {
+			"address": "bc1pywgsm2gj8h6ltu8gv2rt7qj5cvx3syxwad5f0ns6k28xg64vvn4sku27we",
+			"signatures": {
+				"field-node": "qHV35sdtbve8sC3GBNqF1KD5eTjRi7wzX9YEUXdLxl0NWLlUu7jaQ1N0WflNG1LmiwyEn1OpmhyCYkUWczKz9A==",
+				"hl-node": "cHB31mfJZ8lczWRsUjXEp5Ac/LSZuAUZgp8q9I/8GyZSL+la52hNTnlsO5IqPYpVMRSrcVkw+fPycxy+VEwn3w==",
+				"unit-node": "dr05xI2PzmAeXNfcXeDTY/TdXu2WlD6I/t8xij0rnYYsicutjrY8RuY/lrkAeYt3t+gyiPCVUdc9MHvwXJQLTw=="
+			},
+			"status": "OK"
+		},
+		"zec": {
+			"address": "tex1agc5tyryehygdfyg6c2m8xqqqwwh6gxwk5fajm",
+			"signatures": {
+				"field-node": "7bmoKb4Kf1BfJbXzmZUPpvCcNjrB9WMN8ekDg34zKMu3ZQPqrR3CcusEjvCB0Lnb1AQRjhqsXnQC0Gkswp76uA==",
+				"hl-node": "odTBBDGbyrYNzpZQsPoU6UODsx+qnsDvAFKTFi1dZU4GBSTv4VE1Yn7dzMm3jDRKNmbHAhc/POL+C163Ludj3g==",
+				"unit-node": "KGWSTKd115Ojr2BHYfDaNGkeWglBCHEBzbvITezHT70Gn1eKKCsTIwEjSNN0XNVHWYAgKNYfUhMOFtKI4fWQCg=="
+			},
+			"status": "OK"
+		},
+		"virtual": {
+			"address": "0x261B559450416ce8C5Ed4093417e07ad83E9362B",
+			"signatures": {
+				"field-node": "jWM8Iw2zBjZxKHPxrjehmf27GTzHqNT+sv6NbVtd7nLJhV1WnEhcjtZivNg7iqbmI5acf9jbTogEbeR3sZ56aQ==",
+				"hl-node": "dDiWoDhVgL+HC+40il8nEgyiXeBgCsI+kvBsCFY+IQOvPs9HFc3hrB8w6rAFrzwgeHD8Rx1fLM0WNYcWtbzuKA==",
+				"unit-node": "wxHbMDyQNxDYHYtBq4eMYpLvBiYg0bITUtnrw8+mCk8DJEZqqDpN3yyNAADfSK6aUZup9ZaAA/+7XGQrJvZ8XA=="
+			},
+			"status": "OK"
+		}
+	},
+	"operations": {
+		"operations": [
+			{
+				"operationId": "b0aee405058b04e870c67292244d489581e71e7bb8e3c621f6721a744fe7b3a2:5",
+				"sourceChain": "bitcoin",
+				"destinationChain": "hyperliquid",
+				"sourceTxHash": "b0aee405058b04e870c67292244d489581e71e7bb8e3c621f6721a744fe7b3a2:5",
+				"destinationTxHash": "0x574bAFCe69d9411f662a433896e74e4F153096FA:1798515691526",
+				"protocolAddress": "bc1pywgsm2gj8h6ltu8gv2rt7qj5cvx3syxwad5f0ns6k28xg64vvn4sku27we",
+				"sourceAddress": "bc1qhp7n555hk5mxlp3pz0347nzah8gazwe7wp5fjj",
+				"destinationAddress": "0xdEa6ADedEbF650404b2f461467a3Df8C3658e153",
+				"asset": "btc",
+				"sourceAmount": "49998000",
+				"sweepFeeAmount": "902",
+				"destinationFeeAmount": "0",
+				"opCreatedAt": "2026-12-29T03:41:16.128647Z",
+				"state": "done",
+				"stateStartedAt": "2026-12-29T04:13:45.900236Z",
+				"stateUpdatedAt": "2026-12-29T04:13:45.900236Z",
+				"stateNextAttemptAt": "2026-12-29T04:13:45.900229Z",
+				"broadcastAt": "2026-12-29T03:41:44.319801Z"
+			},
+			{
+				"operationId": "fe5b2c8e3d2efea43bc26ee5b148cb6875bc27462e355491658bc9862be6bd50:0",
+				"sourceChain": "bitcoin",
+				"destinationChain": "hyperliquid",
+				"sourceTxHash": "fe5b2c8e3d2efea43bc26ee5b148cb6875bc27462e355491658bc9862be6bd50:0",
+				"destinationTxHash": "0x574bAFCe69d9411f662a433896e74e4F153096FA:1798075770158",
+				"protocolAddress": "bc1pywgsm2gj8h6ltu8gv2rt7qj5cvx3syxwad5f0ns6k28xg64vvn4sku27we",
+				"sourceAddress": "bc1qeun29rlkmanjp7734zhxcnxqmspvmluvrrdw9vgwe6k0x6zf8nssrqnxqp",
+				"destinationAddress": "0xdEa6ADedEbF650404b2f461467a3Df8C3658e153",
+				"asset": "btc",
+				"sourceAmount": "99998500",
+				"sweepFeeAmount": "902",
+				"destinationFeeAmount": "0",
+				"opCreatedAt": "2026-12-24T01:29:12.031693Z",
+				"state": "done",
+				"stateStartedAt": "2026-12-24T02:06:05.72893Z",
+				"stateUpdatedAt": "2026-12-24T02:06:05.72893Z",
+				"stateNextAttemptAt": "2026-12-24T02:06:05.728919Z",
+				"broadcastAt": "2026-12-24T01:29:46.369692Z"
+			}
+		]
+	},
+	"ledger": [
+		{
+			"time": 1798515704775,
+			"hash": "0x136834219151832714e1044c00427402037100072c54a1f9b730df7450555d11",
+			"delta": {
+				"type": "spotTransfer",
+				"token": "UBTC",
+				"amount": "0.49997098",
+				"usdcValue": "24532.076075",
+				"user": "0x574bafce69d9411f662a433896e74e4f153096fa",
+				"destination": "0xdea6adedebf650404b2f461467a3df8c3658e153",
+				"fee": "0.0",
+				"nativeTokenFee": "0.0",
+				"nonce": 1798515691526,
+				"feeToken": ""
+			}
+		}
+	]
+}

@@ -947,51 +947,10 @@
 		}
 	},
 	"hyperliquid/deposit.lookup.network": {
-		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"reason": "Deposit on Hyperliquid no longer asks CCXT. It is confirmed from the deposit's own source and Hyperliquid's ledger, and a recipient other than the configured account is refused before anything is sent.",
 		"after": {
-			"outcome": "ok",
-			"requests": [
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"spotMeta\"}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"userNonFundingLedgerUpdates\",\"user\":\"0x00000000000000000000000000000000000000b2\",\"network\":\"ARB\"}"
-				}
-			]
+			"outcome": "grpc:9",
+			"requests": []
 		}
 	},
 	"hyperliquid/withdraw.ETH": {
@@ -1043,10 +1002,24 @@
 		}
 	},
 	"hyperliquid/deposit-address.ETH": {
-		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
+		"reason": "The broker answers with Circle's method for USDC from this network. It reads Circle's fee and Hyperliquid's account without CCXT, and fails here because the capture refuses both.",
 		"after": {
-			"outcome": "grpc:12",
-			"requests": []
+			"outcome": "grpc:13",
+			"requests": [
+				{
+					"method": "GET",
+					"url": "https://iris-api.circle.com/v2/burn/USDC/fees/0/19?forward=true&hyperCoreDeposit=true",
+					"headers": {}
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userRole\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				}
+			]
 		}
 	},
 	"hyperliquid/withdraw.ERC20": {
@@ -1098,10 +1071,24 @@
 		}
 	},
 	"hyperliquid/deposit-address.ERC20": {
-		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
+		"reason": "The broker answers with Circle's method for USDC from this network. It reads Circle's fee and Hyperliquid's account without CCXT, and fails here because the capture refuses both.",
 		"after": {
-			"outcome": "grpc:12",
-			"requests": []
+			"outcome": "grpc:13",
+			"requests": [
+				{
+					"method": "GET",
+					"url": "https://iris-api.circle.com/v2/burn/USDC/fees/0/19?forward=true&hyperCoreDeposit=true",
+					"headers": {}
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userRole\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				}
+			]
 		}
 	},
 	"hyperliquid/withdraw.BSC": {
@@ -1153,7 +1140,7 @@
 		}
 	},
 	"hyperliquid/deposit-address.BSC": {
-		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
+		"reason": "The broker no longer asks CCXT for a Hyperliquid deposit address. Circle carries no USDC to Hyperliquid from a network with this name, so it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
 			"outcome": "grpc:12",
 			"requests": []
@@ -1208,7 +1195,7 @@
 		}
 	},
 	"hyperliquid/deposit-address.BEP20": {
-		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
+		"reason": "The broker no longer asks CCXT for a Hyperliquid deposit address. Circle carries no USDC to Hyperliquid from a network with this name, so it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
 			"outcome": "grpc:12",
 			"requests": []
@@ -1263,7 +1250,7 @@
 		}
 	},
 	"hyperliquid/deposit-address.BNB": {
-		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
+		"reason": "The broker no longer asks CCXT for a Hyperliquid deposit address. Circle carries no USDC to Hyperliquid from a network with this name, so it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
 			"outcome": "grpc:12",
 			"requests": []
@@ -1318,10 +1305,24 @@
 		}
 	},
 	"hyperliquid/deposit-address.ARB": {
-		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
+		"reason": "The broker answers with Circle's method for USDC from this network. It reads Circle's fee and Hyperliquid's account without CCXT, and fails here because the capture refuses both.",
 		"after": {
-			"outcome": "grpc:12",
-			"requests": []
+			"outcome": "grpc:13",
+			"requests": [
+				{
+					"method": "GET",
+					"url": "https://iris-api.circle.com/v2/burn/USDC/fees/3/19?forward=true&hyperCoreDeposit=true",
+					"headers": {}
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userRole\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				}
+			]
 		}
 	},
 	"hyperliquid/withdraw.ARBITRUM": {
@@ -1373,10 +1374,24 @@
 		}
 	},
 	"hyperliquid/deposit-address.ARBITRUM": {
-		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
+		"reason": "The broker answers with Circle's method for USDC from this network. It reads Circle's fee and Hyperliquid's account without CCXT, and fails here because the capture refuses both.",
 		"after": {
-			"outcome": "grpc:12",
-			"requests": []
+			"outcome": "grpc:13",
+			"requests": [
+				{
+					"method": "GET",
+					"url": "https://iris-api.circle.com/v2/burn/USDC/fees/3/19?forward=true&hyperCoreDeposit=true",
+					"headers": {}
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userRole\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				}
+			]
 		}
 	},
 	"hyperliquid/withdraw.ARBONE": {
@@ -1428,7 +1443,7 @@
 		}
 	},
 	"hyperliquid/deposit-address.ARBONE": {
-		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
+		"reason": "The broker no longer asks CCXT for a Hyperliquid deposit address. Circle carries no USDC to Hyperliquid from a network with this name, so it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
 			"outcome": "grpc:12",
 			"requests": []
@@ -1483,7 +1498,7 @@
 		}
 	},
 	"hyperliquid/deposit-address.MATIC": {
-		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
+		"reason": "The broker no longer asks CCXT for a Hyperliquid deposit address. Circle carries no USDC to Hyperliquid from a network with this name, so it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
 			"outcome": "grpc:12",
 			"requests": []
@@ -1538,10 +1553,24 @@
 		}
 	},
 	"hyperliquid/deposit-address.POLYGON": {
-		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
+		"reason": "The broker answers with Circle's method for USDC from this network. It reads Circle's fee and Hyperliquid's account without CCXT, and fails here because the capture refuses both.",
 		"after": {
-			"outcome": "grpc:12",
-			"requests": []
+			"outcome": "grpc:13",
+			"requests": [
+				{
+					"method": "GET",
+					"url": "https://iris-api.circle.com/v2/burn/USDC/fees/7/19?forward=true&hyperCoreDeposit=true",
+					"headers": {}
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userRole\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				}
+			]
 		}
 	},
 	"hyperliquid/withdraw.OPTIMISM": {
@@ -1593,10 +1622,24 @@
 		}
 	},
 	"hyperliquid/deposit-address.OPTIMISM": {
-		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
+		"reason": "The broker answers with Circle's method for USDC from this network. It reads Circle's fee and Hyperliquid's account without CCXT, and fails here because the capture refuses both.",
 		"after": {
-			"outcome": "grpc:12",
-			"requests": []
+			"outcome": "grpc:13",
+			"requests": [
+				{
+					"method": "GET",
+					"url": "https://iris-api.circle.com/v2/burn/USDC/fees/2/19?forward=true&hyperCoreDeposit=true",
+					"headers": {}
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userRole\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				}
+			]
 		}
 	},
 	"hyperliquid/withdraw.OP": {
@@ -1648,7 +1691,7 @@
 		}
 	},
 	"hyperliquid/deposit-address.OP": {
-		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
+		"reason": "The broker no longer asks CCXT for a Hyperliquid deposit address. Circle carries no USDC to Hyperliquid from a network with this name, so it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
 			"outcome": "grpc:12",
 			"requests": []
@@ -1703,7 +1746,7 @@
 		}
 	},
 	"hyperliquid/deposit-address.TRX": {
-		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
+		"reason": "The broker no longer asks CCXT for a Hyperliquid deposit address. Circle carries no USDC to Hyperliquid from a network with this name, so it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
 			"outcome": "grpc:12",
 			"requests": []
@@ -1758,7 +1801,7 @@
 		}
 	},
 	"hyperliquid/deposit-address.TRC20": {
-		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
+		"reason": "The broker no longer asks CCXT for a Hyperliquid deposit address. Circle carries no USDC to Hyperliquid from a network with this name, so it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
 			"outcome": "grpc:12",
 			"requests": []
@@ -1813,7 +1856,7 @@
 		}
 	},
 	"hyperliquid/deposit-address.SOL": {
-		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
+		"reason": "The broker no longer asks CCXT for a Hyperliquid deposit address. Circle carries no USDC to Hyperliquid from a network with this name, so it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
 			"outcome": "grpc:12",
 			"requests": []
@@ -1868,10 +1911,24 @@
 		}
 	},
 	"hyperliquid/deposit-address.BASE": {
-		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
+		"reason": "The broker answers with Circle's method for USDC from this network. It reads Circle's fee and Hyperliquid's account without CCXT, and fails here because the capture refuses both.",
 		"after": {
-			"outcome": "grpc:12",
-			"requests": []
+			"outcome": "grpc:13",
+			"requests": [
+				{
+					"method": "GET",
+					"url": "https://iris-api.circle.com/v2/burn/USDC/fees/6/19?forward=true&hyperCoreDeposit=true",
+					"headers": {}
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userRole\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				}
+			]
 		}
 	},
 	"hyperliquid/withdraw.AVAXC": {
@@ -1923,7 +1980,7 @@
 		}
 	},
 	"hyperliquid/deposit-address.AVAXC": {
-		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
+		"reason": "The broker no longer asks CCXT for a Hyperliquid deposit address. Circle carries no USDC to Hyperliquid from a network with this name, so it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
 			"outcome": "grpc:12",
 			"requests": []
@@ -1978,7 +2035,7 @@
 		}
 	},
 	"hyperliquid/deposit-address.AVAX": {
-		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
+		"reason": "The broker no longer asks CCXT for a Hyperliquid deposit address. Circle carries no USDC to Hyperliquid from a network with this name, so it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
 			"outcome": "grpc:12",
 			"requests": []
@@ -2078,6 +2135,13 @@
 					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"destination\":\"0x00000000000000000000000000000000000000a1\",\"amount\":\"12.5\",\"time\":1767225600002,\"type\":\"withdraw3\"},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xa70bcda601f1687f7835d1c81742fb92adb0635a516a997b9d73c218f751525a\",\"s\":\"0x39a3db7eb974ad34eee80578bc6e0741ce95a953caeb0686f23ce0239130c677\",\"v\":28}}"
 				}
 			]
+		}
+	},
+	"hyperliquid/deposit.lookup": {
+		"reason": "Deposit on Hyperliquid no longer asks CCXT. Without the network the deposit was sent on it is refused before anything is sent.",
+		"after": {
+			"outcome": "grpc:3",
+			"requests": []
 		}
 	}
 }
