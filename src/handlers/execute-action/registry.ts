@@ -19,6 +19,7 @@ import { handleInternalTransfer } from "./internal-transfer";
 import { handleOrders } from "./orders";
 import { handlePassThrough } from "./pass-through";
 import { handlePerpConfig } from "./perp-config";
+import { handlePrepareDeposit } from "./prepare-deposit";
 import { handleTreasuryCall } from "./treasury-call";
 import { handleValidateAction } from "./validate";
 import { handleWithdraw } from "./withdraw";
@@ -198,6 +199,11 @@ export const ACTION_DESCRIPTORS: Partial<Record<ActionType, ActionDescriptor>> =
 		},
 		[Action.ValidateAction]: {
 			handler: handleValidateAction,
+			access: "read",
+			batchable: false,
+		},
+		[Action.PrepareDeposit]: {
+			handler: handlePrepareDeposit,
 			access: "read",
 			batchable: false,
 		},

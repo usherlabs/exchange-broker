@@ -14,6 +14,10 @@ message ActionRequest {
   // GetOrderDetails: exactly one of orderId or clientOrderId.
   // ValidateAction: payload.request is a JSON {action, symbol, payload} for
   // CreateOrder, Withdraw or FetchDepositAddresses; nothing is placed.
+  // PrepareDeposit: symbol is the asset; payload has chain, amountAtoms (a
+  // positive integer in the asset's smallest unit), optional maxFeeAtoms and
+  // optional params (JSON). The result is one venue-deposit/v1 document with the
+  // EVM steps of the deposit; the broker signs and sends nothing.
   map<string, string> payload = 2;          // Parameters to pass to the CCXT method
   string cex = 3;     // CEX identifier (e.g., "binance", "bybit")
   string symbol = 4;  // Optional: trading pair symbol if needed
@@ -75,4 +79,5 @@ enum Action {
   FetchMarketRules = 16;
   Batch = 17;
   ValidateAction = 18;
+  PrepareDeposit = 19;
 }

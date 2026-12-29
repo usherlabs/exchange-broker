@@ -44,9 +44,9 @@ const CIRCLE = {
 } as const;
 const DESTINATION_DOMAIN = 19;
 const FINALITY_THRESHOLD = 1000;
-const USDC_DECIMALS = 6;
+export const USDC_DECIMALS = 6;
 /** "cctp-forward", padded to 24 bytes, then hook data version 0. */
-const HOOK_HEADER = `0x${Buffer.from("cctp-forward").toString("hex").padEnd(48, "0")}00000000`;
+export const HOOK_HEADER = `0x${Buffer.from("cctp-forward").toString("hex").padEnd(48, "0")}00000000`;
 
 export type CctpRoute = {
 	environment: HyperliquidEnvironment;

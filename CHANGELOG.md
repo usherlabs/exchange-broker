@@ -12,6 +12,11 @@
   - Batch: a child's `response` holds only `result`. A client that validates
     answers with `BatchResponseEnvelopeSchema` of an earlier version refuses them;
     upgrade it together with the broker.
+- Add `PrepareDeposit` (19). It returns one deposit as a venue-agnostic
+  `venue-deposit/v1` plan of EVM steps: at most one exact approval, then one
+  transfer or contract call, with the expected credit, fee and preconditions. It
+  covers all four Hyperliquid methods from EVM chains; the broker signs nothing.
+  `FetchDepositAddresses` stays for simple transfers to an address.
 - Add deposits to Hyperliquid, on mainnet and testnet. `FetchDepositAddresses`
   returns the deposit method for a symbol and a network: `cctp-hypercore` for USDC
   from any chain Circle supports, `core-deposit-wallet` for USDC on HyperEVM,

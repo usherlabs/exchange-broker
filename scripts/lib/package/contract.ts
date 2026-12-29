@@ -3,13 +3,14 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 export const CONTRACT_PROTO_SHA256 =
-	"513d1e7d9192913fce1a953f05744ff49de3201adcf1fb286e6eacfd0bb69e9d";
+	"4a3f0c5f757c9993445db885437e01490a25456c0a1428e4fec70db76a5d356b";
 export const EVIDENCE_SCHEMA_IDS = [
 	"cex-trading-fee-evidence/v1",
 	"cex-market-rule-evidence/v1",
 	"cex-transfer-network-evidence/v1",
 	"cex-broker-action-batch/v1",
 	"cex-broker-action-validation/v1",
+	"venue-deposit/v1",
 ];
 export const CONTRACT_SOURCE_PATHS = [
 	"src/index.ts",
@@ -21,6 +22,7 @@ export const CONTRACT_SOURCE_PATHS = [
 	"src/helpers/grpc/status.ts",
 	"src/schemas/action-evidence.ts",
 	"src/schemas/action-payloads.ts",
+	"src/schemas/prepared-deposit.ts",
 	"src/handlers/execute-action/batch.ts",
 	"src/handlers/execute-action/context.ts",
 	"src/handlers/execute-action/handler.ts",
@@ -28,6 +30,7 @@ export const CONTRACT_SOURCE_PATHS = [
 	"src/handlers/execute-action/registry.ts",
 	"src/handlers/execute-action/venue-evidence.ts",
 	"src/handlers/execute-action/pass-through.ts",
+	"src/handlers/execute-action/prepare-deposit.ts",
 	"src/handlers/execute-action/validate.ts",
 	"src/helpers/action-validation.ts",
 	"src/helpers/order-time-in-force.ts",
@@ -45,6 +48,7 @@ export const REQUIRED_PACKAGE_PATHS = [
 	"dist/types.d.ts",
 	"dist/schemas/action-payloads.d.ts",
 	"dist/schemas/action-evidence.d.ts",
+	"dist/schemas/prepared-deposit.d.ts",
 	"dist/proto/node.proto",
 	"dist/proto/node.descriptor.ts",
 	"dist/proto/node.descriptor.js",

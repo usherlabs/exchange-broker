@@ -25,6 +25,16 @@ The archive-forwarder centralizes trusted ClickHouse writes behind HTTP. It is n
 
 The broker may hold a credential only when its operator owns the account and the credential alone can act on it. It must not hold a wallet's owner key or DEX aggregator keys. One operator runs each broker. See [README.md](README.md#scope-and-credential-boundary).
 
+## CCXT, broker and caller boundary
+
+| Layer | Responsibility |
+| --- | --- |
+| CCXT (published canonical release) | Standard exchange REST and WebSocket operations, where it works faithfully |
+| Exchange Broker | Every exchange-specific detail CCXT lacks, breaks or omits: per-exchange deposit discovery and preparation, arrival confirmation, post-deposit internal transfers, policy enforcement and operator account credentials, behind one venue-agnostic gRPC contract. It never signs or broadcasts a user wallet's transaction |
+| Callers (client applications and wallet review hosts) | Venue-agnostic simulation, allowlist and bounds checks, human review and the wallet's signature. They query the broker's `Deposit` to confirm the off-chain credit |
+
+`FetchDepositAddresses` (7) serves simple direct transfers to a deposit address. `PrepareDeposit` (19) works in tandem with it for deposits that need more steps or have preconditions, and returns one `venue-deposit/v1` EVM step plan. Hyperliquid is implemented first; venues without CCXT deposit support, such as Lighter and Variational, plug into the same contract. See [README.md](README.md#layer-boundary).
+
 ## Repository-owned services
 
 ### Full Exchange Broker

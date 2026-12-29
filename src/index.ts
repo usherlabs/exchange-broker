@@ -79,9 +79,16 @@ export {
 	MAX_BATCH_CHILDREN,
 	MAX_BATCH_REQUEST_BYTES,
 	OrderTimeInForceSchema,
+	type PrepareDepositPayload,
+	PrepareDepositPayloadSchema,
 	type ValidateActionPayload,
 	ValidateActionPayloadSchema,
 } from "./schemas/action-payloads";
+export {
+	PREPARED_DEPOSIT_SCHEMA_VERSION,
+	type PreparedDeposit,
+	PreparedDepositSchema,
+} from "./schemas/prepared-deposit";
 export type { PolicyConfig } from "./types";
 
 log.info("CCXT Version:", ccxt.version);

@@ -29,6 +29,7 @@ const NON_BATCHABLE_ACTIONS = [
 	Action.Call,
 	Action.InternalTransfer,
 	Action.SetPerpConfigState,
+	Action.PrepareDeposit,
 	Action.Batch,
 ] as const;
 

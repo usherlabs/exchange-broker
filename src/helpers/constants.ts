@@ -19,6 +19,7 @@ export const Action = {
 	FetchMarketRules: 16,
 	Batch: 17,
 	ValidateAction: 18,
+	PrepareDeposit: 19,
 } as const;
 
 export const SubscriptionType = {

@@ -46,6 +46,7 @@ const declarationEntries = [
 	"src/helpers/constants.ts",
 	"src/schemas/action-payloads.ts",
 	"src/schemas/action-evidence.ts",
+	"src/schemas/prepared-deposit.ts",
 	"src/cli.ts",
 	...Array.from(new Bun.Glob("src/proto/**/*.ts").scanSync()).sort(),
 ];

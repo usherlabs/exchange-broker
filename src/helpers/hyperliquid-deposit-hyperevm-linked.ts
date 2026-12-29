@@ -59,7 +59,7 @@ const SpotMetaSchema = z.object({
 	),
 });
 
-type LinkedToken = {
+export type LinkedToken = {
 	name: string;
 	index: number;
 	tokenId: string;
