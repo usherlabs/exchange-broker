@@ -332,6 +332,135 @@ deposit address. It does not test account balances, fill probability, or venue
 acceptance and is not a reservation. Arbitrary venue parameters are not echoed
 or fully validated.
 
+#### Hyperliquid deposits
+
+Hyperliquid has no deposit address of its own. `FetchDepositAddresses` answers with the deposit method for a symbol and a network, and `Deposit` confirms the credit from Hyperliquid's ledger. The broker keeps no list of tokens: Hyperliquid, Circle and Unit say what they accept. The broker sends no deposit. An account in sandbox mode uses the testnets of all three.
+
+| Symbol and `chain` | `method` | What to do | Credited balance |
+| --- | --- | --- | --- |
+| `USDC` from a CCTP network | `cctp-hypercore` | Burn through Circle's CCTP | perps or spot |
+| `USDC` on `HYPEREVM` | `core-deposit-wallet` | Call Circle's `CoreDepositWallet` | perps or spot |
+| Any other linked token on `HYPEREVM`, and `HYPE` | `hyperevm-linked` | Transfer to the token's system address | spot |
+| An asset that Unit accepts, on its own chain, such as `BTC` on `BITCOIN` | `unit` | Send to the returned `address` | spot |
+
+`params` may hold `balance`: `perps` or `spot`. For USDC the default is `perps`. Every method holds:
+
+- `account`: the configured account's wallet address (`API_KEY`), which is the only account credited. It is not the address of the key that signs for it.
+- `accountKnown`: `false` when Hyperliquid does not know the account. For `cctp-hypercore` it is always about mainnet, because Circle's testnet deposits also need the account to exist there. Hyperliquid charges a new account a one-time activation fee.
+- `observedAt`: the time of the answer.
+
+A symbol, network or parameter that is not accepted fails with `deposit_method_unsupported`. The [deposit policy](#policy-configuration) applies to the `chain` and the symbol. `ValidateAction` applies the same checks; for `HYPEREVM` and Unit it reads whether the asset is accepted. When a source cannot be read or gives an unexpected answer the action fails; there is no default. Hyperliquid is read through the account's own CCXT exchange, without a signed request, so a configured Verity prover also proves the mainnet reads.
+
+**`cctp-hypercore`.** USDC is burned on the source chain with `depositForBurnWithHook`, sent to Circle's HyperCore forwarder, and the hook data names the account. Never send USDC to the forwarder or to another address in this method: it would be lost.
+
+```json
+{
+  "method": "cctp-hypercore",
+  "sourceChain": "eip155:11155111",
+  "destinationDomain": 19,
+  "token": "0x1c7d4b196cb0c7b01d743fbc6116a902379c7238",
+  "tokenMessenger": "0x8fe6b999dc680ccfdd5bf7eb0974218be2542daa",
+  "forwarder": "0x02e39ecb8368b41bf68ff99ff351ac9864e5e2a2",
+  "account": "0x<40 lowercase hex>",
+  "balance": "perps",
+  "minFinalityThreshold": 1000,
+  "fee": { "minimumBps": "1", "forwardAtoms": "253800" },
+  "accountKnown": true,
+  "observedAt": "2026-12-29T00:00:00.000Z"
+}
+```
+
+- `fee` is Circle's current fee for finality threshold 1000. `minimumBps` is in basis points of the burned amount. `forwardAtoms` is the highest forwarding fee, in millionths of a USDC.
+- Hexadecimal addresses are lowercase. `token` and `tokenMessenger` are in the source chain's own form.
+- Mainnet networks: `ETHEREUM`, `AVALANCHE`, `OPTIMISM`, `ARBITRUM`, `SOLANA`, `BASE`, `POLYGON`, `SUI`, `APTOS`, `UNICHAIN`, `LINEA`, `CODEX`, `SONIC`, `WORLDCHAIN`, `MONAD`, `SEI`, `XDC`, `INK`, `PLUME`, `STARKNET`, `ARC`, `STELLAR`, `EDGE`, `INJECTIVE`, `MORPH`, `PHAROS`, `CRONOS`, `PLASMA`, `XLAYER`.
+- Testnet networks: `SEPOLIA`, `AVALANCHE_FUJI`, `OPTIMISM_SEPOLIA`, `ARBITRUM_SEPOLIA`, `SOLANA_DEVNET`, `BASE_SEPOLIA`, `POLYGON_AMOY`, `APTOS_TESTNET`, `UNICHAIN_SEPOLIA`, `LINEA_SEPOLIA`, `CODEX_TESTNET`, `SONIC_TESTNET`, `WORLDCHAIN_SEPOLIA`, `MONAD_TESTNET`, `SEI_TESTNET`, `XDC_APOTHEM`, `INK_TESTNET`, `PLUME_TESTNET`, `STARKNET_SEPOLIA`, `ARC_TESTNET`, `STELLAR_TESTNET`, `EDGE_TESTNET`, `INJECTIVE_TESTNET`, `MORPH_HOODI`, `PHAROS_TESTNET`, `CRONOS_TESTNET`, `PLASMA_TESTNET`, `XLAYER_TESTNET`.
+
+**`core-deposit-wallet`.** The account approves `depositWallet` to spend `token`, then calls `deposit(amount, destinationDex)` on it. USDC transferred directly to `depositWallet` is lost.
+
+```json
+{
+  "method": "core-deposit-wallet",
+  "sourceChain": "eip155:999",
+  "token": "0xb88339cb7199b77e23db6e890353e22632ba630f",
+  "decimals": 6,
+  "depositWallet": "0x6b9e773128f453f5c2c60935ee2de2cbc5390a24",
+  "destinationDex": 0,
+  "account": "0x<40 lowercase hex>",
+  "balance": "perps",
+  "accountKnown": true,
+  "observedAt": "2026-12-29T00:00:00.000Z"
+}
+```
+
+**`hyperevm-linked`.** An ERC-20 transfer of `token` to `systemAddress` on HyperEVM credits the address that the transfer comes from, so it must come from `sender`, the configured account.
+
+```json
+{
+  "method": "hyperevm-linked",
+  "sourceChain": "eip155:999",
+  "token": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+  "decimals": 6,
+  "systemAddress": "0x200000000000000000000000000000000000010c",
+  "hyperliquidToken": "USDT0:0x25faedc3f054130dbb4e4203aca63567",
+  "creditDecimals": 6,
+  "sender": "0x<40 lowercase hex>",
+  "account": "0x<40 lowercase hex>",
+  "balance": "spot",
+  "accountKnown": true,
+  "observedAt": "2026-12-29T00:00:00.000Z"
+}
+```
+
+- `token` is `null` for `HYPE`, HyperEVM's native coin: send it as the transaction's value.
+- Hyperliquid burns any part of the amount beyond `creditDecimals` decimals.
+- Hyperliquid does not check that a linked contract is a sound ERC-20, and neither does the broker. Use the deposit policy to choose tokens.
+- When several tokens have the same name, the action refuses and lists them. Name one as `NAME:tokenId`.
+
+**`unit`.** Unit gives the account a permanent address on the asset's own chain. The broker returns it only when at least two of Unit's three guardians signed it for this account.
+
+```json
+{
+  "method": "unit",
+  "environment": "mainnet",
+  "sourceChain": "bitcoin",
+  "asset": "BTC",
+  "decimals": 8,
+  "address": "bc1p...",
+  "minimum": "0.00025",
+  "fee": { "estimate": "0.0000334", "eta": "31m" },
+  "hyperliquidToken": "UBTC:0x8f254b963e8468305d409b33aa137c67",
+  "account": "0x<40 lowercase hex>",
+  "balance": "spot",
+  "accountKnown": true,
+  "observedAt": "2026-12-29T00:00:00.000Z"
+}
+```
+
+- A deposit below `minimum` is lost. `minimum` is what Unit's API reports; Unit's documentation publishes higher minimums for some assets, so stay well above it.
+- Send only `asset`, only on `sourceChain`, and only in the same `environment`: on testnet, `ethereum` is Sepolia and `bitcoin` is Signet.
+- `fee.estimate` is in the source chain's own coin, also for a token such as `PUMP`.
+- `chain` is Unit's name for the chain, such as `BITCOIN`, `ETHEREUM`, `SOLANA` or `ZCASH`.
+
+**Confirm the credit.** Call `Deposit` with the same symbol and these fields:
+
+| Field | Meaning |
+| --- | --- |
+| `recipientAddress` | The `account` from the deposit method |
+| `amount` | The amount sent on the source chain, before fees |
+| `transactionHash` | The hash of the source transaction |
+| `params` | Required. `network` is the `chain` the deposit was sent on |
+| `since` | Required for a `cctp-hypercore` burn only. The time of the source transaction's block, in milliseconds. An earlier time can match an earlier deposit of the same amount |
+
+| `status` | Meaning |
+| --- | --- |
+| `credited` | Exactly one Hyperliquid ledger entry matches. `observedAmount` is the credited amount, after fees, and `expectedAmount` is the amount sent |
+| `pending` | The source knows the transaction, and the credit is not confirmed. `reason` says why, for example when two ledger entries could match |
+| `not_found` | The source (Circle, Arbitrum, HyperEVM or Unit) does not know the transaction |
+
+**Hyperliquid's Arbitrum bridge.** Hyperliquid still credits USDC sent to its own bridge on Arbitrum, which it calls deprecated. `FetchDepositAddresses` answers with `cctp-hypercore`, which Hyperliquid prefers, but `Deposit` for `USDC` on `ARBITRUM` (`ARBITRUM_SEPOLIA` on testnet) confirms both. The broker reads the transaction on Arbitrum: a USDC transfer to the bridge is a bridge deposit, credited to the address that the transfer comes from. A transaction that is both a bridge deposit and a CCTP burn is `pending`. The bridge does not credit less than 5 USDC; such a deposit is lost and stays `pending`. The testnet bridge takes its own test USDC, not Circle's.
+
+A wrong account or amount fails with `deposit_address_mismatch` or `deposit_amount_mismatch`. A transfer that Circle or Unit calls complete is not a credit; only Hyperliquid's ledger is. A Unit deposit is matched by Unit's own Hyperliquid transfer. In the other methods, two deposits of the same amount made close together cannot be told apart: while only one is in the ledger, it matches either transaction. Deposits through Hyperliquid's Arbitrum bridge are matched by their hash.
+
 #### Derive accounts and contract orders
 
 > Since 0.5.1. Tested on Derive testnet: option and perpetual orders, shorts, reduce-only closes, post-only, a resting order and its cancel, and lookup.
@@ -543,13 +672,13 @@ message ActionResponse {
 **Available Actions:**
 
 - `NoAction` (0): No operation
-- `Deposit` (1): Confirm deposit transaction
+- `Deposit` (1): Confirm deposit transaction. See [Hyperliquid deposits](#hyperliquid-deposits).
 - `Withdraw` (2): Withdraw funds
 - `CreateOrder` (3): Create a new order
 - `GetOrderDetails` (4): Get order information
 - `CancelOrder` (5): Cancel an existing order
 - `FetchBalances` (6): Get account balances. Supports `balanceType`: "free", "used", "total" (defaults to "total").
-- `FetchDepositAddresses` (7): Get deposit addresses for a token/network
+- `FetchDepositAddresses` (7): Get deposit addresses for a token/network. For Hyperliquid it returns a deposit method, not an address.
 - `FetchTicker` (8): Get ticker information
 - `FetchCurrency` (9): Get `cex-transfer-network-evidence/v1` for one asset and required network.
 - `Call` (10): Generic method invocation on the underlying broker instance. Provide `functionName`, optional `args` array, and optional `params` object. This action is not batchable.

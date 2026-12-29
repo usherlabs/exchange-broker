@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+- Add deposits to Hyperliquid, on mainnet and testnet. `FetchDepositAddresses`
+  returns the deposit method for a symbol and a network: `cctp-hypercore` for USDC
+  from any chain Circle supports, `core-deposit-wallet` for USDC on HyperEVM,
+  `hyperevm-linked` for every token Hyperliquid links to HyperEVM, and `unit` for
+  the native assets Unit accepts, such as BTC. The broker keeps no token list. What
+  the services do not accept fails with `deposit_method_unsupported`, and
+  `ValidateAction` applies the same checks.
+- `Deposit` on Hyperliquid reports `credited` only when its ledger holds exactly
+  one matching entry. The request must name the network in `params`, and a CCTP
+  deposit needs `since`. Deposits through Hyperliquid's Arbitrum bridge are still
+  confirmed, now by their hash in the ledger instead of by CCXT's deposit lookup.
+  Hyperliquid is read through CCXT's info request, which signs nothing. Other
+  exchanges behave as before.
+
 ## 0.5.3
 
 - Public subscriptions without API keys now share one loaded market list per

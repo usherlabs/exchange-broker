@@ -1,5 +1,6 @@
 import * as grpc from "@grpc/grpc-js";
 import ccxt from "ccxt";
+import { normalizeBrokerNetworkId } from "../../helpers";
 import {
 	archiveTransferEventInBackground,
 	normalizeCcxtTransactionForArchive,
@@ -12,6 +13,12 @@ import {
 	normalizeDepositStatus,
 	stringAmountEquals,
 } from "../../helpers/deposit";
+import { stableGrpcErrorCode } from "../../helpers/grpc/status";
+import {
+	confirmHyperliquidDeposit,
+	parseHyperliquidDepositRequest,
+} from "../../helpers/hyperliquid-deposit";
+import { DepositMethodUnsupportedError } from "../../helpers/hyperliquid-deposit-source";
 import { log } from "../../helpers/logger";
 import { getErrorMessage, safeLogError } from "../../helpers/shared/errors";
 import {
@@ -19,9 +26,122 @@ import {
 	type TransferNetworkResolution,
 } from "../../helpers/transfer-network";
 import type { ExchangeWithDiscovery } from "../../helpers/treasury-discovery";
-import { DepositPayloadSchema } from "../../schemas/action-payloads";
+import {
+	type DepositPayload,
+	DepositPayloadSchema,
+} from "../../schemas/action-payloads";
 import type { ExecuteActionContext } from "./context";
-import { parsePayloadForAction, rejectWithGrpcError } from "./context";
+import {
+	parsePayloadForAction,
+	rejectWithGrpcError,
+	successWithProof,
+} from "./context";
+
+/** Confirmed from the deposit's own source and Hyperliquid's ledger. */
+async function handleHyperliquidDeposit(
+	ctx: ExecuteActionContext,
+	symbol: string,
+	value: DepositPayload,
+): Promise<void> {
+	const { normalizedCex, selectedBrokerAccount } = ctx;
+	const { network, chain = network } = value.params;
+	if (
+		chain === undefined ||
+		(network !== undefined &&
+			normalizeBrokerNetworkId(String(network)) !==
+				normalizeBrokerNetworkId(String(chain)))
+	) {
+		return ctx.wrappedCallback(
+			{
+				code: grpc.status.INVALID_ARGUMENT,
+				message:
+					"ValidationError: params.network must name the network the deposit was sent on",
+			},
+			null,
+		);
+	}
+	try {
+		const deposit = parseHyperliquidDepositRequest(
+			ctx.broker,
+			symbol,
+			String(chain),
+		);
+		const credit = await confirmHyperliquidDeposit(deposit, value);
+		if (credit.status === "invalid_request" || credit.status === "mismatch") {
+			return ctx.wrappedCallback(
+				{
+					code:
+						credit.status === "mismatch"
+							? grpc.status.FAILED_PRECONDITION
+							: grpc.status.INVALID_ARGUMENT,
+					message: credit.message,
+				},
+				null,
+			);
+		}
+		const answer = {
+			status: credit.status,
+			exchange: normalizedCex,
+			accountSelector: selectedBrokerAccount?.label,
+			asset: symbol,
+			operatorAlias: deposit.network,
+			brokerNetworkId: deposit.network,
+			exchangeNetworkId: deposit.network,
+			txid: value.transactionHash,
+			transactionId: value.transactionHash,
+			address: value.recipientAddress,
+			expectedAmount: value.amount,
+		};
+		if (credit.status !== "credited") {
+			return successWithProof(ctx, {
+				...answer,
+				...(credit.status === "pending" && { reason: credit.reason }),
+				raw: null,
+			});
+		}
+		archiveTransferEventInBackground(ctx.brokerArchiver, {
+			exchange: normalizedCex,
+			accountSelector: selectedBrokerAccount?.label,
+			assetSymbol: symbol,
+			transfer: {
+				eventKind: "deposit",
+				lifecycleAction: "observe_deposit",
+				// transfer_events holds ccxt's vocabulary; see below.
+				status: "ok",
+				amount: credit.creditedAmount,
+				address: credit.account,
+				network: deposit.network,
+				externalId: value.transactionHash,
+				txid: value.transactionHash,
+				exchangeTimestamp: normalizeTimestamp(credit.creditedAt),
+				payload: credit.entry,
+			},
+		});
+		const observedAmount = Number(credit.creditedAmount);
+		successWithProof(ctx, {
+			...answer,
+			amount: observedAmount,
+			observedAmount,
+			observedAddress: credit.account,
+			creditedAt: credit.creditedAt,
+			raw: credit.entry,
+		});
+	} catch (error) {
+		const message = getErrorMessage(error);
+		if (error instanceof DepositMethodUnsupportedError) {
+			return ctx.wrappedCallback(
+				{ code: stableGrpcErrorCode(message), message },
+				null,
+			);
+		}
+		safeLogError("Deposit confirmation failed", error);
+		rejectWithGrpcError(ctx, error, {
+			message,
+			prefix: "deposit_observation_unavailable: ",
+			appendClassName: true,
+		});
+	}
+}
 
 export async function handleDeposit(ctx: ExecuteActionContext): Promise<void> {
 	const {
@@ -43,6 +163,9 @@ export async function handleDeposit(ctx: ExecuteActionContext): Promise<void> {
 	}
 	const value = parsePayloadForAction(ctx, DepositPayloadSchema);
 	if (value === null) return;
+	if (normalizedCex === "hyperliquid") {
+		return handleHyperliquidDeposit(ctx, symbol, value);
+	}
 	let depositNetwork: TransferNetworkResolution | undefined;
 	try {
 		const depositBroker = broker as ExchangeWithDiscovery;

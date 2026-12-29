@@ -4,6 +4,11 @@ import { fetchAccountId } from "../../helpers/account-id";
 import { Action } from "../../helpers/constants";
 import { stableGrpcErrorCode } from "../../helpers/grpc/status";
 import {
+	describeHyperliquidDeposit,
+	parseHyperliquidDepositRequest,
+} from "../../helpers/hyperliquid-deposit";
+import { DepositMethodUnsupportedError } from "../../helpers/hyperliquid-deposit-source";
+import {
 	marketTypeToCcxtType,
 	parseMarketType,
 } from "../../helpers/market-type";
@@ -17,9 +22,12 @@ import {
 	type TransferNetworkResolution,
 } from "../../helpers/transfer-network";
 import { sanitizeVenueError } from "../../helpers/venue-evidence";
-import { FetchDepositAddressesPayloadSchema } from "../../schemas/action-payloads";
+import {
+	type FetchDepositAddressesPayload,
+	FetchDepositAddressesPayloadSchema,
+} from "../../schemas/action-payloads";
 import type { ExecuteActionContext } from "./context";
-import { parsePayloadForAction } from "./context";
+import { parsePayloadForAction, successWithProof } from "./context";
 import {
 	handleFetchCurrencyEvidence,
 	handleFetchFeesEvidence,
@@ -48,6 +56,54 @@ async function handleFetchAccountId(ctx: ExecuteActionContext): Promise<void> {
 	}
 }
 
+/** Hyperliquid has no deposit address of its own: it answers with a method. */
+async function handleHyperliquidDepositMethod(
+	ctx: ExecuteActionContext,
+	symbol: string,
+	request: FetchDepositAddressesPayload,
+): Promise<void> {
+	try {
+		const deposit = parseHyperliquidDepositRequest(
+			ctx.broker,
+			symbol,
+			request.chain,
+			request.params,
+		);
+		const depositValidation = validateDeposit(
+			ctx.policy,
+			ctx.cex,
+			deposit.network,
+			deposit.asset,
+		);
+		if (!depositValidation.valid) {
+			return ctx.wrappedCallback(
+				{
+					code: grpc.status.PERMISSION_DENIED,
+					message: `policy_deposit_denied: ${depositValidation.error}`,
+				},
+				null,
+			);
+		}
+		successWithProof(ctx, [await describeHyperliquidDeposit(deposit)]);
+	} catch (error) {
+		const message = getErrorMessage(error);
+		if (error instanceof DepositMethodUnsupportedError) {
+			return ctx.wrappedCallback(
+				{ code: stableGrpcErrorCode(message), message },
+				null,
+			);
+		}
+		safeLogError("Hyperliquid deposit method failed", error);
+		ctx.wrappedCallback(
+			{
+				code: grpc.status.INTERNAL,
+				message: `Fetch Deposit Addresses confirmation failed: ${message}`,
+			},
+			null,
+		);
+	}
+}
+
 async function handleFetchDepositAddresses(
 	ctx: ExecuteActionContext,
 ): Promise<void> {
@@ -67,6 +123,9 @@ async function handleFetchDepositAddresses(
 		FetchDepositAddressesPayloadSchema,
 	);
 	if (fetchDepositAddresses === null) return;
+	if (ctx.normalizedCex === "hyperliquid") {
+		return handleHyperliquidDepositMethod(ctx, symbol, fetchDepositAddresses);
+	}
 	let depositNetwork: TransferNetworkResolution;
 	try {
 		depositNetwork = await resolveTransferNetwork(
