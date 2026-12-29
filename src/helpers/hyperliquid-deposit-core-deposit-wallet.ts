@@ -37,7 +37,7 @@ export const CORE_DEPOSIT_WALLETS = {
 const USDC_SYSTEM_ADDRESS = "0x2000000000000000000000000000000000000000";
 const USDC_DECIMALS = 6;
 const USDC_WEI_DECIMALS = 8;
-const DESTINATION_DEX = { perps: 0, spot: 4294967295 } as const;
+export const DESTINATION_DEX = { perps: 0, spot: 4294967295 } as const;
 /** SendAsset(address indexed coreRecipient, uint64 coreAmount, uint32 dex) */
 const SEND_ASSET_TOPIC =
 	"0xf5e9b71b7a0ec5f112c549671463ab7b4f788764e329c97a9605296866a4a99d";

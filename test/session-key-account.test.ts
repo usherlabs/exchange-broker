@@ -227,6 +227,7 @@ describe("session-key accounts refuse actions that are not trading", () => {
 		["SetPerpConfigState", Action.SetPerpConfigState, {}],
 		["Deposit", Action.Deposit, {}],
 		["FetchDepositAddresses", Action.FetchDepositAddresses, {}],
+		["PrepareDeposit", Action.PrepareDeposit, {}],
 	])("%s", async (_name, action, payload) => {
 		const { error, sent } = await run(action, {
 			symbol: "USDC",

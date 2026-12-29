@@ -57,6 +57,20 @@ export const FetchDepositAddressesPayloadSchema = z.object({
 		.default({}),
 });
 
+export const PrepareDepositPayloadSchema = z
+	.object({
+		chain: z.string().min(1),
+		amountAtoms: z.string().regex(/^[1-9][0-9]{0,77}$(?![\s\S])/),
+		maxFeeAtoms: z
+			.string()
+			.regex(/^(0|[1-9][0-9]{0,77})$(?![\s\S])/)
+			.optional(),
+		params: z
+			.preprocess(parseJsonString, z.record(z.string(), z.string()))
+			.default({}),
+	})
+	.strict();
+
 export const WithdrawPayloadSchema = z.object({
 	recipientAddress: z.string().min(1),
 	amount: z.coerce.number().positive(),
@@ -295,6 +309,7 @@ export type CallPayload = z.infer<typeof CallPayloadSchema>;
 export type FetchDepositAddressesPayload = z.infer<
 	typeof FetchDepositAddressesPayloadSchema
 >;
+export type PrepareDepositPayload = z.infer<typeof PrepareDepositPayloadSchema>;
 export type WithdrawPayload = z.infer<typeof WithdrawPayloadSchema>;
 export type InternalTransferPayload = z.infer<
 	typeof InternalTransferPayloadSchema

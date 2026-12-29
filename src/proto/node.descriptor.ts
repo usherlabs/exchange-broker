@@ -124,7 +124,8 @@ const descriptor = {
             "SetPerpConfigState": 15,
             "FetchMarketRules": 16,
             "Batch": 17,
-            "ValidateAction": 18
+            "ValidateAction": 18,
+            "PrepareDeposit": 19
           }
         }
       }

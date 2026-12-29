@@ -15,6 +15,7 @@ A gRPC service that gives one interface to the exchanges [CCXT](https://github.c
 - **Comprehensive Logging**: Built-in logging with tslog
 - **CLI Support**: Command-line interface for easy management
 - **Deposit Address Management**: Fetch deposit addresses for supported networks
+- **Deposit Preparation**: Turn a deposit that needs more than a transfer to an address into one plan of EVM steps for a wallet
 - **Advanced Order Management**: Create, fetch, and cancel orders with full details
 
 ## Scope and credential boundary
@@ -38,6 +39,21 @@ A DEX aggregator key that a customer owns also stays out, because the wallet sti
 - **One operator per broker.** The broker does not separate tenants; callers share its configured accounts.
 - **Canonical CCXT.** The broker uses the published `ccxt` release. A fork is considered only for an exchange the canonical release cannot serve.
 - **What is not enforced.** The broker cannot tell every owner key from a delegated key, so the operator is responsible for following the boundary.
+
+## Layer boundary
+
+| Layer | Owns | Does not do |
+| --- | --- | --- |
+| **CCXT** (published release) | Standard exchange REST and WebSocket operations, where it works faithfully | Exchange details that it lacks, breaks or leaves out |
+| **Exchange Broker** | Every such detail: per-exchange deposit discovery and preparation (ABIs, deposit contracts, minimums, guards against lost funds, compliance signatures), confirmation of arrival, internal transfers after a deposit, policy, and the operator's account credentials. It offers one venue-agnostic gRPC contract | Hold a user wallet's owner key, sign or broadcast a user wallet's transaction, or make callers handle venue-specific deposit shapes |
+| **Callers** (client applications and wallet review hosts) | Simulation, allowlist and limit checks, human review, the wallet's signature, and asking the broker's `Deposit` for the off-chain credit | Keep venue-specific deposit code, exchange API clients or exchange keys |
+
+Two actions tell a caller how to deposit:
+
+- `FetchDepositAddresses` (7) is narrow. Use it when a deposit is a simple transfer to an address.
+- `PrepareDeposit` (19) works in tandem with it. Use it when a deposit needs more than that: an approval, a contract call, a hook, a fee, a minimum or another precondition. It returns one venue-agnostic [`venue-deposit/v1`](#prepare-a-deposit) plan of EVM steps.
+
+Hyperliquid is the first venue behind `PrepareDeposit`. The next perpetual exchanges that CCXT cannot deposit to, such as Lighter and Variational, plug into the same contract, so callers do not change.
 
 ## 📋 Prerequisites
 
@@ -459,6 +475,94 @@ A symbol, network or parameter that is not accepted fails with `deposit_method_u
 
 A wrong account or amount fails with `deposit_address_mismatch` or `deposit_amount_mismatch`. A transfer that Circle or Unit calls complete is not a credit; only Hyperliquid's ledger is. A Unit deposit is matched by Unit's own Hyperliquid transfer. In the other methods, two deposits of the same amount made close together cannot be told apart: while only one is in the ledger, it matches either transaction. Deposits through Hyperliquid's Arbitrum bridge are matched by their hash.
 
+#### Prepare a deposit
+
+`PrepareDeposit` (19) returns the steps of one deposit in the same shape for every venue. The broker only reads: a wallet reviews, signs and sends the steps. Hyperliquid is supported now; another exchange fails with `deposit_method_unsupported`.
+
+```typescript
+const prepareDepositRequest = {
+  action: 19, // PrepareDeposit
+  payload: {
+    chain: "SEPOLIA",
+    amountAtoms: "10000000",
+    maxFeeAtoms: "255000",
+    params: JSON.stringify({ balance: "perps" }),
+  },
+  cex: "hyperliquid",
+  symbol: "USDC",
+};
+```
+
+| Field | Meaning |
+| --- | --- |
+| `chain` | The broker network id the deposit is sent on, as in `FetchDepositAddresses` |
+| `amountAtoms` | The amount to spend, as a positive integer in the asset's smallest unit |
+| `maxFeeAtoms` | Optional. The highest fee to accept, in the same unit |
+| `params` | Optional JSON of strings. Hyperliquid accepts `balance` |
+
+The result is one `venue-deposit/v1` document. `PreparedDepositSchema` in the package validates it strictly.
+
+```json
+{
+  "schemaVersion": "venue-deposit/v1",
+  "venue": "hyperliquid",
+  "method": "cctp-hypercore",
+  "sourceChain": "eip155:11155111",
+  "asset": { "address": "0x1c7d4b196cb0c7b01d743fbc6116a902379c7238", "symbol": "USDC", "decimals": 6 },
+  "amountAtoms": "10000000",
+  "kind": "evm-contract-call",
+  "to": "0x8fe6b999dc680ccfdd5bf7eb0974218be2542daa",
+  "approval": {
+    "token": "0x<asset.address>",
+    "spender": "0x8fe6b999dc680ccfdd5bf7eb0974218be2542daa",
+    "amountAtoms": "10000000"
+  },
+  "call": {
+    "signature": "depositForBurnWithHook(uint256,uint32,bytes32,address,bytes32,uint256,uint32,bytes)",
+    "args": ["10000000", 19, "0x<32 bytes>", "0x1c7d4b196cb0c7b01d743fbc6116a902379c7238", "0x<32 bytes>", "255000", 1000, "0x<56 bytes>"],
+    "valueAtoms": "0"
+  },
+  "credit": {
+    "account": "0x<40 lowercase hex>",
+    "balance": "perps",
+    "estimatedAtoms": "9745000",
+    "minimumAtoms": null,
+    "estimatedFeeAtoms": "254800",
+    "maxFeeAtoms": "255000"
+  },
+  "preconditions": {
+    "accountKnown": true,
+    "senderMustMatchAccount": false,
+    "requiresBrokerTransfer": false,
+    "warnings": [
+      "A first deposit can be charged 1 USDC to activate the account.",
+      "The transfer cannot be undone once sent."
+    ]
+  },
+  "observedAt": "2026-12-29T00:00:00.000Z",
+  "expiresAt": "2026-12-29T00:05:00.000Z",
+  "confirmation": { "action": "Deposit", "params": { "network": "SEPOLIA", "balance": "perps" } }
+}
+```
+
+- `kind` says what the wallet sends to `to`: `native-transfer` sends `amountAtoms` of the chain's coin, `erc20-transfer` transfers `amountAtoms` of `asset.address`, and `evm-contract-call` makes `call`, after `approval` when there is one. An approval is always for the exact amount.
+- Every amount under `credit` is in the spent asset's smallest unit. `null` means that the venue gives no value.
+- `maxFeeAtoms` caps the fee on chain for `cctp-hypercore`; without it the current fee is the cap. Unit takes its fee after the transfer, so for its native coin the broker only compares the current estimate, and for an ERC-20, whose fee is in another coin, it compares nothing. The other methods charge no fee.
+- `hyperevm-linked` must be sent from `credit.account`. `estimatedAtoms` leaves out what Hyperliquid burns.
+- `accountKnown: false` means that the venue has not seen this account and the deposit opens it. This is normal, and `warnings` then says that an activation fee can be charged. When a missing account would stop the credit, the action refuses with `deposit_account_unknown` instead, so a caller needs no rule of its own.
+- Prepare again after `expiresAt`.
+- Only EVM source chains can be prepared, and for Unit only `ETHEREUM`. For the others, `FetchDepositAddresses` still returns the method.
+- To confirm the credit, call the `confirmation` action with `confirmation.params` as `params` and the fields under [Hyperliquid deposits](#hyperliquid-deposits), including `since` for `cctp-hypercore`.
+
+| Error | Status | Meaning |
+| --- | --- | --- |
+| `deposit_method_unsupported` | `UNIMPLEMENTED` | The venue, asset, network or parameter cannot be prepared |
+| `policy_deposit_denied` | `PERMISSION_DENIED` | The [deposit policy](#policy-configuration) refuses it |
+| `deposit_account_unknown` | `FAILED_PRECONDITION` | The deposit cannot be credited until the account exists. Only `cctp-hypercore` on testnet needs this, and the account must exist on Hyperliquid mainnet |
+| `deposit_fee_exceeds_max` | `FAILED_PRECONDITION` | The current fee is above `maxFeeAtoms` |
+| `deposit_amount_too_small` | `FAILED_PRECONDITION` | The fee cap or rounding would consume the whole amount |
+| `deposit_amount_below_minimum` | `FAILED_PRECONDITION` | The venue would lose the deposit |
+
 #### Derive accounts and contract orders
 
 > Since 0.5.1. Tested on Derive testnet: option and perpetual orders, shorts, reduce-only closes, post-only, a resting order and its cancel, and lookup.
@@ -473,7 +577,7 @@ CEX_BROKER_DERIVE_API_SECRET=0x...     # session private key
 CEX_BROKER_DERIVE_SUBACCOUNTID=12345
 ```
 
-The owner, key and subaccount cannot be changed by a request, and caller-supplied credentials are ignored. `Call`, `Deposit`, `Withdraw`, `FetchDepositAddresses`, `InternalTransfer` and `SetPerpConfigState` are refused, and so are BALANCE and ORDERS subscriptions.
+The owner, key and subaccount cannot be changed by a request, and caller-supplied credentials are ignored. `Call`, `Deposit`, `Withdraw`, `FetchDepositAddresses`, `PrepareDeposit`, `InternalTransfer` and `SetPerpConfigState` are refused, and so are BALANCE and ORDERS subscriptions.
 
 `CreateOrder` on Derive names one option or perpetual in the request's `symbol` (for example `ETH/USDC:USDC-261225-3000-P` or `ETH/USDC:USDC`). Its payload has only these fields:
 
@@ -685,6 +789,7 @@ message ActionResponse {
 - `FetchMarketRules` (16): Get `cex-market-rule-evidence/v1` for one active spot pair.
 - `Batch` (17): Execute up to 32 registry-approved read-only child actions sequentially, with a 256 KiB encoded request limit.
 - `ValidateAction` (18): Check an order, withdrawal or deposit-address request without acting on it.
+- `PrepareDeposit` (19): Get the `venue-deposit/v1` steps of a deposit that needs more than a simple transfer. See [Prepare a deposit](#prepare-a-deposit).
 
 #### Order Book Call Methods
 

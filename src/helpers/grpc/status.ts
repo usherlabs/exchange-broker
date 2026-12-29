@@ -24,7 +24,13 @@ export function stableGrpcErrorCode(message: string): grpc.status | undefined {
 	) {
 		return grpc.status.UNIMPLEMENTED;
 	}
-	if (message.startsWith("deposit_amount_mismatch:")) {
+	if (
+		message.startsWith("deposit_amount_mismatch:") ||
+		message.startsWith("deposit_amount_below_minimum:") ||
+		message.startsWith("deposit_amount_too_small:") ||
+		message.startsWith("deposit_account_unknown:") ||
+		message.startsWith("deposit_fee_exceeds_max:")
+	) {
 		return grpc.status.FAILED_PRECONDITION;
 	}
 	if (

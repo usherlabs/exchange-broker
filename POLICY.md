@@ -348,7 +348,7 @@ A Derive contract order is admitted only when `markets` contains `*` or `DERIVE:
 | **Type** | `{ rule?: DepositRuleEntry[] }` |
 | **Required** | Yes (the `deposit` key must be present) |
 
-Deposit validation gates the `FetchDepositAddresses` action — a request to fetch a deposit address is rejected if the policy does not permit deposits for the given exchange, network, and token. The actual deposit confirmation is not gated by the policy (only the address fetch is).
+Deposit validation gates the `FetchDepositAddresses` and `PrepareDeposit` actions — a request to fetch a deposit address or prepare a deposit is rejected if the policy does not permit deposits for the given exchange, network, and token. The actual deposit confirmation is not gated by the policy.
 
 ### Backward compatibility
 
@@ -361,7 +361,7 @@ Deposit validation gates the `FetchDepositAddresses` action — a request to fet
 
 **Optional.** When omitted or empty, all deposits are permitted.
 
-Each entry scopes deposit permissions to an `exchange` + `network` combination, optionally restricted to specific tokens. When a `FetchDepositAddresses` request arrives, the broker finds the highest-priority matching rule and validates the token against it.
+Each entry scopes deposit permissions to an `exchange` + `network` combination, optionally restricted to specific tokens. When a `FetchDepositAddresses` or `PrepareDeposit` request arrives, the broker finds the highest-priority matching rule and validates the token against it.
 
 #### Rule matching priority
 

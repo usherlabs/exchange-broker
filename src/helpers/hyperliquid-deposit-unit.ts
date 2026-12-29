@@ -252,7 +252,7 @@ async function readFeeEstimate({ environment, asset }: UnitRoute) {
 }
 
 /** Unit loses a deposit below the minimum, so a fraction is rounded up. */
-function minimumAtoms(minAmount: string): bigint {
+export function minimumAtoms(minAmount: string): bigint {
 	const [whole = "0", fraction = ""] = minAmount.split(".");
 	return BigInt(whole) + (/[1-9]/.test(fraction) ? 1n : 0n);
 }
