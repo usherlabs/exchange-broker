@@ -19,7 +19,7 @@ const grpcObj = grpc.loadPackageDefinition(packageDef) as {
 		) => {
 			ExecuteAction(
 				request: Record<string, unknown>,
-				callback: grpc.requestCallback<{ result: string; proof: string }>,
+				callback: grpc.requestCallback<{ result: string }>,
 			): void;
 			close(): void;
 		};
@@ -91,13 +91,13 @@ function executeAction(
 	client: InstanceType<typeof grpcObj.cex_broker.cex_service>,
 	request: Record<string, unknown>,
 ) {
-	return new Promise<{ result: string; proof: string }>((resolve, reject) => {
+	return new Promise<{ result: string }>((resolve, reject) => {
 		client.ExecuteAction(request, (error, response) => {
 			if (error) {
 				reject(error);
 				return;
 			}
-			resolve(response as { result: string; proof: string });
+			resolve(response as { result: string });
 		});
 	});
 }
@@ -122,8 +122,6 @@ describe("InternalTransfer RPC", () => {
 			testPolicy,
 			createBinancePool(primaryExchange, secondaryExchange),
 			["*"],
-			false,
-			"",
 		);
 		const port = await bindServer(server);
 		client = new grpcObj.cex_broker.cex_service(
@@ -158,8 +156,6 @@ describe("InternalTransfer RPC", () => {
 			testPolicy,
 			createBinancePool(primaryExchange, secondaryExchange),
 			["*"],
-			false,
-			"",
 		);
 		const port = await bindServer(server);
 		client = new grpcObj.cex_broker.cex_service(

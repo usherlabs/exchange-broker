@@ -179,8 +179,6 @@ describe("order execution telemetry RPC harness", () => {
 			testPolicy,
 			createBinancePool(exchange),
 			["*"],
-			false,
-			"",
 			metrics.asOtelMetrics(),
 		);
 		client = createClient(await bindServer(server));
@@ -260,8 +258,6 @@ describe("order execution telemetry RPC harness", () => {
 			testPolicy,
 			createBinancePool(exchange),
 			["*"],
-			false,
-			"",
 			metrics.asOtelMetrics(),
 			archiver,
 		);
@@ -351,8 +347,6 @@ describe("order execution telemetry RPC harness", () => {
 			testPolicy,
 			createBinancePool(exchange),
 			["*"],
-			false,
-			"",
 			metrics.asOtelMetrics(),
 			archiver,
 		);
@@ -467,8 +461,6 @@ describe("order execution telemetry RPC harness", () => {
 			testPolicy,
 			createBinancePool(exchange),
 			["*"],
-			false,
-			"",
 			metrics.asOtelMetrics(),
 			archiver,
 		);
@@ -558,8 +550,6 @@ describe("order execution telemetry RPC harness", () => {
 			testPolicy,
 			createBinancePool(exchange),
 			["*"],
-			false,
-			"",
 			metrics.asOtelMetrics(),
 			archiver,
 		);
@@ -616,8 +606,6 @@ describe("order execution telemetry RPC harness", () => {
 			testPolicy,
 			createBinancePool(exchange),
 			["*"],
-			false,
-			"",
 			metrics.asOtelMetrics(),
 		);
 		client = createClient(await bindServer(server));
@@ -664,8 +652,6 @@ describe("order execution telemetry RPC harness", () => {
 			testPolicy,
 			createBinancePool(exchange),
 			["*"],
-			false,
-			"",
 			metrics.asOtelMetrics(),
 		);
 		client = createClient(await bindServer(server));
@@ -709,8 +695,6 @@ describe("order execution telemetry RPC harness", () => {
 			testPolicy,
 			createBinancePool(exchange),
 			["*"],
-			false,
-			"",
 			metrics.asOtelMetrics(),
 		);
 		client = createClient(await bindServer(server));
@@ -762,8 +746,6 @@ describe("order execution telemetry RPC harness", () => {
 			testPolicy,
 			createBinancePool(exchange),
 			["*"],
-			false,
-			"",
 			metrics.asOtelMetrics(),
 			archiver,
 		);

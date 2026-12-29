@@ -46,7 +46,6 @@ function run(
 		symbol?: string;
 		metadata?: Record<string, string>;
 		reply?: Reply;
-		useVerity?: boolean;
 	} = {},
 ) {
 	const { pool, sent, exchange } = sessionKeyPool(
@@ -60,8 +59,6 @@ function run(
 		policy: POLICY,
 		brokers: pool,
 		whitelistIps: ["*"],
-		useVerity: options.useVerity ?? false,
-		verityProverUrl: "http://127.0.0.1:1",
 	} as ExecuteActionDeps);
 	return new Promise<{
 		error: { code?: number; message?: string } | null;
@@ -301,14 +298,6 @@ describe("session key material is not disclosed", () => {
 			expect(text.toLowerCase()).not.toContain("11".repeat(32));
 			expect(text).not.toContain(login.slice(2));
 		}
-	});
-
-	test("login headers are not sent to a proof service", async () => {
-		const { error, sent } = await run(Action.FetchBalances, {
-			useVerity: true,
-		});
-		expect(error).toBeNull();
-		expect(sent).toHaveLength(1);
 	});
 
 	test("an order result carries no signature", async () => {

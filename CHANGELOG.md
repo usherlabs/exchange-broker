@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Breaking:** remove the Verity prover integration.
+  - Package: `CEXBroker` no longer accepts `useVerity` and `verityProverUrl`.
+  - CLI: `--verityProverUrl` is gone. A start command that still passes it fails
+    with an unknown option, so remove it first.
+  - gRPC: `ActionResponse.proof` is gone. Its number (2) and name are reserved, so
+    a client with the old contract still decodes answers and reads an empty value.
+    The metadata `verity-t-redacted` and `verity-proof-timeout` has no effect.
+  - Batch: a child's `response` holds only `result`. A client that validates
+    answers with `BatchResponseEnvelopeSchema` of an earlier version refuses them;
+    upgrade it together with the broker.
 - Add deposits to Hyperliquid, on mainnet and testnet. `FetchDepositAddresses`
   returns the deposit method for a symbol and a network: `cctp-hypercore` for USDC
   from any chain Circle supports, `core-deposit-wallet` for USDC on HyperEVM,

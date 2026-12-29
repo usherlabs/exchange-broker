@@ -38,14 +38,9 @@ export async function handleWithdraw(ctx: ExecuteActionContext): Promise<void> {
 		symbol,
 		selectedBrokerAccount,
 		broker,
-		verity,
-		applyVerityToBroker,
-		useVerity,
-		verityProverUrl,
 		otelMetrics,
 		brokerArchiver,
 	} = ctx;
-	const verityProof = verity.proof;
 
 	if (!symbol) {
 		return ctx.wrappedCallback(
@@ -159,7 +154,6 @@ export async function handleWithdraw(ctx: ExecuteActionContext): Promise<void> {
 			},
 		});
 		ctx.wrappedCallback(null, {
-			proof: ctx.verity.proof,
 			result: JSON.stringify({
 				...transaction,
 				operatorAlias: withdrawNetwork.operatorAlias,

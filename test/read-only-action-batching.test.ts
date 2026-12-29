@@ -46,14 +46,12 @@ type EvidenceExchangeOptions = {
 	feeError?: Error;
 	fees?: Record<string, Record<string, unknown>>;
 	markets?: Record<string, Record<string, unknown>>;
-	proofForSymbol?: Record<string, string>;
 	supportsTradingFee?: boolean;
 };
 
 function createEvidenceExchange(options: EvidenceExchangeOptions = {}): {
 	exchange: Exchange;
 	calls: EvidenceCalls;
-	setProofState: (state: { proof: string }) => void;
 } {
 	const calls: EvidenceCalls = {
 		loadMarkets: [],
@@ -63,7 +61,6 @@ function createEvidenceExchange(options: EvidenceExchangeOptions = {}): {
 		fetchAccountId: [],
 		fetchPositions: [],
 	};
-	let proofState: { proof: string } | undefined;
 	const markets: Record<string, Record<string, unknown>> = {
 		"ARB/USDC": {
 			id: "ARBUSDC",
@@ -151,9 +148,6 @@ function createEvidenceExchange(options: EvidenceExchangeOptions = {}): {
 		fetchTicker: async (...args: unknown[]) => {
 			calls.fetchTicker.push(args);
 			const symbol = String(args[0]);
-			if (proofState && options.proofForSymbol?.[symbol]) {
-				proofState.proof = options.proofForSymbol[symbol] ?? "";
-			}
 			return { symbol, last: symbol === "ARB/USDC" ? 1 : 2 };
 		},
 		spotPrivateGetUid: async (...args: unknown[]) => {
@@ -169,9 +163,6 @@ function createEvidenceExchange(options: EvidenceExchangeOptions = {}): {
 		// SAFETY: the fixture implements every CCXT method exercised by these tests.
 		exchange: record as unknown as Exchange,
 		calls,
-		setProofState: (state) => {
-			proofState = state;
-		},
 	};
 }
 
@@ -210,7 +201,7 @@ describe("read-only action batching", () => {
 		pool: Record<string, BrokerPoolEntry>,
 		otelMetrics?: OtelMetrics,
 	) {
-		server = getServer(testPolicy, pool, ["*"], false, "", otelMetrics);
+		server = getServer(testPolicy, pool, ["*"], otelMetrics);
 		const port = await bindServer(server);
 		client = new grpcObj.cex_broker.cex_service(
 			`127.0.0.1:${port}`,
@@ -252,7 +243,6 @@ describe("read-only action batching", () => {
 			]),
 		);
 		const envelope = JSON.parse(response.result);
-		expect(response.proof).toBe("");
 		expect(response.result).not.toContain("configured-api-key");
 		expect(response.result).not.toContain("configured-api-secret");
 		expect(envelope.schemaVersion).toBe("cex-broker-action-batch/v1");
@@ -630,10 +620,8 @@ describe("read-only action batching", () => {
 		expect(secondary.calls.fetchTradingFee).toHaveLength(1);
 	});
 
-	test("isolates child proofs and completes the outer callback once", async () => {
-		const fixture = createEvidenceExchange({
-			proofForSymbol: { "ARB/USDC": "proof-usdc" },
-		});
+	test("completes the outer callback once", async () => {
+		const fixture = createEvidenceExchange();
 		const callbacks: Array<[unknown, unknown]> = [];
 		const metadata = new grpc.Metadata();
 		const request = batchRequest([
@@ -667,21 +655,19 @@ describe("read-only action batching", () => {
 				label: "primary",
 			},
 			broker: fixture.exchange,
-			verity: { proof: "outer-proof-must-not-survive" },
-			applyVerityToBroker: (_target: Exchange, proofState = { proof: "" }) =>
-				fixture.setProofState(proofState),
-			useVerity: true,
-			verityProverUrl: "http://verity.invalid",
 			withdrawalObservationTracker: undefined,
 		} as unknown as ExecuteActionContext;
 
 		await handleBatch(context, getActionDescriptor);
 
 		expect(callbacks).toHaveLength(1);
-		const response = callbacks[0]?.[1] as { result: string; proof: string };
+		const response = callbacks[0]?.[1] as { result: string };
 		const envelope = JSON.parse(response.result);
-		expect(response.proof).toBe("");
-		expect(envelope.responses[0].response.proof).toBe("proof-usdc");
-		expect(envelope.responses[1].response.proof).toBe("");
+		expect(Object.keys(response)).toEqual(["result"]);
+		expect(
+			envelope.responses.map((entry: { response: object }) =>
+				Object.keys(entry.response),
+			),
+		).toEqual([["result"], ["result"]]);
 	});
 });

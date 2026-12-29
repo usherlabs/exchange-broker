@@ -414,8 +414,6 @@ describe("Binance Subscribe user-data streams", () => {
 			testPolicy,
 			brokers,
 			["*"],
-			false,
-			"",
 			undefined,
 			brokerArchiver,
 			undefined,

@@ -31,11 +31,7 @@ import {
 	FetchFeesPayloadSchema,
 } from "../../schemas/action-payloads";
 import type { ExecuteActionContext } from "./context";
-import {
-	parsePayloadForAction,
-	requireSymbol,
-	successWithProof,
-} from "./context";
+import { parsePayloadForAction, requireSymbol, succeed } from "./context";
 
 function failVenueDiscovery(
 	ctx: ExecuteActionContext,
@@ -151,7 +147,7 @@ export async function handleFetchFeesEvidence(
 				broker: ctx.broker,
 			}),
 		});
-		successWithProof(ctx, evidence);
+		succeed(ctx, evidence);
 	} catch (error) {
 		safeLogRedactedError(
 			`FetchFees failed for ${ctx.normalizedCex}/${ctx.symbol}`,
@@ -264,7 +260,7 @@ export async function handleFetchMarketRulesEvidence(
 				broker: ctx.broker,
 			}),
 		});
-		successWithProof(ctx, evidence);
+		succeed(ctx, evidence);
 	} catch (error) {
 		failVenueDiscovery(
 			ctx,
@@ -375,7 +371,7 @@ export async function handleFetchCurrencyEvidence(
 				broker: ctx.broker,
 			}),
 		});
-		successWithProof(ctx, evidence);
+		succeed(ctx, evidence);
 	} catch (error) {
 		safeLogRedactedError(
 			`FetchCurrency failed for ${ctx.normalizedCex}/${asset}/${requestedAlias}`,

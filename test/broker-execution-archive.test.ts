@@ -1000,7 +1000,6 @@ describe("order author archive plumbing", () => {
 				symbol: "USDC/USDT",
 				selectedBrokerAccount: { exchange: broker, label: "primary" },
 				broker,
-				verity: { proof: "" },
 				brokerArchiver: archiver,
 			}) as unknown as ExecuteActionContext;
 		const typedPayload = (orderAuthor?: string) => ({
@@ -1220,10 +1219,6 @@ describe("withdraw submission archive", () => {
 				symbol: "USDC",
 				selectedBrokerAccount: { exchange: broker, label: "primary" },
 				broker,
-				verity: { proof: "" },
-				applyVerityToBroker: () => {},
-				useVerity: false,
-				verityProverUrl: "",
 				brokerArchiver: archiver,
 			}) as unknown as ExecuteActionContext;
 
@@ -1319,9 +1314,6 @@ describe("internal transfer submission archive", () => {
 				cex: "binance",
 				symbol: "USDC",
 				broker: primaryExchange,
-				verity: { proof: "" },
-				useVerity: false,
-				verityProverUrl: "",
 				brokerArchiver: archiver,
 			}) as unknown as ExecuteActionContext;
 
@@ -2641,10 +2633,6 @@ describe("deposit observation archive", () => {
 			symbol: "USDC",
 			selectedBrokerAccount: { exchange: broker, label: "primary" },
 			broker,
-			verity: { proof: "" },
-			applyVerityToBroker: () => {},
-			useVerity: false,
-			verityProverUrl: "",
 			brokerArchiver: archiver,
 		} as unknown as ExecuteActionContext;
 

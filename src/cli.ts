@@ -20,7 +20,6 @@ program
 		"IPv4 address whitelist (space-separated list)",
 	)
 	.option("--whitelistAll", "Allow all IPv4 addresses (development mode)")
-	.option("--verityProverUrl <url>", "Verity Prover Url")
 	.option(
 		"--unary-market-only",
 		"Serve unary RPC and public market streams without account supervision or archival",
@@ -50,7 +49,6 @@ program
 				options.policy,
 				parseInt(options.port, 10),
 				whitelist, // Pass whitelist to your command,
-				options.verityProverUrl,
 				options.unaryMarketOnly,
 				options.bindHost,
 			);

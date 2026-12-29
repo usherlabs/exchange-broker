@@ -16,7 +16,7 @@ describe("Start Broker Command", () => {
 			const stop = spyOn(CEXBroker.prototype, "stop");
 			try {
 				await expect(
-					startBrokerCommand("./policy/policy.json", 0, [], "", true),
+					startBrokerCommand("./policy/policy.json", 0, [], true),
 				).rejects.toThrow(message);
 				expect(stop).toHaveBeenCalledTimes(1);
 			} finally {
@@ -51,13 +51,6 @@ describe("Start Broker Command", () => {
 				expect(typeof ip).toBe("string");
 			});
 		});
-
-		test("should validate Verity prover URL", () => {
-			const verityProverUrl = "http://localhost:8080";
-			if (verityProverUrl) {
-				expect(() => new URL(verityProverUrl)).not.toThrow();
-			}
-		});
 	});
 
 	describe("Configuration Options", () => {
@@ -72,11 +65,6 @@ describe("Start Broker Command", () => {
 			expect(whitelistIps.length).toBe(3);
 		});
 
-		test("should handle Verity integration configuration", () => {
-			const verityProverUrl = "https://verity.usher.so";
-			expect(() => new URL(verityProverUrl)).not.toThrow();
-		});
-
 		test("should handle empty whitelist", () => {
 			const whitelistIps: string[] = [];
 			expect(Array.isArray(whitelistIps)).toBe(true);
@@ -89,13 +77,11 @@ describe("Start Broker Command", () => {
 			const policyPath = "./policy/policy.json";
 			const port = 8086;
 			const whitelistIps = ["127.0.0.1"];
-			const verityProverUrl = "http://localhost:8080";
 
 			// Validate all parameters
 			expect(policyPath).toBeTruthy();
 			expect(port > 0 && port <= 65535).toBe(true);
 			expect(Array.isArray(whitelistIps)).toBe(true);
-			expect(() => new URL(verityProverUrl)).not.toThrow();
 		});
 
 		test("should handle complex configuration", () => {
@@ -107,28 +93,24 @@ describe("Start Broker Command", () => {
 				"10.0.0.1",
 				"172.16.0.1",
 			];
-			const verityProverUrl = "https://verity.usher.so/api/v1";
 
 			// Validate all parameters
 			expect(policyPath).toBeTruthy();
 			expect(port > 0 && port <= 65535).toBe(true);
 			expect(Array.isArray(whitelistIps)).toBe(true);
 			expect(whitelistIps.length).toBe(4);
-			expect(() => new URL(verityProverUrl)).not.toThrow();
 		});
 
 		test("should handle production-like configuration", () => {
 			const policyPath = "./policy/policy.json";
 			const port = 443;
 			const whitelistIps = ["192.168.1.100", "10.0.0.1"];
-			const verityProverUrl = "https://verity.production.usher.so";
 
 			// Validate all parameters
 			expect(policyPath).toBeTruthy();
 			expect(port > 0 && port <= 65535).toBe(true);
 			expect(Array.isArray(whitelistIps)).toBe(true);
 			expect(whitelistIps.length).toBe(2);
-			expect(() => new URL(verityProverUrl)).not.toThrow();
 		});
 	});
 
@@ -150,12 +132,6 @@ describe("Start Broker Command", () => {
 			);
 			expect(Array.isArray(whitelistIps)).toBe(true);
 			expect(whitelistIps.length).toBe(100);
-		});
-
-		test("should handle long Verity URL", () => {
-			const verityProverUrl =
-				"https://very-long-verity-url.example.com/api/v1/prover/endpoint";
-			expect(() => new URL(verityProverUrl)).not.toThrow();
 		});
 	});
 });

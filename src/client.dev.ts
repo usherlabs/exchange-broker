@@ -27,7 +27,7 @@ const grpcObj = grpc.loadPackageDefinition(packageDef) as {
 			executeAction(
 				request: Record<string, unknown>,
 				metadata: grpc.Metadata,
-				callback: grpc.requestCallback<{ result: string; proof: string }>,
+				callback: grpc.requestCallback<{ result: string }>,
 			): void;
 		};
 	};
@@ -40,9 +40,7 @@ const client = new grpcObj.cex_broker.cex_service(
 
 config();
 
-const broker = new CEXBroker({}, loadPolicy("./policy/policy.json"), {
-	useVerity: true,
-});
+const broker = new CEXBroker({}, loadPolicy("./policy/policy.json"));
 broker.loadEnvConfig();
 broker.run();
 

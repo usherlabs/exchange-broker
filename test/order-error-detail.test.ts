@@ -43,7 +43,6 @@ function createContext(
 		normalizedCex: "binance",
 		symbol: "USDC/USDT",
 		broker,
-		verity: { proof: "" },
 		// Allow-everything policy so resolveOrderExecution reaches broker.createOrder.
 		policy: {
 			order: { rule: { markets: ["*"], limits: [] } },

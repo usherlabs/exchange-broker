@@ -49,10 +49,6 @@ export {
 	resolveOnChainSender,
 	TravelRuleDepositReconciler,
 } from "./travel-rule-deposit-reconciler";
-export {
-	buildVerityTransportFromMetadata,
-	setExchangeTransport,
-} from "./verity";
 
 /**
  * Loads and validates policy configuration

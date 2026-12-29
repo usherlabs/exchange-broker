@@ -89,7 +89,6 @@ log.info("CCXT Version:", ccxt.version);
 export default class CEXBroker {
 	#brokerConfig: ExchangeCredentials = {};
 	#policyFilePath?: string;
-	#verityProverUrl: string = "http://localhost:8080";
 	#serving = false;
 	#onFatalError?: (error: unknown) => void;
 	port = 8086;
@@ -102,7 +101,6 @@ export default class CEXBroker {
 	];
 
 	private server: grpc.Server | null = null;
-	private useVerity: boolean = false;
 	private readonly unaryMarketOnly: boolean;
 	private otelMetrics?: OtelMetrics;
 	private otelLogs?: OtelLogs;
@@ -268,8 +266,6 @@ export default class CEXBroker {
 			port?: number;
 			bindHost?: string;
 			whitelistIps?: string[];
-			useVerity?: boolean;
-			verityProverUrl?: string;
 			otelConfig?: OtelConfig;
 			unaryMarketOnly?: boolean;
 			/** Called after the broker stops itself because it can no longer serve. */
@@ -282,7 +278,6 @@ export default class CEXBroker {
 			process.env.CEX_BROKER_GRPC_BIND_HOST,
 		);
 		this.port = config?.port ?? 8086;
-		this.useVerity = config?.useVerity || false;
 		this.unaryMarketOnly = config?.unaryMarketOnly ?? false;
 
 		if (typeof policies === "string") {
@@ -296,7 +291,6 @@ export default class CEXBroker {
 		if (this.#policyFilePath) {
 			this.watchPolicyFile(this.#policyFilePath);
 		}
-		this.#verityProverUrl = config?.verityProverUrl || "http://localhost:8080";
 
 		// Initialize OTel metrics if config provided
 		if (config?.otelConfig) {
@@ -483,8 +477,6 @@ export default class CEXBroker {
 			this.policy,
 			this.brokers,
 			this.whitelistIps,
-			this.useVerity,
-			this.#verityProverUrl,
 			this.otelMetrics,
 			this.brokerArchiver,
 			this.orderActivityTracker,

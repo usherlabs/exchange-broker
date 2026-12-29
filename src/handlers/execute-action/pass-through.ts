@@ -27,7 +27,7 @@ import {
 	FetchDepositAddressesPayloadSchema,
 } from "../../schemas/action-payloads";
 import type { ExecuteActionContext } from "./context";
-import { parsePayloadForAction, successWithProof } from "./context";
+import { parsePayloadForAction, succeed } from "./context";
 import {
 	handleFetchCurrencyEvidence,
 	handleFetchFeesEvidence,
@@ -41,7 +41,6 @@ async function handleFetchAccountId(ctx: ExecuteActionContext): Promise<void> {
 		const accountId = await fetchAccountId(broker);
 		// Return normalized response
 		return ctx.wrappedCallback(null, {
-			proof: ctx.verity.proof,
 			result: JSON.stringify({ accountId }),
 		});
 	} catch (error) {
@@ -84,7 +83,7 @@ async function handleHyperliquidDepositMethod(
 				null,
 			);
 		}
-		successWithProof(ctx, [await describeHyperliquidDeposit(deposit)]);
+		succeed(ctx, [await describeHyperliquidDeposit(deposit)]);
 	} catch (error) {
 		const message = getErrorMessage(error);
 		if (error instanceof DepositMethodUnsupportedError) {
@@ -175,7 +174,6 @@ async function handleFetchDepositAddresses(
 					);
 		if (depositAddresses.length > 0) {
 			return ctx.wrappedCallback(null, {
-				proof: ctx.verity.proof,
 				result: JSON.stringify(
 					depositAddresses.map((depositAddress) => ({
 						...depositAddress,
@@ -261,7 +259,6 @@ async function handleFetchBalances(ctx: ExecuteActionContext): Promise<void> {
 			}
 		}
 		ctx.wrappedCallback(null, {
-			proof: ctx.verity.proof,
 			result: JSON.stringify({
 				balances: responseBalances,
 				balanceType,
@@ -294,7 +291,6 @@ async function handleFetchTicker(ctx: ExecuteActionContext): Promise<void> {
 	try {
 		const ticker = await broker.fetchTicker(symbol);
 		ctx.wrappedCallback(null, {
-			proof: ctx.verity.proof,
 			result: JSON.stringify(ticker),
 		});
 	} catch (error) {

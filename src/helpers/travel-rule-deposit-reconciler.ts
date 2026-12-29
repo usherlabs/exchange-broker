@@ -29,9 +29,7 @@ import {
  * proven ours. Undeclared origin, unresolvable sender, entity drift, or any
  * uncertainty all fail closed (skip + surface), never "declare anyway".
  *
- * This runs entirely broker-internal (not through the gRPC verity path), so
- * provide-info carries no verity proof — acceptable for a compliance attestation
- * that is not a trading action; see the plan's edge-case notes.
+ * This runs entirely broker-internal, not through a gRPC action.
  */
 
 // ---------------------------------------------------------------------------

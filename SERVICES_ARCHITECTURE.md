@@ -32,7 +32,7 @@ The broker may hold a credential only when its operator owns the account and the
 - Purpose: expose the complete `ExecuteAction` and `Subscribe` gRPC service, apply policy, resolve exchange accounts, and own optional archive capture.
 - Entrypoint: `bun run start-broker` (`src/cli.ts`).
 - Audience: trusted third-party integrations and the operator market-data collector.
-- Interfaces: inbound plaintext gRPC on the configured trusted network; outbound CCXT exchange connections; optional archive-forwarder HTTP, OpenTelemetry, and Verity connections.
+- Interfaces: inbound plaintext gRPC on the configured trusted network; outbound CCXT exchange connections; optional archive-forwarder HTTP and OpenTelemetry connections.
 - Credentials: environment/deployment broker accounts take precedence over complete request `api-key`/`api-secret` metadata; supported public operations may use a credentialless exchange only when neither source exists. Archive role never determines credential selection or exchange permissions.
 - Persistence: none in the minimal profile. With archival enabled, the process owns its bounded delivery queue and configured durable archive loss journal; ClickHouse persistence remains behind the forwarder.
 - Deployment and failure: required for every profile except research-only reads. A broker outage interrupts both direct clients and collector subscriptions. Missing or disabled archival never blocks the gRPC service. When an enabled writer lacks complete production market provenance, canonical market archival is skipped with a bounded warning while RPCs remain available; canonical capture deployment verification separately requires `broker_read`, an explicit deployment ID, and a capture bundle ID.
@@ -108,14 +108,14 @@ Run in a maintenance window with no concurrent DDL on the two tables, and quiesc
 
 Scope holds: unrelated legacy-object retirement and dead-view disposition are separately held. This migration touches only the two capital tables and refuses everything else.
 
-CEX venues, ClickHouse, OpenTelemetry infrastructure, and Verity are external dependencies. FIET Maker/Hummingbot runtimes, `fiet-observer`, and other archive or metrics producers are owned by their respective repositories. Exchange Broker publishes no vendor acquisition, historical reconstruction, preparation-package, promotion, or canonical-Parquet product. Maker owns cold sourcing and reconstruction; downstream consumers may use the evidence but own no CEX historical write path.
+CEX venues, ClickHouse, and OpenTelemetry infrastructure are external dependencies. FIET Maker/Hummingbot runtimes, `fiet-observer`, and other archive or metrics producers are owned by their respective repositories. Exchange Broker publishes no vendor acquisition, historical reconstruction, preparation-package, promotion, or canonical-Parquet product. Maker owns cold sourcing and reconstruction; downstream consumers may use the evidence but own no CEX historical write path.
 
 ## Deployment profiles
 
 | Profile | Required processes | Optional processes | Result |
 | --- | --- | --- | --- |
-| Minimal broker | Full broker | OpenTelemetry, Verity | Full third-party gRPC surface; no continuous archive guarantee. |
-| Archived broker | Full broker, archive-forwarder, ClickHouse | OpenTelemetry, Verity | Requests and active subscriptions can be archived; coverage lasts only while subscribers are connected. |
+| Minimal broker | Full broker | OpenTelemetry | Full third-party gRPC surface; no continuous archive guarantee. |
+| Archived broker | Full broker, archive-forwarder, ClickHouse | OpenTelemetry | Requests and active subscriptions can be archived; coverage lasts only while subscribers are connected. |
 | Continuous canonical capture | Deployment-verified `broker_read` full broker, market-data collector, archive-forwarder, ClickHouse | Research readers | The collector keeps feed subscriptions alive while the broker owns CEX access, provenance, and archive delivery. |
 | Research-only | ClickHouse plus the selected viewer or offline tool | Candle viewer, Python/Hummingbot readers | Reads existing data without running or impersonating the broker ingest path. |
 

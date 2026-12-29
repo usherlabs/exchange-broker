@@ -135,14 +135,6 @@ describe("CEXBroker", () => {
 			expect(broker).toBeDefined();
 		});
 
-		test("should initialize with Verity integration", () => {
-			broker = new CEXBroker({}, testPolicy, {
-				useVerity: true,
-				verityProverUrl: "http://localhost:8080",
-			});
-			expect(broker).toBeDefined();
-		});
-
 		test("should use default port when not specified", () => {
 			broker = new CEXBroker({}, testPolicy);
 			expect(broker.port).toBe(8086);
@@ -268,23 +260,6 @@ describe("CEXBroker", () => {
 				expect(isValidIPv4(ip)).toBe(false);
 			}
 		});
-
-		test("should validate Verity URL", () => {
-			const validURL = "http://localhost:8080";
-			const invalidURL = "not_a_url";
-
-			const isValidURL = (url: string) => {
-				try {
-					new URL(url);
-					return true;
-				} catch {
-					return false;
-				}
-			};
-
-			expect(isValidURL(validURL)).toBe(true);
-			expect(isValidURL(invalidURL)).toBe(false);
-		});
 	});
 
 	describe("Error Handling", () => {
@@ -335,8 +310,6 @@ describe("CEXBroker", () => {
 			broker = new CEXBroker({}, testPolicy, {
 				port: 8086,
 				whitelistIps: ["127.0.0.1"],
-				useVerity: false,
-				verityProverUrl: "http://localhost:8080",
 			});
 
 			expect(broker).toBeDefined();
@@ -355,8 +328,6 @@ describe("CEXBroker", () => {
 			broker = new CEXBroker(credentials, testPolicy, {
 				port: 9090,
 				whitelistIps: ["192.168.1.100", "10.0.0.1"],
-				useVerity: true,
-				verityProverUrl: "http://verity:8080",
 			});
 
 			expect(broker).toBeDefined();
