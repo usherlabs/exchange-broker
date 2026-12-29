@@ -53,7 +53,7 @@ Two actions tell a caller how to deposit:
 - `FetchDepositAddresses` (7) is narrow. Use it when a deposit is a simple transfer to an address.
 - `PrepareDeposit` (19) works in tandem with it. Use it when a deposit needs more than that: an approval, a contract call, a hook, a fee, a minimum or another precondition. It returns one venue-agnostic [`venue-deposit/v1`](#prepare-a-deposit) plan of EVM steps.
 
-Hyperliquid is the first venue behind `PrepareDeposit`. The next perpetual exchanges that CCXT cannot deposit to, such as Lighter and Variational, plug into the same contract, so callers do not change.
+Hyperliquid and Lighter are behind `PrepareDeposit` now. Other perpetual exchanges that CCXT cannot deposit to plug into the same contract; see [their status](#perpetual-dex-deposit-status).
 
 ## 📋 Prerequisites
 
@@ -564,6 +564,29 @@ The result is one `venue-deposit/v1` document. `PreparedDepositSchema` in the pa
 | `deposit_fee_exceeds_max` | `FAILED_PRECONDITION` | The current fee is above `maxFeeAtoms` |
 | `deposit_amount_too_small` | `FAILED_PRECONDITION` | The fee cap or rounding would consume the whole amount, or part of it is finer than the venue takes |
 | `deposit_amount_below_minimum` | `FAILED_PRECONDITION` | The amount is below the venue's minimum |
+
+#### Perpetual DEX deposit status
+
+*Tested* means that a deposit prepared by the broker was signed, credited and confirmed by `Deposit`. *Built, not tested* means that only recorded or live answers were checked: send a small amount first. *Planned* and *Blocked* venues fail with `deposit_method_unsupported`. The plan is in [openspec/changes/perpdex-deposits](openspec/changes/perpdex-deposits/design.md).
+
+| Venue | `cex` | Status | Note |
+| --- | --- | --- | --- |
+| Hyperliquid | `hyperliquid` | Built, not tested | Live answers and simulation only; no deposit has been signed |
+| Lighter | `lighter` | Built, not tested | Live answers only; no deposit has been signed |
+| Variational | not in CCXT | Blocked | The venue offers third parties no way to deposit |
+| Nado | `nado` | Planned |  |
+| Polymarket | `polymarket` | Planned |  |
+| Pacifica | `pacifica` | Planned |  |
+| Aster | `aster` | Planned |  |
+| Derive | `derive` | Planned |  |
+| ModeTrade | `modetrade` | Planned |  |
+| WOOFi Pro | `woofipro` | Planned |  |
+| Paradex | `paradex` | Planned |  |
+| Hibachi | `hibachi` | Planned |  |
+| Extended | `extended` | Planned |  |
+| GRVT | `grvt` | Planned |  |
+| ApeX | `apex` | Planned |  |
+| dYdX | `dydx` | Planned |  |
 
 #### Lighter deposits
 
