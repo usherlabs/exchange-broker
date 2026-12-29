@@ -10,7 +10,7 @@ import ccxt from "ccxt";
 const SESSION_KEY = `0x${"11".repeat(32)}`;
 const SESSION_ADDRESS = "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A";
 const OWNER = "0x00000000000000000000000000000000000000b2";
-const OPTION = "ETH/USDC:USDC-261225-3000-P";
+const OPTION = "ETH/USDC:USDC-991225-3000-P";
 // Above 2 ** 53, so adding one is lost if it is ever handled as a double.
 const SUB_ID = 39614082287924319838483674368n;
 
@@ -25,7 +25,7 @@ async function orderRequest(
 	});
 	exchange.setMarkets([
 		{
-			id: "ETH-20261225-3000-P",
+			id: "ETH-20991225-3000-P",
 			symbol: OPTION,
 			base: "ETH",
 			quote: "USD",
@@ -69,7 +69,7 @@ describe("pinned CCXT on Derive", () => {
 		const { url, body } = await orderRequest(SUB_ID);
 		expect(url).toBe("https://api.derive.xyz/v3/private/order");
 		expect(body).toMatchObject({
-			instrument_name: "ETH-20261225-3000-P",
+			instrument_name: "ETH-20991225-3000-P",
 			direction: "buy",
 			amount: "0.1",
 			limit_price: "12.5",
