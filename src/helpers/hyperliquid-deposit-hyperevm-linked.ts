@@ -8,7 +8,7 @@ import {
 } from "./hyperliquid-deposit-core-deposit-wallet";
 import {
 	chooseSourceDeposit,
-	findLedgerCredit,
+	findTransferCredit,
 	type HyperliquidCredit,
 	type HyperliquidDepositClaim,
 } from "./hyperliquid-deposit-ledger";
@@ -18,7 +18,7 @@ import {
 	decimalAmount,
 	type HyperliquidEnvironment,
 	readAccountKnown,
-	readHyperEvmTransaction,
+	readEvmTransaction,
 	readHyperliquidInfo,
 	TRANSFER_TOPIC,
 } from "./hyperliquid-deposit-source";
@@ -199,8 +199,8 @@ export async function confirmLinkedDeposit(
 	if (token === null) {
 		return confirmCoreDepositWallet(environment, account, claim);
 	}
-	const transaction = await readHyperEvmTransaction(
-		environment,
+	const transaction = await readEvmTransaction(
+		environment.hyperEvm,
 		claim.transactionHash,
 	);
 	if (transaction === null) {
@@ -233,7 +233,7 @@ export async function confirmLinkedDeposit(
 		(candidate) => decimalAmount(candidate, token.decimals) === sent,
 	) as bigint;
 	const credited = creditedAmount(atoms, token);
-	return findLedgerCredit(
+	return findTransferCredit(
 		environment,
 		account,
 		transaction.time,

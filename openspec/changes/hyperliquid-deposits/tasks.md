@@ -7,4 +7,5 @@
 
 ## 2. Credit confirmation
 - [x] 2.1 `Deposit` confirms a credit of each method from the ledger, and tests cover credited, pending, not found, ambiguous matches and each mismatch
-- [x] 2.2 Deposits on every other exchange behave as before, and their existing tests are unchanged
+- [x] 2.2 `Deposit` confirms Arbitrum bridge deposits, and tests cover credited, pending, mismatches and a CCTP burn on the same network
+- [x] 2.3 Deposits on every other exchange behave as before, and their existing tests are unchanged

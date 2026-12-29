@@ -4,7 +4,7 @@ import { handleValidateAction } from "../src/handlers/execute-action/validate";
 import { Action } from "../src/helpers/constants";
 import unit from "./fixtures/hyperliquid-deposit/unit.json";
 import {
-	confirmMainnetDeposit,
+	confirmDeposit,
 	fetchMainnetMethod,
 	hyperliquid,
 	json,
@@ -65,7 +65,7 @@ function sources(
 }
 
 const confirm = (payload: Record<string, string> = {}) =>
-	confirmMainnetDeposit(ACCOUNT, "BTC", "BITCOIN", {
+	confirmDeposit(ACCOUNT, "BTC", "BITCOIN", {
 		amount: "0.49998",
 		transactionHash: SOURCE_HASH.split(":")[0] as string,
 		...payload,

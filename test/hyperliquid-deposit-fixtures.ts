@@ -105,16 +105,17 @@ export async function fetchMainnetMethod(
 	return fixture;
 }
 
-/** Asks whether a deposit to a mainnet account was credited. */
-export async function confirmMainnetDeposit(
+/** Asks whether a deposit was credited, on mainnet unless told otherwise. */
+export async function confirmDeposit(
 	account: string,
 	symbol: string,
 	network: string,
 	payload: Record<string, string>,
+	sandbox = false,
 ) {
 	const fixture = createActionContext(
 		Action.Deposit,
-		hyperliquid({ sandbox: false, walletAddress: account }),
+		hyperliquid({ sandbox, walletAddress: account }),
 		{
 			symbol,
 			payload: {

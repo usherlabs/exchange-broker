@@ -3,7 +3,7 @@ import * as grpc from "@grpc/grpc-js";
 import wallet from "./fixtures/hyperliquid-deposit/core-deposit-wallet.json";
 import linked from "./fixtures/hyperliquid-deposit/hyperevm-linked.json";
 import {
-	confirmMainnetDeposit,
+	confirmDeposit,
 	fetchMainnetMethod,
 	json,
 	MAINNET_INFO_URL,
@@ -77,7 +77,7 @@ const confirm = (
 	amount: string,
 	account = recorded.account,
 ) =>
-	confirmMainnetDeposit(account, symbol, "HYPEREVM", {
+	confirmDeposit(account, symbol, "HYPEREVM", {
 		amount,
 		transactionHash: recorded.transactionHash,
 	});

@@ -11,9 +11,9 @@
   `ValidateAction` applies the same checks.
 - `Deposit` on Hyperliquid reports `credited` only when its ledger holds exactly
   one matching entry. The request must name the network in `params`, and a CCTP
-  deposit needs `since`. This replaces the CCXT lookup, which only knew deposits
-  through Hyperliquid's deprecated Arbitrum bridge. Other exchanges behave as
-  before.
+  deposit needs `since`. Deposits through Hyperliquid's Arbitrum bridge are still
+  confirmed, now by their hash in the ledger instead of through CCXT. Other
+  exchanges behave as before.
 
 ## 0.5.3
 

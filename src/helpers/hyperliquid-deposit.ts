@@ -1,5 +1,9 @@
 import type { Exchange } from "ccxt";
 import {
+	confirmBridgeDeposit,
+	hasArbitrumBridge,
+} from "./hyperliquid-deposit-arbitrum-bridge";
+import {
 	type CctpRoute,
 	confirmCctpDeposit,
 	describeCctpDeposit,
@@ -203,7 +207,11 @@ export async function confirmHyperliquidDeposit(
 	const { kind, route } = await resolveHyperliquidDepositRoute(request);
 	switch (kind) {
 		case "cctp":
-			return confirmCctpDeposit(route, claim);
+			return (
+				(hasArbitrumBridge(route) &&
+					(await confirmBridgeDeposit(route, claim))) ||
+				confirmCctpDeposit(route, claim)
+			);
 		case "linked":
 			return confirmLinkedDeposit(route, claim);
 		case "unit":

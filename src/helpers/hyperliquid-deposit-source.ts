@@ -4,7 +4,7 @@ import { z } from "zod";
 /** The one reader of every service behind a Hyperliquid deposit. */
 
 const REQUEST_TIMEOUT_MS = 10_000;
-/** HyperEVM's public RPC refuses bursts, so a refused read is tried again. */
+/** Public RPC endpoints refuse bursts, so a refused read is tried again. */
 const RPC_RETRY_DELAYS_MS = [500, 1_000, 2_000];
 const RPC_RATE_LIMITED = -32005;
 
@@ -14,13 +14,19 @@ const ENVIRONMENTS = {
 	mainnet: {
 		name: "mainnet",
 		hyperliquidApi: HYPERLIQUID_MAINNET_API,
-		hyperEvmRpc: "https://rpc.hyperliquid.xyz/evm",
+		hyperEvm: {
+			name: "HyperEVM",
+			rpc: "https://rpc.hyperliquid.xyz/evm",
+		},
 		hyperEvmChain: "eip155:999",
 	},
 	testnet: {
 		name: "testnet",
 		hyperliquidApi: "https://api.hyperliquid-testnet.xyz",
-		hyperEvmRpc: "https://rpc.hyperliquid-testnet.xyz/evm",
+		hyperEvm: {
+			name: "HyperEVM",
+			rpc: "https://rpc.hyperliquid-testnet.xyz/evm",
+		},
 		hyperEvmChain: "eip155:998",
 	},
 } as const;
@@ -111,21 +117,23 @@ export async function readAccountKnown(
 export const TRANSFER_TOPIC =
 	"0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 
+export type EvmChain = { name: string; rpc: string };
+
 const RpcErrorSchema = z.object({ code: z.number(), message: z.string() });
 
-async function readHyperEvm<T>(
-	environment: HyperliquidEnvironment,
+async function readRpc<T>(
+	{ name, rpc }: EvmChain,
 	method: string,
 	params: unknown[],
 	result: z.ZodType<T>,
 ): Promise<T> {
-	const source = `HyperEVM ${method} request`;
+	const source = `${name} ${method} request`;
 	const schema = z.union([
 		z.object({ error: RpcErrorSchema }),
 		z.object({ result }),
 	]);
 	for (let attempt = 0; ; attempt++) {
-		const response = await requestSource(environment.hyperEvmRpc, {
+		const response = await requestSource(rpc, {
 			jsonrpc: "2.0",
 			id: 1,
 			method,
@@ -161,17 +169,15 @@ const ReceiptSchema = z
 	})
 	.nullable();
 
-export type HyperEvmLog = NonNullable<
-	z.infer<typeof ReceiptSchema>
->["logs"][number];
+export type EvmLog = NonNullable<z.infer<typeof ReceiptSchema>>["logs"][number];
 
-/** A HyperEVM transaction's logs and block time, or null when it is unknown. */
-export async function readHyperEvmTransaction(
-	environment: HyperliquidEnvironment,
+/** A transaction's logs and block time, or null when it is unknown. */
+export async function readEvmTransaction(
+	chain: EvmChain,
 	transactionHash: string,
-): Promise<{ logs: HyperEvmLog[]; time: number } | null> {
-	const receipt = await readHyperEvm(
-		environment,
+): Promise<{ logs: EvmLog[]; time: number } | null> {
+	const receipt = await readRpc(
+		chain,
 		"eth_getTransactionReceipt",
 		[transactionHash],
 		ReceiptSchema,
@@ -179,8 +185,8 @@ export async function readHyperEvmTransaction(
 	if (receipt === null) {
 		return null;
 	}
-	const { timestamp } = await readHyperEvm(
-		environment,
+	const { timestamp } = await readRpc(
+		chain,
 		"eth_getBlockByNumber",
 		[receipt.blockNumber, false],
 		z.object({ timestamp: hexSchema }),

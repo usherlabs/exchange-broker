@@ -48,6 +48,14 @@ The broker SHALL report a deposit as credited only when exactly one Hyperliquid 
 - **WHEN** the ledger holds one matching entry
 - **THEN** the result is `credited` with the credited amount
 
+#### Scenario: Arbitrum bridge
+- **WHEN** the Arbitrum transaction transfers USDC from the configured account to Hyperliquid's bridge
+- **THEN** the credit is matched by the transaction's hash and amount
+
+#### Scenario: Bridge or CCTP
+- **WHEN** the logs of an Arbitrum transaction show both a bridge deposit and a CCTP burn
+- **THEN** the result is not `credited`
+
 #### Scenario: Source complete without a credit
 - **WHEN** Circle or Unit reports the transfer complete and the ledger has no matching entry
 - **THEN** the result is `pending`

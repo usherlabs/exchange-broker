@@ -140,6 +140,8 @@ const CircleMessagesSchema = z.object({
 						destinationDomain: z.string(),
 						decodedMessageBody: z
 							.object({
+								/** Circle gives none for a burn on Stellar. */
+								burnToken: z.string().nullish(),
 								mintRecipient: z.string(),
 								amount: atomsSchema,
 								feeExecuted: atomsSchema.nullish(),
@@ -211,8 +213,8 @@ type Burn =
 /** The one burn in the transaction that the claim describes. */
 function findBurn(
 	messages: CircleMessage[],
+	{ source, account }: CctpRoute,
 	forwarder: string,
-	account: string,
 	claimedAmount: number,
 ): Burn {
 	const bodies = messages.flatMap((message) => {
@@ -221,11 +223,13 @@ function findBurn(
 			? [{ message, body, domain: message.decodedMessage?.destinationDomain }]
 			: [];
 	});
-	// The forwarder accepts no token but USDC.
+	// Circle names tokens of other chains in forms of its own.
+	const evm = source.sourceChain.startsWith("eip155:");
 	const forwarded = bodies.filter(
 		({ body, domain }) =>
 			domain === String(DESTINATION_DOMAIN) &&
-			body.mintRecipient.toLowerCase() === forwarder,
+			body.mintRecipient.toLowerCase() === forwarder &&
+			(!evm || body.burnToken?.toLowerCase() === source.token),
 	);
 	const forAccount = forwarded.filter(
 		({ body }) => hookAccount(body.hookData) === account,
@@ -289,7 +293,7 @@ export async function confirmCctpDeposit(
 	if (messages === null) {
 		return { status: "not_found" };
 	}
-	const burn = findBurn(messages, forwarder, account, claim.amount);
+	const burn = findBurn(messages, route, forwarder, claim.amount);
 	if ("mismatch" in burn) {
 		return { status: "mismatch", message: burn.mismatch };
 	}

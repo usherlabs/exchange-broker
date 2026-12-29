@@ -5,7 +5,7 @@ import { Action } from "../src/helpers/constants";
 import mainnet from "./fixtures/hyperliquid-deposit/cctp-mainnet.json";
 import {
 	ACCOUNT,
-	confirmMainnetDeposit,
+	confirmDeposit,
 	hyperliquid,
 	json,
 	MAINNET_INFO_URL,
@@ -292,6 +292,14 @@ describe("Deposit of USDC through CCTP", () => {
 			"does not send USDC to the HyperCore forwarder",
 		],
 		[
+			"token",
+			{},
+			burn((body) => {
+				body.burnToken = OTHER;
+			}),
+			"does not send USDC to the HyperCore forwarder",
+		],
+		[
 			"configured account",
 			{ recipientAddress: OTHER },
 			undefined,
@@ -376,7 +384,7 @@ describe("Deposit of USDC through CCTP", () => {
 				: undefined;
 		});
 		restore = undo;
-		const fixture = await confirmMainnetDeposit(account, "USDC", network, {
+		const fixture = await confirmDeposit(account, "USDC", network, {
 			amount,
 			transactionHash,
 			since: String((ledger[0]?.time as number) - 60_000),

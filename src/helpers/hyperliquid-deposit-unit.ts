@@ -6,7 +6,7 @@ import { Precise } from "ccxt";
 import { z } from "zod";
 import {
 	chooseSourceDeposit,
-	findLedgerCredit,
+	findTransferCredit,
 	type HyperliquidCredit,
 	type HyperliquidDepositClaim,
 } from "./hyperliquid-deposit-ledger";
@@ -357,7 +357,7 @@ export async function confirmUnitDeposit(
 	}
 	const sender = transfer[1]?.toLowerCase();
 	const nonce = Number(transfer[2]);
-	return findLedgerCredit(
+	return findTransferCredit(
 		environment,
 		account,
 		Date.parse(operation.opCreatedAt),

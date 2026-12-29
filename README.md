@@ -449,15 +449,17 @@ A symbol, network or parameter that is not accepted fails with `deposit_method_u
 | `amount` | The amount sent on the source chain, before fees |
 | `transactionHash` | The hash of the source transaction |
 | `params` | Required. `network` is the `chain` the deposit was sent on |
-| `since` | Required for `cctp-hypercore` only. The time of the source transaction's block, in milliseconds. An earlier time can match an earlier deposit of the same amount |
+| `since` | Required for a `cctp-hypercore` burn only. The time of the source transaction's block, in milliseconds. An earlier time can match an earlier deposit of the same amount |
 
 | `status` | Meaning |
 | --- | --- |
 | `credited` | Exactly one Hyperliquid ledger entry matches. `observedAmount` is the credited amount, after fees, and `expectedAmount` is the amount sent |
 | `pending` | The source knows the transaction, and the credit is not confirmed. `reason` says why, for example when two ledger entries could match |
-| `not_found` | The source (Circle, HyperEVM or Unit) does not know the transaction |
+| `not_found` | The source (Circle, Arbitrum, HyperEVM or Unit) does not know the transaction |
 
-A wrong account or amount fails with `deposit_address_mismatch` or `deposit_amount_mismatch`. A transfer that Circle or Unit calls complete is not a credit; only Hyperliquid's ledger is. A Unit deposit is matched by Unit's own Hyperliquid transfer. In the other methods, two deposits of the same amount made close together cannot be told apart: while only one is in the ledger, it matches either transaction. Deposits through Hyperliquid's deprecated Arbitrum bridge are not confirmed.
+**Hyperliquid's Arbitrum bridge.** Hyperliquid still credits USDC sent to its own bridge on Arbitrum, which it calls deprecated. `FetchDepositAddresses` answers with `cctp-hypercore`, which Hyperliquid prefers, but `Deposit` for `USDC` on `ARBITRUM` (`ARBITRUM_SEPOLIA` on testnet) confirms both. The broker reads the transaction on Arbitrum: a USDC transfer to the bridge is a bridge deposit, credited to the address that the transfer comes from. A transaction that is both a bridge deposit and a CCTP burn is `pending`. The bridge does not credit less than 5 USDC; such a deposit is lost and stays `pending`. The testnet bridge takes its own test USDC, not Circle's.
+
+A wrong account or amount fails with `deposit_address_mismatch` or `deposit_amount_mismatch`. A transfer that Circle or Unit calls complete is not a credit; only Hyperliquid's ledger is. A Unit deposit is matched by Unit's own Hyperliquid transfer. In the other methods, two deposits of the same amount made close together cannot be told apart: while only one is in the ledger, it matches either transaction. Deposits through Hyperliquid's Arbitrum bridge are matched by their hash.
 
 #### Derive accounts and contract orders
 

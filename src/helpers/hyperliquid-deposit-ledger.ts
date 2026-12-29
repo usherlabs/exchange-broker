@@ -44,11 +44,15 @@ const LedgerSchema = z.array(
 
 type LedgerEntry = z.infer<typeof LedgerSchema>[number];
 
+const amountSchema = z.string().regex(/^[0-9]+(?:\.[0-9]+)?$/);
+
+const BridgeDepositSchema = z.object({ usdc: amountSchema });
+
 const TransferSchema = z.object({
 	user: z.string().toLowerCase(),
 	destination: z.string().toLowerCase(),
 	token: z.string(),
-	amount: z.string().regex(/^[0-9]+(?:\.[0-9]+)?$/),
+	amount: amountSchema,
 	nonce: z.number().int().nullish(),
 });
 
@@ -86,27 +90,65 @@ async function readLedger(
 	throw new Error("Hyperliquid ledger could not be read to its end");
 }
 
-/** Credited only when exactly one transfer to the account matches. */
-export async function findLedgerCredit(
+/** Reads an entry in the shape that its type has. */
+function readDelta<T>(entry: LedgerEntry, schema: z.ZodType<T>): T {
+	const delta = schema.safeParse(entry.delta);
+	if (!delta.success) {
+		throw new Error("Hyperliquid ledger gave an unexpected answer");
+	}
+	return delta.data;
+}
+
+/** The credit of one transfer to the account. */
+export function findTransferCredit(
 	environment: HyperliquidEnvironment,
 	account: string,
 	since: number,
 	matches: (transfer: LedgerTransfer) => boolean,
 ): Promise<HyperliquidCredit> {
+	return findLedgerCredit(environment, account, since, (entry) => {
+		const { type } = entry.delta;
+		if (type !== "send" && type !== "spotTransfer") {
+			return undefined;
+		}
+		const transfer = readDelta(entry, TransferSchema);
+		return transfer.destination === account && matches({ type, ...transfer })
+			? transfer.amount
+			: undefined;
+	});
+}
+
+/** The credit of one transaction on Hyperliquid's Arbitrum bridge. */
+export function findBridgeCredit(
+	environment: HyperliquidEnvironment,
+	account: string,
+	since: number,
+	transactionHash: string,
+	amount: string,
+): Promise<HyperliquidCredit> {
+	return findLedgerCredit(environment, account, since, (entry) => {
+		if (entry.delta.type !== "deposit") {
+			return undefined;
+		}
+		const { usdc } = readDelta(entry, BridgeDepositSchema);
+		return entry.hash.toLowerCase() === transactionHash.toLowerCase() &&
+			Precise.stringEq(usdc, amount)
+			? usdc
+			: undefined;
+	});
+}
+
+/** Credited only when exactly one entry matches, by the amount it credits. */
+async function findLedgerCredit(
+	environment: HyperliquidEnvironment,
+	account: string,
+	since: number,
+	creditOf: (entry: LedgerEntry) => string | undefined,
+): Promise<HyperliquidCredit> {
 	const credits = (await readLedger(environment, account, since)).flatMap(
 		(entry) => {
-			const { type } = entry.delta;
-			if (entry.time < since || (type !== "send" && type !== "spotTransfer")) {
-				return [];
-			}
-			const transfer = TransferSchema.safeParse(entry.delta);
-			if (!transfer.success) {
-				throw new Error("Hyperliquid ledger gave an unexpected answer");
-			}
-			return transfer.data.destination === account &&
-				matches({ type, ...transfer.data })
-				? [{ entry, amount: transfer.data.amount }]
-				: [];
+			const amount = entry.time < since ? undefined : creditOf(entry);
+			return amount === undefined ? [] : [{ entry, amount }];
 		},
 	);
 	const [credit, ...others] = credits;
