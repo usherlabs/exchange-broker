@@ -4,7 +4,7 @@ import type { Action } from "../src/helpers/constants";
 import type { PolicyConfig } from "../src/types";
 
 export type CallbackError = { code?: number; message?: string };
-export type CallbackResponse = { result?: string; proof?: string };
+export type CallbackResponse = { result?: string };
 
 export const WHITELISTED_ADDRESS = "0x00000000000000000000000000000000000000a1";
 
@@ -215,7 +215,6 @@ export function createActionContext(
 		normalizedCex: cex,
 		symbol: options.symbol,
 		broker,
-		verity: { proof: "" },
 		policy: options.policy ?? testPolicy(),
 		brokers: {},
 	} as unknown as ExecuteActionContext;

@@ -3,7 +3,7 @@ import ccxt, { type Exchange } from "ccxt";
 import { handleDeposit } from "../src/handlers/execute-action/deposit";
 import { handlePassThrough } from "../src/handlers/execute-action/pass-through";
 import { Action } from "../src/helpers/constants";
-import { setExchangeTransport } from "../src/helpers/verity";
+import { setExchangeTransport } from "../src/helpers/exchange-transport";
 import type { PolicyConfig } from "../src/types";
 import circleFees from "./fixtures/hyperliquid-deposit/circle-fees.json";
 import circleMessages from "./fixtures/hyperliquid-deposit/circle-messages.json";

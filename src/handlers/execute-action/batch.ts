@@ -146,7 +146,6 @@ async function executeChild(
 			ctx.broker,
 		);
 	}
-	const proofState = { proof: "" };
 	let completion:
 		| {
 				error: Parameters<grpc.sendUnaryData<ActionResponse>>[0];
@@ -173,13 +172,9 @@ async function executeChild(
 		wrappedCallback: localCallback,
 		action,
 		symbol: child.symbol,
-		verity: proofState,
-		applyVerityToBroker: (target) =>
-			ctx.applyVerityToBroker(target, proofState),
 	};
 
 	try {
-		childContext.applyVerityToBroker(ctx.broker);
 		await descriptor.handler(childContext);
 	} catch (error) {
 		completion ??= {
@@ -208,10 +203,7 @@ async function executeChild(
 		id: child.id,
 		action: child.action,
 		symbol: child.symbol,
-		response: {
-			result: completion.response.result,
-			proof: completion.response.proof ?? proofState.proof,
-		},
+		response: { result: completion.response.result },
 		error: null,
 	};
 }
@@ -321,8 +313,5 @@ export async function handleBatch(
 		schemaVersion: "cex-broker-action-batch/v1",
 		responses,
 	});
-	ctx.wrappedCallback(null, {
-		result: JSON.stringify(envelope),
-		proof: "",
-	});
+	ctx.wrappedCallback(null, { result: JSON.stringify(envelope) });
 }

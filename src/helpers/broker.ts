@@ -4,6 +4,7 @@ import ccxt from "ccxt";
 import type { BrokerAccountRole, BrokerCredentials } from "../types";
 import { guardBinanceWithdrawalHistory } from "./binance-withdrawal-history";
 import { buildCcxtConfig } from "./exchange-credentials";
+import { setExchangeTransport } from "./exchange-transport";
 import { log } from "./logger";
 import {
 	createSessionKeyExchange,
@@ -17,7 +18,6 @@ import {
 	signBinanceTravelRuleRequestsRaw,
 } from "./travel-rule";
 import { keepVenuePositionFields } from "./venue-position";
-import { setExchangeTransport } from "./verity";
 
 export type BrokerAccount = {
 	exchange: Exchange;

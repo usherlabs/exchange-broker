@@ -100,7 +100,6 @@ const BatchSuccessEntrySchema = z
 		response: z
 			.object({
 				result: z.string(),
-				proof: z.string(),
 			})
 			.strict(),
 		error: z.null(),

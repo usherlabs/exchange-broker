@@ -47,7 +47,6 @@ function createFixture(createOrderResult: unknown = { id: "order-1" }) {
 		normalizedCex: "binance",
 		symbol: "USDC/USDT",
 		broker,
-		verity: { proof: "" },
 		policy: {
 			order: { rule: { markets: ["*"], limits: [] } },
 		} as unknown as PolicyConfig,

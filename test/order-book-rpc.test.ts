@@ -24,7 +24,7 @@ const grpcObj = grpc.loadPackageDefinition(packageDef) as {
 		) => {
 			ExecuteAction(
 				request: Record<string, unknown>,
-				callback: grpc.requestCallback<{ result: string; proof: string }>,
+				callback: grpc.requestCallback<{ result: string }>,
 			): void;
 			Subscribe(request: Record<string, unknown>): grpc.ClientReadableStream<{
 				data: string;
@@ -166,26 +166,23 @@ function executeAction(
 	request: Record<string, unknown>,
 	metadata?: grpc.Metadata,
 ) {
-	return new Promise<{ result: string; proof: string }>((resolve, reject) => {
+	return new Promise<{ result: string }>((resolve, reject) => {
 		const callback = (
 			error: grpc.ServiceError | null,
-			response?: { result: string; proof: string },
+			response?: { result: string },
 		) => {
 			if (error) {
 				reject(error);
 				return;
 			}
-			resolve(response as { result: string; proof: string });
+			resolve(response as { result: string });
 		};
 		if (metadata) {
 			(
 				client.ExecuteAction as unknown as (
 					request: Record<string, unknown>,
 					metadata: grpc.Metadata,
-					callback: grpc.requestCallback<{
-						result: string;
-						proof: string;
-					}>,
+					callback: grpc.requestCallback<{ result: string }>,
 				) => void
 			)(request, metadata, callback);
 		} else {
@@ -246,13 +243,7 @@ describe("order-book RPC compatibility", () => {
 
 	test("environment credentials take precedence over request credentials", async () => {
 		const { exchange, calls } = createOrderBookExchange();
-		server = getServer(
-			testPolicy,
-			createPool("binance", exchange),
-			["*"],
-			false,
-			"",
-		);
+		server = getServer(testPolicy, createPool("binance", exchange), ["*"]);
 		client = createClient(await bindServer(server));
 		const metadata = new grpc.Metadata();
 		metadata.set("api-key", "request-key-must-not-win");
@@ -281,13 +272,7 @@ describe("order-book RPC compatibility", () => {
 
 	test("dispatches Maker capability method without invoking a fake CCXT method", async () => {
 		const { exchange, calls } = createOrderBookExchange();
-		server = getServer(
-			testPolicy,
-			createPool("mexc", exchange),
-			["*"],
-			false,
-			"",
-		);
+		server = getServer(testPolicy, createPool("mexc", exchange), ["*"]);
 		client = createClient(await bindServer(server));
 
 		const response = await executeAction(client, {
@@ -318,13 +303,7 @@ describe("order-book RPC compatibility", () => {
 
 	test("dispatches Maker current snapshot method and normalizes metadata", async () => {
 		const { exchange, calls } = createOrderBookExchange();
-		server = getServer(
-			testPolicy,
-			createPool("binance", exchange),
-			["*"],
-			false,
-			"",
-		);
+		server = getServer(testPolicy, createPool("binance", exchange), ["*"]);
 		client = createClient(await bindServer(server));
 
 		const response = await executeAction(client, {
@@ -370,8 +349,6 @@ describe("order-book RPC compatibility", () => {
 				testPolicy,
 				createPool("binance", exchange),
 				["*"],
-				false,
-				"",
 				undefined,
 				archiver,
 			);
@@ -418,13 +395,7 @@ describe("order-book RPC compatibility", () => {
 
 	test("returns typed historical unsupported including exact reconstruction", async () => {
 		const { exchange, calls } = createOrderBookExchange();
-		server = getServer(
-			testPolicy,
-			createPool("binance", exchange),
-			["*"],
-			false,
-			"",
-		);
+		server = getServer(testPolicy, createPool("binance", exchange), ["*"]);
 		client = createClient(await bindServer(server));
 
 		const response = await executeAction(client, {
@@ -455,13 +426,7 @@ describe("order-book RPC compatibility", () => {
 
 	test("rejects malformed order-book call input before provider access", async () => {
 		const { exchange, calls } = createOrderBookExchange();
-		server = getServer(
-			testPolicy,
-			createPool("binance", exchange),
-			["*"],
-			false,
-			"",
-		);
+		server = getServer(testPolicy, createPool("binance", exchange), ["*"]);
 		client = createClient(await bindServer(server));
 
 		await expect(
@@ -482,13 +447,7 @@ describe("order-book RPC compatibility", () => {
 
 	test("preserves generic non-order-book Call behavior", async () => {
 		const { exchange, calls } = createOrderBookExchange();
-		server = getServer(
-			testPolicy,
-			createPool("binance", exchange),
-			["*"],
-			false,
-			"",
-		);
+		server = getServer(testPolicy, createPool("binance", exchange), ["*"]);
 		client = createClient(await bindServer(server));
 
 		const response = await executeAction(client, {
@@ -523,13 +482,7 @@ describe("order-book RPC compatibility", () => {
 
 	test("accepts functionName alias for order-book snapshot", async () => {
 		const { exchange, calls } = createOrderBookExchange();
-		server = getServer(
-			testPolicy,
-			createPool("binance", exchange),
-			["*"],
-			false,
-			"",
-		);
+		server = getServer(testPolicy, createPool("binance", exchange), ["*"]);
 		client = createClient(await bindServer(server));
 
 		const response = await executeAction(client, {
@@ -558,13 +511,7 @@ describe("order-book RPC compatibility", () => {
 		const { exchange, calls } = createOrderBookExchange({
 			has: { fetchOrderBook: false },
 		});
-		server = getServer(
-			testPolicy,
-			createPool("binance", exchange),
-			["*"],
-			false,
-			"",
-		);
+		server = getServer(testPolicy, createPool("binance", exchange), ["*"]);
 		client = createClient(await bindServer(server));
 
 		const capabilityResponse = await executeAction(client, {
@@ -598,13 +545,7 @@ describe("order-book RPC compatibility", () => {
 
 	test("enriches ORDERBOOK stream data while preserving omitted type compatibility", async () => {
 		const { exchange, calls } = createOrderBookExchange();
-		server = getServer(
-			testPolicy,
-			createPool("binance", exchange),
-			["*"],
-			false,
-			"",
-		);
+		server = getServer(testPolicy, createPool("binance", exchange), ["*"]);
 		client = createClient(await bindServer(server));
 
 		const response = await firstSubscribeFrame(client, {
@@ -630,13 +571,7 @@ describe("order-book RPC compatibility", () => {
 
 	test("resolves explicit NO_ACTION subscription type to ORDERBOOK", async () => {
 		const { exchange, calls } = createOrderBookExchange();
-		server = getServer(
-			testPolicy,
-			createPool("binance", exchange),
-			["*"],
-			false,
-			"",
-		);
+		server = getServer(testPolicy, createPool("binance", exchange), ["*"]);
 		client = createClient(await bindServer(server));
 
 		const response = await firstSubscribeFrame(client, {
@@ -659,13 +594,7 @@ describe("order-book RPC compatibility", () => {
 
 	test("resolves out-of-range subscription type to ORDERBOOK", async () => {
 		const { exchange, calls } = createOrderBookExchange();
-		server = getServer(
-			testPolicy,
-			createPool("binance", exchange),
-			["*"],
-			false,
-			"",
-		);
+		server = getServer(testPolicy, createPool("binance", exchange), ["*"]);
 		client = createClient(await bindServer(server));
 
 		const response = await firstSubscribeFrame(client, {
@@ -686,13 +615,7 @@ describe("order-book RPC compatibility", () => {
 		const { exchange, calls } = createOrderBookExchange({
 			watchOrderBookResult: new Error("stream boom"),
 		});
-		server = getServer(
-			testPolicy,
-			createPool("binance", exchange),
-			["*"],
-			false,
-			"",
-		);
+		server = getServer(testPolicy, createPool("binance", exchange), ["*"]);
 		client = createClient(await bindServer(server));
 
 		const response = await firstSubscribeFrame(client, {
@@ -710,13 +633,7 @@ describe("order-book RPC compatibility", () => {
 		const { exchange, calls } = createOrderBookExchange({
 			watchOrderBookResult: "bad",
 		});
-		server = getServer(
-			testPolicy,
-			createPool("binance", exchange),
-			["*"],
-			false,
-			"",
-		);
+		server = getServer(testPolicy, createPool("binance", exchange), ["*"]);
 		client = createClient(await bindServer(server));
 
 		const response = await firstSubscribeFrame(client, {

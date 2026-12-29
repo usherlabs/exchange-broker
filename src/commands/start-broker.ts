@@ -7,15 +7,12 @@ export async function startBrokerCommand(
 	policyPath: string,
 	port: number,
 	whitelistIps: string[],
-	verityProverUrl: string,
 	unaryMarketOnly = false,
 	bindHost?: string,
 ): Promise<CEXBroker> {
 	const broker = new CEXBroker({}, policyPath, {
 		port,
 		whitelistIps,
-		verityProverUrl,
-		useVerity: !!verityProverUrl,
 		unaryMarketOnly,
 		bindHost,
 		// The broker has already stopped itself; exit with a failure status.

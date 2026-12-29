@@ -198,8 +198,6 @@ describe("Treasury discovery and transfer observation RPC", () => {
 			policy,
 			createPool(exchange),
 			["*"],
-			false,
-			"",
 			undefined,
 			brokerArchiver,
 			undefined,

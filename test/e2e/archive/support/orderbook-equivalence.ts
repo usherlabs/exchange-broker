@@ -286,8 +286,6 @@ async function runComposition(
 		PUBLIC_ONLY_POLICY,
 		brokers,
 		["*"],
-		false,
-		"",
 		undefined,
 		undefined,
 		undefined,

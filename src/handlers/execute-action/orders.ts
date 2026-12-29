@@ -53,15 +53,10 @@ async function handleCreateOrder(ctx: ExecuteActionContext): Promise<void> {
 		symbol,
 		selectedBrokerAccount,
 		broker,
-		verity,
-		applyVerityToBroker,
-		useVerity,
-		verityProverUrl,
 		otelMetrics,
 		brokerArchiver,
 		orderActivityTracker,
 	} = ctx;
-	const verityProof = verity.proof;
 
 	const orderValue = parsePayloadForAction(ctx, CreateOrderPayloadSchema);
 	if (orderValue === null) return;
@@ -316,15 +311,10 @@ async function handleGetOrderDetails(ctx: ExecuteActionContext): Promise<void> {
 		symbol,
 		selectedBrokerAccount,
 		broker,
-		verity,
-		applyVerityToBroker,
-		useVerity,
-		verityProverUrl,
 		otelMetrics,
 		brokerArchiver,
 		orderActivityTracker,
 	} = ctx;
-	const verityProof = verity.proof;
 
 	const getOrderValue = parsePayloadForAction(
 		ctx,
@@ -438,15 +428,10 @@ async function handleCancelOrder(ctx: ExecuteActionContext): Promise<void> {
 		symbol,
 		selectedBrokerAccount,
 		broker,
-		verity,
-		applyVerityToBroker,
-		useVerity,
-		verityProverUrl,
 		otelMetrics,
 		brokerArchiver,
 		orderActivityTracker,
 	} = ctx;
-	const verityProof = verity.proof;
 
 	const cancelOrderValue = parsePayloadForAction(ctx, CancelOrderPayloadSchema);
 	if (cancelOrderValue === null) return;

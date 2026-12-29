@@ -212,8 +212,6 @@ async function runSmoke(): Promise<void> {
 			PUBLIC_ONLY_POLICY,
 			brokers,
 			["*"],
-			false,
-			"",
 			undefined,
 			archiver,
 			undefined,

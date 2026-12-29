@@ -14,7 +14,6 @@ export type ActionRequest = {
 
 export type ActionResponse = {
 	result: string;
-	proof?: string;
 };
 
 export type SubscribeRequest = {

@@ -29,12 +29,15 @@ const descriptor = {
             "result": {
               "type": "string",
               "id": 1
-            },
-            "proof": {
-              "type": "string",
-              "id": 2
             }
-          }
+          },
+          "reserved": [
+            [
+              2,
+              2
+            ],
+            "proof"
+          ]
         },
         "SubscribeRequest": {
           "fields": {

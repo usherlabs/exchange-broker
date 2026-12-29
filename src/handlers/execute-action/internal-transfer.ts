@@ -1,10 +1,8 @@
 import * as grpc from "@grpc/grpc-js";
 import {
 	BrokerAccountPreconditionError,
-	buildVerityTransportFromMetadata,
 	getCurrentBrokerSelector,
 	resolveBrokerAccount,
-	setExchangeTransport,
 	transferBinanceInternal,
 } from "../../helpers";
 import {
@@ -12,7 +10,6 @@ import {
 	extractBinanceInternalTransferId,
 } from "../../helpers/broker-execution-archive";
 import { mapCcxtErrorToGrpcStatus } from "../../helpers/grpc/status";
-import { log } from "../../helpers/logger";
 import {
 	getErrorMessage,
 	safeLogError,
@@ -25,16 +22,7 @@ import { parsePayloadForAction } from "./context";
 export async function handleInternalTransfer(
 	ctx: ExecuteActionContext,
 ): Promise<void> {
-	const {
-		brokers,
-		metadata,
-		normalizedCex,
-		symbol,
-		verity,
-		useVerity,
-		verityProverUrl,
-		brokerArchiver,
-	} = ctx;
+	const { brokers, metadata, normalizedCex, symbol, brokerArchiver } = ctx;
 
 	if (!symbol) {
 		return ctx.wrappedCallback(
@@ -93,19 +81,6 @@ export async function handleInternalTransfer(
 		);
 	}
 	try {
-		if (useVerity) {
-			setExchangeTransport(
-				sourceAccount.exchange,
-				buildVerityTransportFromMetadata(
-					metadata,
-					verityProverUrl,
-					(proof, notaryPubKey) => {
-						verity.proof = proof;
-						log.debug(`Verity proof:`, { proof, notaryPubKey });
-					},
-				),
-			);
-		}
 		const result = await transferBinanceInternal(
 			sourceAccount,
 			destAccount,
@@ -128,7 +103,6 @@ export async function handleInternalTransfer(
 			},
 		});
 		ctx.wrappedCallback(null, {
-			proof: verity.proof,
 			result: JSON.stringify(result),
 		});
 	} catch (error) {

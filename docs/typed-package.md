@@ -107,7 +107,7 @@ build's Node import smoke applies the same cleanup before import. The packed
 loopback RPC harness starts with an empty broker map and mutates that same map
 only after startup. It uses no real exchange or credentials. It verifies selected
 account/pair isolation, three evidence kinds, count/byte boundaries, rejection
-before provider access, child-local proofs/errors, continued siblings, and ticker
+before provider access, child-local errors, continued siblings, and ticker
 secret-sentinel redaction in both logs and responses.
 
 `package-evidence.json` records the tarball SHA-256 and SHA-512 integrity, complete

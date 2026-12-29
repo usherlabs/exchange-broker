@@ -48,13 +48,11 @@ export async function handleOrderBookCall(
 		);
 		return true;
 	}
-	ctx.applyVerityToBroker(orderBookBroker);
 
 	try {
 		const orderBookPayload = parsedOrderBookCall.payload;
 		if (orderBookPayload.method === ORDER_BOOK_CALL_METHODS.FETCH_CAPABILITY) {
 			ctx.wrappedCallback(null, {
-				proof: ctx.verity.proof,
 				result: JSON.stringify(
 					buildOrderBookCapability(orderBookBroker, orderBookPayload),
 				),
@@ -67,7 +65,6 @@ export async function handleOrderBookCall(
 			ORDER_BOOK_CALL_METHODS.FETCH_HISTORICAL_SNAPSHOTS
 		) {
 			ctx.wrappedCallback(null, {
-				proof: ctx.verity.proof,
 				result: JSON.stringify(
 					buildHistoricalOrderBookUnsupported(orderBookPayload),
 				),
@@ -110,7 +107,6 @@ export async function handleOrderBookCall(
 			receivedTimestamp,
 		});
 		ctx.wrappedCallback(null, {
-			proof: ctx.verity.proof,
 			result: JSON.stringify(snapshot),
 		});
 		archiveOrderbookInBackground(

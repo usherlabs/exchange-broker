@@ -58,8 +58,6 @@ async function invokeExecuteAction(options: {
 		policy: testPolicy,
 		brokers: createPool(options.exchange),
 		whitelistIps: ["*"],
-		useVerity: false,
-		verityProverUrl: "",
 		otelMetrics: options.metrics.asOtelMetrics(),
 	});
 	let callbackResult:

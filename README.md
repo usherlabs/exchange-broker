@@ -1,6 +1,6 @@
 # Exchange Broker
 
-A gRPC service that gives one interface to the exchanges [CCXT](https://github.com/ccxt/ccxt) supports, for accounts the broker's operator owns. Exchanges that accept an API key and exchanges that accept a delegated trading key use the same interface. Built with TypeScript, Bun, and designed for reliable trading operations with policy enforcement, real-time streaming, and zero-knowledge proof integration.
+A gRPC service that gives one interface to the exchanges [CCXT](https://github.com/ccxt/ccxt) supports, for accounts the broker's operator owns. Exchanges that accept an API key and exchanges that accept a delegated trading key use the same interface. Built with TypeScript, Bun, and designed for reliable trading operations with policy enforcement, and real-time streaming.
 
 ## 🚀 Features
 
@@ -9,7 +9,6 @@ A gRPC service that gives one interface to the exchanges [CCXT](https://github.c
 - **Real-time Streaming**: Live orderbook, trades, ticker, OHLCV, balance, and order updates
 - **Policy Enforcement**: Configurable trading and withdrawal limits with real-time policy updates
 - **IP Authentication**: Security through IP whitelisting
-- **Zero-Knowledge Proofs**: Optional Verity integration for privacy-preserving operations
 - **Secondary Broker Support**: Multiple API keys per exchange for load balancing and redundancy
 - **Real-time Policy Updates**: Hot-reload policy changes without server restart
 - **Type Safety**: Full TypeScript support with generated protobuf types
@@ -44,7 +43,6 @@ A DEX aggregator key that a customer owns also stays out, because the wallet sti
 
 - [Bun](https://bun.sh) (v1.2.17 or higher)
 - API keys for supported exchanges (e.g., Binance, Bybit, etc.)
-- Optional: Verity prover URL for zero-knowledge proof integration
 
 ## Service architecture
 
@@ -349,7 +347,7 @@ Hyperliquid has no deposit address of its own. `FetchDepositAddresses` answers w
 - `accountKnown`: `false` when Hyperliquid does not know the account. For `cctp-hypercore` it is always about mainnet, because Circle's testnet deposits also need the account to exist there. Hyperliquid charges a new account a one-time activation fee.
 - `observedAt`: the time of the answer.
 
-A symbol, network or parameter that is not accepted fails with `deposit_method_unsupported`. The [deposit policy](#policy-configuration) applies to the `chain` and the symbol. `ValidateAction` applies the same checks; for `HYPEREVM` and Unit it reads whether the asset is accepted. When a source cannot be read or gives an unexpected answer the action fails; there is no default. Hyperliquid is read through the account's own CCXT exchange, without a signed request, so a configured Verity prover also proves the mainnet reads.
+A symbol, network or parameter that is not accepted fails with `deposit_method_unsupported`. The [deposit policy](#policy-configuration) applies to the `chain` and the symbol. `ValidateAction` applies the same checks; for `HYPEREVM` and Unit it reads whether the asset is accepted. When a source cannot be read or gives an unexpected answer the action fails; there is no default. Hyperliquid is read through the account's own CCXT exchange, without a signed request.
 
 **`cctp-hypercore`.** USDC is burned on the source chain with `depositForBurnWithHook`, sent to Circle's HyperCore forwarder, and the hook data names the account. Never send USDC to the forwarder or to another address in this method: it would be lost.
 
@@ -475,7 +473,7 @@ CEX_BROKER_DERIVE_API_SECRET=0x...     # session private key
 CEX_BROKER_DERIVE_SUBACCOUNTID=12345
 ```
 
-The owner, key and subaccount cannot be changed by a request, and caller-supplied credentials are ignored. `Call`, `Deposit`, `Withdraw`, `FetchDepositAddresses`, `InternalTransfer` and `SetPerpConfigState` are refused, and so are BALANCE and ORDERS subscriptions. Derive requests are never sent to a Verity prover.
+The owner, key and subaccount cannot be changed by a request, and caller-supplied credentials are ignored. `Call`, `Deposit`, `Withdraw`, `FetchDepositAddresses`, `InternalTransfer` and `SetPerpConfigState` are refused, and so are BALANCE and ORDERS subscriptions.
 
 `CreateOrder` on Derive names one option or perpetual in the request's `symbol` (for example `ETH/USDC:USDC-261225-3000-P` or `ETH/USDC:USDC`). Its payload has only these fields:
 
@@ -571,7 +569,7 @@ Configure trading policies in `policy/policy.json`.
 
 ```bash
 # Using the CLI (recommended)
-bun run start-broker --policy policy/policy.json --port 8086 --whitelist 127.0.0.1 192.168.1.100 --verityProverUrl http://localhost:8080
+bun run start-broker --policy policy/policy.json --port 8086 --whitelist 127.0.0.1 192.168.1.100
 
 # Development mode
 bun run start
@@ -591,7 +589,6 @@ Options:
   --port <number>                        Port number (default: 8086)
   --bind-host <ip>                       gRPC bind host (default: 0.0.0.0)
   -w, --whitelist <addresses...>         IPv4 address whitelist (space-separated list)
-  -vu, --verityProverUrl <url>           Verity Prover URL for zero-knowledge proofs
 ```
 
 ### gRPC Bind Host
@@ -615,9 +612,6 @@ bun run start
 
 # Start broker server (development)
 bun run start-broker
-
-# Start broker server with Verity
-bun run start-broker-server-with-verity
 
 # Build for production
 bun run build
@@ -665,7 +659,8 @@ message ActionRequest {
 ```protobuf
 message ActionResponse {
   string result = 1;                        // JSON string of the result data
-  string proof = 2;                         // Optional action-specific proof
+  reserved 2;                               // A field of earlier versions
+  reserved "proof";
 }
 ```
 
@@ -901,8 +896,7 @@ A batch response preserves each action-specific JSON result string:
       "action": 12,
       "symbol": "ARB/USDC",
       "response": {
-        "result": "{\"schemaVersion\":\"cex-trading-fee-evidence/v1\"}",
-        "proof": ""
+        "result": "{\"schemaVersion\":\"cex-trading-fee-evidence/v1\"}"
       },
       "error": null
     }
@@ -1123,23 +1117,6 @@ So the normal approach is:
 - deposit directly to the intended target account or sub-account
 - only do an internal transfer afterward if funds landed in the wrong internal account for your workflow
 
-### Zero-Knowledge Proof Integration
-
-**Enable privacy-preserving proof over CEX data** with [Verity zkTLS integration](https://github.com/usherlabs/verity-dp):
-
-```bash
-# Start with Verity integration
-cex-broker --policy policy.json --verityProverUrl http://localhost:8080
-```
-
-When Verity is enabled, responses include zero-knowledge proofs instead of raw data:
-
-```typescript
-// With Verity enabled
-const response = await client.ExecuteAction(request, metadata);
-// response.result contains ZK proof instead of raw data
-```
-
 ### API Key Management
 
 - Store API keys securely in environment variables
@@ -1264,7 +1241,6 @@ exchange-broker/
 - **Policy System**: Real-time policy validation and enforcement
 - **gRPC Server**: High-performance RPC interface with streaming support
 - **CCXT Integration**: Unified access to 100+ cryptocurrency exchanges
-- **Verity Integration**: Zero-knowledge proof generation for privacy
 - **Secondary Broker Management**: Load balancing and redundancy support
 
 ## 🧪 Development
@@ -1402,7 +1378,7 @@ bun run check
 - `@opentelemetry/*`: OpenTelemetry API, SDK metrics, OTLP HTTP exporter for metrics
 - `@grpc/grpc-js`: gRPC server implementation
 - `@grpc/proto-loader`: Protocol buffer loading
-- `ccxt`: Exchange connectivity (REST and WebSocket); Verity proofs are routed through its fetch hook
+- `ccxt`: Exchange connectivity (REST and WebSocket)
 - `commander`: CLI framework
 - `joi`: Configuration validation
 - `tslog`: TypeScript logging
@@ -1444,7 +1420,6 @@ For issues and questions:
 - [CCXT](https://github.com/ccxt/ccxt) for providing unified access to cryptocurrency exchanges
 - [Bun](https://bun.sh) for the fast JavaScript runtime
 - [gRPC](https://grpc.io/) for high-performance RPC communication
-- [Verity](https://usher.so/) for zero-knowledge proof integration
 
 ---
 

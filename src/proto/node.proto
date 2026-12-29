@@ -21,7 +21,8 @@ message ActionRequest {
 
 message ActionResponse {
   string result = 1;       // JSON string of the result data
-  string proof = 2;
+  reserved 2;
+  reserved "proof";
 }
 
 message SubscribeRequest {

@@ -1,6 +1,6 @@
 import ccxt, { type Exchange, Precise } from "ccxt";
 import { z } from "zod";
-import { setExchangeTransport } from "./verity";
+import { setExchangeTransport } from "./exchange-transport";
 
 /**
  * Reads every service behind a Hyperliquid deposit: Hyperliquid through the

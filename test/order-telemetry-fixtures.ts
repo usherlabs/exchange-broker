@@ -18,12 +18,12 @@ export const grpcObj = grpc.loadPackageDefinition(packageDef) as {
 		) => {
 			ExecuteAction(
 				request: Record<string, unknown>,
-				callback: grpc.requestCallback<{ result: string; proof: string }>,
+				callback: grpc.requestCallback<{ result: string }>,
 			): void;
 			ExecuteAction(
 				request: Record<string, unknown>,
 				metadata: grpc.Metadata,
-				callback: grpc.requestCallback<{ result: string; proof: string }>,
+				callback: grpc.requestCallback<{ result: string }>,
 			): void;
 			close(): void;
 		};
@@ -153,16 +153,16 @@ export function executeAction(
 	request: Record<string, unknown>,
 	metadata?: grpc.Metadata,
 ) {
-	return new Promise<{ result: string; proof: string }>((resolve, reject) => {
-		const callback: grpc.requestCallback<{
-			result: string;
-			proof: string;
-		}> = (error, response) => {
+	return new Promise<{ result: string }>((resolve, reject) => {
+		const callback: grpc.requestCallback<{ result: string }> = (
+			error,
+			response,
+		) => {
 			if (error) {
 				reject(error);
 				return;
 			}
-			resolve(response as { result: string; proof: string });
+			resolve(response as { result: string });
 		};
 		if (metadata) {
 			client.ExecuteAction(request, metadata, callback);

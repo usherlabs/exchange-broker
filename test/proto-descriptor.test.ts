@@ -18,7 +18,11 @@ describe("Proto descriptor", () => {
 		});
 		expect(messages.ActionResponse.fields).toEqual({
 			result: { type: "string", id: 1 },
-			proof: { type: "string", id: 2 },
 		});
+	});
+
+	test("never reuses the retired second field of ActionResponse", () => {
+		const { ActionResponse } = descriptor.nested.cex_broker.nested;
+		expect(ActionResponse.reserved).toEqual([[2, 2], "proof"]);
 	});
 });

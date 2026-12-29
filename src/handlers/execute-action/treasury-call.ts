@@ -57,7 +57,6 @@ export async function handleTreasuryCall(
 		);
 		if (treasuryDiscovery.handled) {
 			return ctx.wrappedCallback(null, {
-				proof: ctx.verity.proof,
 				result: JSON.stringify(treasuryDiscovery.result),
 			});
 		}
@@ -143,7 +142,6 @@ export async function handleTreasuryCall(
 			);
 		}
 		ctx.wrappedCallback(null, {
-			proof: ctx.verity.proof,
 			result: JSON.stringify(result),
 		});
 	} catch (error: unknown) {

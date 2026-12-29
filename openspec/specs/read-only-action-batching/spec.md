@@ -65,7 +65,7 @@ The action registry SHALL assign every executable action an explicit mutability 
 
 ### Requirement: One batch has one exchange and credential context
 
-A batch SHALL inherit `cex`, authentication metadata, Verity configuration, and account-selection metadata from the outer request. Child requests MUST NOT override exchange, credentials, account selector, authorization metadata, or transport policy.
+A batch SHALL inherit `cex`, authentication metadata, and account-selection metadata from the outer request. Child requests MUST NOT override exchange, credentials, account selector, authorization metadata, or transport policy.
 
 #### Scenario: Secondary account batch is executed
 
@@ -92,14 +92,13 @@ A batch SHALL inherit `cex`, authentication metadata, Verity configuration, and 
 
 ### Requirement: Batch child contracts remain independently decodable
 
-The batch envelope SHALL preserve each child's action, symbol, correlation id, JSON result string, proof, or sanitized error. The broker MUST NOT merge action-specific result objects into an aggregate venue schema, and consumers SHALL remain responsible for decoding each successful child result with the decoder for that action.
+The batch envelope SHALL preserve each child's action, symbol, correlation id, JSON result string, or sanitized error. The broker MUST NOT merge action-specific result objects into an aggregate venue schema, and consumers SHALL remain responsible for decoding each successful child result with the decoder for that action.
 
 #### Scenario: All children succeed
 
 - **WHEN** every child action completes successfully
 - **THEN** the envelope MUST contain one success entry per child in input order
-- **AND** each success entry MUST preserve the child `result` JSON string and child proof independently
-- **AND** the outer proof MUST NOT claim to prove the complete batch
+- **AND** each success entry MUST preserve the child `result` JSON string
 
 #### Scenario: Child completion does not complete the parent RPC
 
@@ -115,13 +114,6 @@ The batch envelope SHALL preserve each child's action, symbol, correlation id, J
 - **AND** the batch MUST continue executing the remaining validated children
 - **AND** the failed entry MUST contain a stable error code, sanitized message, and the same gRPC status number the action would return when called directly
 - **AND** the consumer MUST be able to reject an incomplete qualification without issuing another discovery request
-
-#### Scenario: Child proof state is isolated
-
-- **WHEN** the broker executes children with Verity enabled
-- **THEN** every child MUST begin with empty proof state and snapshot only the proof produced during that child
-- **AND** a failed or proof-less child MUST NOT inherit a previous child's proof
-- **AND** the outer `ActionResponse.proof` MUST be empty
 
 #### Scenario: Child result contains action-specific evidence
 

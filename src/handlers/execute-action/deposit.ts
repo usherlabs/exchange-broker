@@ -31,11 +31,7 @@ import {
 	DepositPayloadSchema,
 } from "../../schemas/action-payloads";
 import type { ExecuteActionContext } from "./context";
-import {
-	parsePayloadForAction,
-	rejectWithGrpcError,
-	successWithProof,
-} from "./context";
+import { parsePayloadForAction, rejectWithGrpcError, succeed } from "./context";
 
 /** Confirmed from the deposit's own source and Hyperliquid's ledger. */
 async function handleHyperliquidDeposit(
@@ -93,7 +89,7 @@ async function handleHyperliquidDeposit(
 			expectedAmount: value.amount,
 		};
 		if (credit.status !== "credited") {
-			return successWithProof(ctx, {
+			return succeed(ctx, {
 				...answer,
 				...(credit.status === "pending" && { reason: credit.reason }),
 				raw: null,
@@ -118,7 +114,7 @@ async function handleHyperliquidDeposit(
 			},
 		});
 		const observedAmount = Number(credit.creditedAmount);
-		successWithProof(ctx, {
+		succeed(ctx, {
 			...answer,
 			amount: observedAmount,
 			observedAmount,
@@ -189,7 +185,6 @@ export async function handleDeposit(ctx: ExecuteActionContext): Promise<void> {
 			depositBroker.has?.fetchDeposits === false
 		) {
 			return ctx.wrappedCallback(null, {
-				proof: ctx.verity.proof,
 				result: JSON.stringify({
 					status: "unsupported",
 					exchange: normalizedCex,
@@ -292,7 +287,6 @@ export async function handleDeposit(ctx: ExecuteActionContext): Promise<void> {
 				`Amount ${value.amount} at ${value.transactionHash} . Paid to ${value.recipientAddress}`,
 			);
 			return ctx.wrappedCallback(null, {
-				proof: ctx.verity.proof,
 				result: JSON.stringify({
 					status: responseStatus,
 					exchange: normalizedCex,
@@ -324,7 +318,6 @@ export async function handleDeposit(ctx: ExecuteActionContext): Promise<void> {
 			});
 		}
 		return ctx.wrappedCallback(null, {
-			proof: ctx.verity.proof,
 			result: JSON.stringify({
 				status: "not_found",
 				exchange: normalizedCex,
@@ -345,7 +338,6 @@ export async function handleDeposit(ctx: ExecuteActionContext): Promise<void> {
 		const message = getErrorMessage(error);
 		if (error instanceof ccxt.NotSupported) {
 			return ctx.wrappedCallback(null, {
-				proof: ctx.verity.proof,
 				result: JSON.stringify({
 					status: "unsupported",
 					exchange: normalizedCex,

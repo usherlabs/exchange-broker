@@ -1,6 +1,5 @@
 import type { Metadata } from "@grpc/grpc-js";
 import * as grpc from "@grpc/grpc-js";
-import type { Exchange } from "ccxt";
 import { authenticateRequest } from "../../helpers/auth";
 import {
 	type BrokerPoolEntry,
@@ -24,10 +23,6 @@ import {
 } from "../../helpers/session-key-account";
 import { safeLogError } from "../../helpers/shared/errors";
 import { extractTraceId } from "../../helpers/trace-context";
-import {
-	buildVerityTransportFromMetadata,
-	setExchangeTransport,
-} from "../../helpers/verity";
 import type { PolicyConfig } from "../../types";
 import type { ActionRequest, ActionResponse } from "../types";
 import type { ExecuteActionContext } from "./context";
@@ -38,8 +33,6 @@ export type ExecuteActionDeps = {
 	policy: PolicyConfig;
 	brokers: Record<string, BrokerPoolEntry>;
 	whitelistIps: string[];
-	useVerity: boolean;
-	verityProverUrl: string;
 	otelMetrics?: OtelMetrics;
 	brokerArchiver?: BrokerExecutionArchiver;
 	orderActivityTracker?: OrderActivityTracker;
@@ -69,8 +62,6 @@ export function createExecuteActionHandler(deps: ExecuteActionDeps) {
 		policy,
 		brokers,
 		whitelistIps,
-		useVerity,
-		verityProverUrl,
 		otelMetrics,
 		brokerArchiver,
 		orderActivityTracker,
@@ -202,29 +193,7 @@ export function createExecuteActionHandler(deps: ExecuteActionDeps) {
 				}
 			}
 
-			const verity = { proof: "" };
-			const applyVerityToBroker = (
-				targetBroker: Exchange,
-				proofState = verity,
-			) => {
-				// A proof sends the login headers of a request to the prover, and a
-				// session key's login stays valid until the key expires.
-				if (!useVerity || getSessionKeyAccount(targetBroker)) return;
-				const verityTransport = buildVerityTransportFromMetadata(
-					metadata,
-					verityProverUrl,
-					(proof, notaryPubKey) => {
-						proofState.proof = proof;
-						log.debug(`Verity proof received`, {
-							has_proof: proof.length > 0,
-							has_notary_public_key: Boolean(notaryPubKey),
-						});
-					},
-				);
-				setExchangeTransport(targetBroker, verityTransport);
-			};
-
-			const preludeCtx: ExecuteActionContext = {
+			const ctx: ExecuteActionContext = {
 				call,
 				wrappedCallback,
 				action,
@@ -236,10 +205,6 @@ export function createExecuteActionHandler(deps: ExecuteActionDeps) {
 				symbol,
 				selectedBrokerAccount,
 				broker,
-				verity,
-				applyVerityToBroker,
-				useVerity,
-				verityProverUrl,
 				otelMetrics,
 				brokerArchiver,
 				orderActivityTracker,
@@ -247,13 +212,10 @@ export function createExecuteActionHandler(deps: ExecuteActionDeps) {
 			};
 
 			if (action === Action.Call) {
-				const handled = await handleOrderBookCall(preludeCtx);
+				const handled = await handleOrderBookCall(ctx);
 				if (handled) return;
 			}
 
-			applyVerityToBroker(broker);
-
-			const ctx: ExecuteActionContext = { ...preludeCtx, broker };
 			await dispatchExecuteAction(ctx);
 		} catch (error) {
 			safeLogError("ExecuteAction unhandled error", error);

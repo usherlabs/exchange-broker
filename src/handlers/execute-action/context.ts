@@ -55,13 +55,6 @@ export type ExecuteActionContext = {
 	symbol?: string;
 	selectedBrokerAccount?: BrokerAccount;
 	broker: Exchange;
-	verity: { proof: string };
-	applyVerityToBroker: (
-		target: Exchange,
-		proofState?: { proof: string },
-	) => void;
-	useVerity: boolean;
-	verityProverUrl: string;
 	otelMetrics?: OtelMetrics;
 	brokerArchiver?: BrokerExecutionArchiver;
 	orderActivityTracker?: OrderActivityTracker;
@@ -126,12 +119,6 @@ export function rejectWithGrpcError(
 	ctx.wrappedCallback({ code, message: finalMessage }, null);
 }
 
-export function successWithProof(
-	ctx: ExecuteActionContext,
-	result: unknown,
-): void {
-	ctx.wrappedCallback(null, {
-		proof: ctx.verity.proof,
-		result: JSON.stringify(result),
-	});
+export function succeed(ctx: ExecuteActionContext, result: unknown): void {
+	ctx.wrappedCallback(null, { result: JSON.stringify(result) });
 }

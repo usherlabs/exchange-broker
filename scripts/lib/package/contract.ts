@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 export const CONTRACT_PROTO_SHA256 =
-	"9ea8b276dd450788e425fea0b8311c3d20afea68972d531541cf8a41c05e4a9c";
+	"513d1e7d9192913fce1a953f05744ff49de3201adcf1fb286e6eacfd0bb69e9d";
 export const EVIDENCE_SCHEMA_IDS = [
 	"cex-trading-fee-evidence/v1",
 	"cex-market-rule-evidence/v1",

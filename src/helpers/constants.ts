@@ -1,17 +1,3 @@
-export const CCXT_METHODS_WITH_VERITY = [
-	"fetchBalance",
-	"fetchDepositAddress",
-	"fetchDepositAddress",
-	"fetchDepositAddresses",
-	"fetchDepositAddressesByNetwork",
-	"fetchDeposits",
-	"withdraw",
-	"fetchFundingHistory",
-	"fetchWithdrawals",
-	"fetchWithdrawal",
-	"fetchAccountId",
-];
-
 // Keep these values in sync with src/proto/node.proto.
 export const Action = {
 	NoAction: 0,

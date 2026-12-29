@@ -1,0 +1,4 @@
+- [x] 1.1 Remove the prover client, its options, the request tables and the metadata keys
+- [x] 1.2 Remove `proof` from the gRPC answer and the batch entries, and reserve its number and name
+- [x] 1.3 Keep the platform fetch transport with its redirect refusal, and test it
+- [x] 1.4 Update the documentation and the current specs

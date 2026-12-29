@@ -58,7 +58,7 @@ assert.deepEqual(messages.ActionRequest.fields, {
 	cex: { type: "string", id: 3 }, symbol: { type: "string", id: 4 },
 });
 assert.deepEqual(messages.ActionResponse.fields, {
-	result: { type: "string", id: 1 }, proof: { type: "string", id: 2 },
+	result: { type: "string", id: 1 },
 });
 const wire: ActionResponse = JSON.parse(readFileSync(process.argv[2]!, "utf8"));
 const envelope: BatchResponseEnvelope = BatchResponseEnvelopeSchema.parse(JSON.parse(wire.result!));
