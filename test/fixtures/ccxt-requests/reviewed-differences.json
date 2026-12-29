@@ -1043,43 +1043,10 @@
 		}
 	},
 	"hyperliquid/deposit-address.ETH": {
-		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
-			"outcome": "grpc:13",
-			"requests": [
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"spotMeta\"}"
-				}
-			]
+			"outcome": "grpc:12",
+			"requests": []
 		}
 	},
 	"hyperliquid/withdraw.ERC20": {
@@ -1131,43 +1098,10 @@
 		}
 	},
 	"hyperliquid/deposit-address.ERC20": {
-		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
-			"outcome": "grpc:13",
-			"requests": [
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"spotMeta\"}"
-				}
-			]
+			"outcome": "grpc:12",
+			"requests": []
 		}
 	},
 	"hyperliquid/withdraw.BSC": {
@@ -1219,43 +1153,10 @@
 		}
 	},
 	"hyperliquid/deposit-address.BSC": {
-		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
-			"outcome": "grpc:13",
-			"requests": [
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"spotMeta\"}"
-				}
-			]
+			"outcome": "grpc:12",
+			"requests": []
 		}
 	},
 	"hyperliquid/withdraw.BEP20": {
@@ -1307,43 +1208,10 @@
 		}
 	},
 	"hyperliquid/deposit-address.BEP20": {
-		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
-			"outcome": "grpc:13",
-			"requests": [
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"spotMeta\"}"
-				}
-			]
+			"outcome": "grpc:12",
+			"requests": []
 		}
 	},
 	"hyperliquid/withdraw.BNB": {
@@ -1395,43 +1263,10 @@
 		}
 	},
 	"hyperliquid/deposit-address.BNB": {
-		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
-			"outcome": "grpc:13",
-			"requests": [
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"spotMeta\"}"
-				}
-			]
+			"outcome": "grpc:12",
+			"requests": []
 		}
 	},
 	"hyperliquid/withdraw.ARB": {
@@ -1483,43 +1318,10 @@
 		}
 	},
 	"hyperliquid/deposit-address.ARB": {
-		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
-			"outcome": "grpc:13",
-			"requests": [
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"spotMeta\"}"
-				}
-			]
+			"outcome": "grpc:12",
+			"requests": []
 		}
 	},
 	"hyperliquid/withdraw.ARBITRUM": {
@@ -1571,43 +1373,10 @@
 		}
 	},
 	"hyperliquid/deposit-address.ARBITRUM": {
-		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
-			"outcome": "grpc:13",
-			"requests": [
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"spotMeta\"}"
-				}
-			]
+			"outcome": "grpc:12",
+			"requests": []
 		}
 	},
 	"hyperliquid/withdraw.ARBONE": {
@@ -1659,43 +1428,10 @@
 		}
 	},
 	"hyperliquid/deposit-address.ARBONE": {
-		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
-			"outcome": "grpc:13",
-			"requests": [
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"spotMeta\"}"
-				}
-			]
+			"outcome": "grpc:12",
+			"requests": []
 		}
 	},
 	"hyperliquid/withdraw.MATIC": {
@@ -1747,43 +1483,10 @@
 		}
 	},
 	"hyperliquid/deposit-address.MATIC": {
-		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
-			"outcome": "grpc:13",
-			"requests": [
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"spotMeta\"}"
-				}
-			]
+			"outcome": "grpc:12",
+			"requests": []
 		}
 	},
 	"hyperliquid/withdraw.POLYGON": {
@@ -1835,43 +1538,10 @@
 		}
 	},
 	"hyperliquid/deposit-address.POLYGON": {
-		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
-			"outcome": "grpc:13",
-			"requests": [
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"spotMeta\"}"
-				}
-			]
+			"outcome": "grpc:12",
+			"requests": []
 		}
 	},
 	"hyperliquid/withdraw.OPTIMISM": {
@@ -1923,43 +1593,10 @@
 		}
 	},
 	"hyperliquid/deposit-address.OPTIMISM": {
-		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
-			"outcome": "grpc:13",
-			"requests": [
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"spotMeta\"}"
-				}
-			]
+			"outcome": "grpc:12",
+			"requests": []
 		}
 	},
 	"hyperliquid/withdraw.OP": {
@@ -2011,43 +1648,10 @@
 		}
 	},
 	"hyperliquid/deposit-address.OP": {
-		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
-			"outcome": "grpc:13",
-			"requests": [
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"spotMeta\"}"
-				}
-			]
+			"outcome": "grpc:12",
+			"requests": []
 		}
 	},
 	"hyperliquid/withdraw.TRX": {
@@ -2099,43 +1703,10 @@
 		}
 	},
 	"hyperliquid/deposit-address.TRX": {
-		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
-			"outcome": "grpc:13",
-			"requests": [
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"spotMeta\"}"
-				}
-			]
+			"outcome": "grpc:12",
+			"requests": []
 		}
 	},
 	"hyperliquid/withdraw.TRC20": {
@@ -2187,43 +1758,10 @@
 		}
 	},
 	"hyperliquid/deposit-address.TRC20": {
-		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
-			"outcome": "grpc:13",
-			"requests": [
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"spotMeta\"}"
-				}
-			]
+			"outcome": "grpc:12",
+			"requests": []
 		}
 	},
 	"hyperliquid/withdraw.SOL": {
@@ -2275,43 +1813,10 @@
 		}
 	},
 	"hyperliquid/deposit-address.SOL": {
-		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
-			"outcome": "grpc:13",
-			"requests": [
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"spotMeta\"}"
-				}
-			]
+			"outcome": "grpc:12",
+			"requests": []
 		}
 	},
 	"hyperliquid/withdraw.BASE": {
@@ -2363,43 +1868,10 @@
 		}
 	},
 	"hyperliquid/deposit-address.BASE": {
-		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
-			"outcome": "grpc:13",
-			"requests": [
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"spotMeta\"}"
-				}
-			]
+			"outcome": "grpc:12",
+			"requests": []
 		}
 	},
 	"hyperliquid/withdraw.AVAXC": {
@@ -2451,43 +1923,10 @@
 		}
 	},
 	"hyperliquid/deposit-address.AVAXC": {
-		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
-			"outcome": "grpc:13",
-			"requests": [
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"spotMeta\"}"
-				}
-			]
+			"outcome": "grpc:12",
+			"requests": []
 		}
 	},
 	"hyperliquid/withdraw.AVAX": {
@@ -2539,43 +1978,10 @@
 		}
 	},
 	"hyperliquid/deposit-address.AVAX": {
-		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"reason": "Hyperliquid has no deposit address. The broker no longer asks CCXT for one, and outside sandbox mode it refuses with deposit_method_unsupported before sending anything.",
 		"after": {
-			"outcome": "grpc:13",
-			"requests": [
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/exchange",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
-				},
-				{
-					"method": "POST",
-					"url": "https://api.hyperliquid.xyz/info",
-					"headers": {
-						"content-type": "application/json"
-					},
-					"body": "{\"type\":\"spotMeta\"}"
-				}
-			]
+			"outcome": "grpc:12",
+			"requests": []
 		}
 	},
 	"hyperliquid/withdraw.params": {

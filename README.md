@@ -332,6 +332,54 @@ deposit address. It does not test account balances, fill probability, or venue
 acceptance and is not a reservation. Arbitrary venue parameters are not echoed
 or fully validated.
 
+#### Hyperliquid deposits
+
+Hyperliquid has no deposit address. Never send USDC to an address to fund a Hyperliquid account: it would be lost. USDC is deposited with Circle's CCTP: it is burned on Sepolia, sent to Circle's HyperCore forwarder, and the hook data names the account.
+
+The broker supports this on testnet only: USDC from Sepolia, with the Hyperliquid account in sandbox mode. The broker does not send the burn. The broker reads Circle's sandbox API and Hyperliquid's mainnet and testnet APIs.
+
+**Deposit method.** Call `FetchDepositAddresses` with `symbol: "USDC"` and `chain: "SEPOLIA"`. `params` may hold `balance`: `perps` (default) or `spot`. The result is an array with one entry:
+
+```json
+{
+  "method": "cctp-hypercore",
+  "sourceChain": "eip155:11155111",
+  "destinationDomain": 19,
+  "token": "0x1c7d4b196cb0c7b01d743fbc6116a902379c7238",
+  "tokenMessenger": "0x8fe6b999dc680ccfdd5bf7eb0974218be2542daa",
+  "forwarder": "0x02e39ecb8368b41bf68ff99ff351ac9864e5e2a2",
+  "account": "0x<40 lowercase hex>",
+  "balance": "perps",
+  "minFinalityThreshold": 1000,
+  "fee": { "minimumBps": "1", "forwardAtoms": "253800" },
+  "accountKnown": true,
+  "observedAt": "2026-12-29T00:00:00.000Z"
+}
+```
+
+- `account` is the configured account's wallet address (`API_KEY`), not the address of the key that signs for it.
+- `fee` is Circle's current fee for finality threshold 1000. `minimumBps` is in basis points of the burned amount. `forwardAtoms` is the highest forwarding fee, in millionths of a USDC.
+- `accountKnown` is `false` when Hyperliquid mainnet does not know the account.
+
+Outside sandbox mode, on another network, for another asset or with another parameter, the action fails with `deposit_method_unsupported`. The [deposit policy](#policy-configuration) applies to network `SEPOLIA`. `ValidateAction` applies the same checks without reading the fee or the account. The action fails when the fee or the account cannot be read; there is no default.
+
+**Confirm the credit.** In sandbox mode, call `Deposit` with these fields. Outside sandbox mode, `Deposit` looks the transaction up through CCXT, as for other exchanges.
+
+| Field | Meaning |
+| --- | --- |
+| `recipientAddress` | The `account` from the deposit method |
+| `amount` | The USDC burned on Sepolia |
+| `transactionHash` | The hash of the Sepolia burn transaction |
+| `since` | Required. The time of that transaction's block, in milliseconds. An earlier time can match an earlier deposit of the same amount |
+
+| `status` | Meaning |
+| --- | --- |
+| `credited` | Exactly one Hyperliquid ledger entry matches. `observedAmount` is the credited amount (the burned amount minus Circle's fee) and `expectedAmount` is the burned amount |
+| `pending` | Circle knows the transaction, and the credit is not confirmed. `reason` says why, for example when two ledger entries could match |
+| `not_found` | Circle does not know the transaction |
+
+A wrong account or amount fails with `deposit_address_mismatch` or `deposit_amount_mismatch`. A Circle transfer that is complete is not a credit; only Hyperliquid's ledger is. Two deposits of the same amount made close together cannot be told apart: while only one is in the ledger, it matches either transaction.
+
 #### Derive accounts and contract orders
 
 > Since 0.5.1. Tested on Derive testnet: option and perpetual orders, shorts, reduce-only closes, post-only, a resting order and its cancel, and lookup.
@@ -543,13 +591,13 @@ message ActionResponse {
 **Available Actions:**
 
 - `NoAction` (0): No operation
-- `Deposit` (1): Confirm deposit transaction
+- `Deposit` (1): Confirm deposit transaction. See [Hyperliquid deposits](#hyperliquid-deposits).
 - `Withdraw` (2): Withdraw funds
 - `CreateOrder` (3): Create a new order
 - `GetOrderDetails` (4): Get order information
 - `CancelOrder` (5): Cancel an existing order
 - `FetchBalances` (6): Get account balances. Supports `balanceType`: "free", "used", "total" (defaults to "total").
-- `FetchDepositAddresses` (7): Get deposit addresses for a token/network
+- `FetchDepositAddresses` (7): Get deposit addresses for a token/network. For Hyperliquid it returns a deposit method, not an address.
 - `FetchTicker` (8): Get ticker information
 - `FetchCurrency` (9): Get `cex-transfer-network-evidence/v1` for one asset and required network.
 - `Call` (10): Generic method invocation on the underlying broker instance. Provide `functionName`, optional `args` array, and optional `params` object. This action is not batchable.

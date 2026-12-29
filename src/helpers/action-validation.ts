@@ -12,6 +12,13 @@ import {
 } from "./contract-order";
 import { parsePayload } from "./grpc/payload";
 import {
+	CCTP_HYPERCORE_ROUTE,
+	DepositMethodUnsupportedError,
+	HYPERLIQUID_DEPOSIT_NETWORK,
+	type HyperliquidDepositRoute,
+	resolveHyperliquidDepositRoute,
+} from "./hyperliquid-deposit-instruction";
+import {
 	type OrderExecutionFailure,
 	resolveOrderExecution,
 	resolveTravelRuleDecision,
@@ -584,6 +591,54 @@ export async function validateWithdrawAction(
 	};
 }
 
+/** The same checks as the deposit method itself, without reading a source. */
+function validateHyperliquidDepositMethod(
+	input: ActionValidationInput,
+	request: { chain: string; params: Record<string, string> },
+): ActionValidationOutcome {
+	const { policy, broker, cex, symbol } = input;
+	input.checks.push("deposit_method");
+	let route: HyperliquidDepositRoute;
+	try {
+		route = resolveHyperliquidDepositRoute(
+			broker,
+			symbol,
+			request.chain,
+			request.params,
+		);
+	} catch (error) {
+		if (!(error instanceof DepositMethodUnsupportedError)) {
+			throw error;
+		}
+		return refuse([{ code: "capability_unsupported", message: error.message }]);
+	}
+	input.checks.push("deposit_policy");
+	if (
+		!validateDeposit(policy, cex, HYPERLIQUID_DEPOSIT_NETWORK, symbol).valid
+	) {
+		return refuse([
+			{
+				code: "policy_denied",
+				message: "policy_deposit_denied: Deposit refused by broker policy",
+			},
+		]);
+	}
+	return {
+		valid: true,
+		normalized: {
+			asset: symbol,
+			network: networkSummary({
+				operatorAlias: HYPERLIQUID_DEPOSIT_NETWORK,
+				brokerNetworkId: HYPERLIQUID_DEPOSIT_NETWORK,
+				exchangeNetworkId: HYPERLIQUID_DEPOSIT_NETWORK,
+				networkKey: null,
+			}),
+			method: CCTP_HYPERCORE_ROUTE.method,
+			balance: route.balance,
+		},
+	};
+}
+
 export async function validateDepositAddressAction(
 	input: ActionValidationInput,
 ): Promise<ActionValidationOutcome> {
@@ -600,6 +655,9 @@ export async function validateDepositAddressAction(
 		return invalidRequest(parsed.message);
 	}
 	const request = parsed.data;
+	if (cex.trim().toLowerCase() === "hyperliquid") {
+		return validateHyperliquidDepositMethod(input, request);
+	}
 	const reasons: ActionValidationReason[] = [];
 	input.checks.push("exchange_capability", "transfer_network");
 	const method =

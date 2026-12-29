@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Add testnet USDC deposits to Hyperliquid in sandbox mode. Hyperliquid has no
+  deposit address: `FetchDepositAddresses` returns the deposit method
+  (`cctp-hypercore`, a burn on Sepolia) and `ValidateAction` applies the same
+  checks. Outside this route they refuse with `deposit_method_unsupported`.
+- In sandbox mode, `Deposit` on Hyperliquid reports `credited` only when its
+  ledger holds exactly one matching entry. The request needs `since`, the time of
+  the Sepolia transaction in milliseconds. Mainnet and other exchanges behave as
+  before.
+
 ## 0.5.3
 
 - Public subscriptions without API keys now share one loaded market list per
