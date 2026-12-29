@@ -1,13 +1,13 @@
 import { Precise } from "ccxt";
 import {
 	chooseSourceDeposit,
-	findTransferCredit,
-	type HyperliquidCredit,
-	type HyperliquidDepositClaim,
-} from "./hyperliquid-deposit-ledger";
+	type DepositClaim,
+	type DepositCredit,
+} from "./deposit-credit";
+import { decimalAmount } from "./deposit-source";
+import { findTransferCredit } from "./hyperliquid-deposit-ledger";
 import {
 	addressTopic,
-	decimalAmount,
 	type EvmLog,
 	type HyperliquidEnvironment,
 	readAccountKnown,
@@ -74,7 +74,7 @@ export function findWalletCredit(
 	account: string,
 	since: number,
 	amount: string,
-): Promise<HyperliquidCredit> {
+): Promise<DepositCredit> {
 	const { wallet } = CORE_DEPOSIT_WALLETS[environment.name];
 	return findTransferCredit(
 		environment,
@@ -107,8 +107,8 @@ function walletDeposit(log: EvmLog, wallet: string, account: string): string[] {
 export async function confirmCoreDepositWallet(
 	environment: HyperliquidEnvironment,
 	account: string,
-	claim: HyperliquidDepositClaim,
-): Promise<HyperliquidCredit> {
+	claim: DepositClaim,
+): Promise<DepositCredit> {
 	const transaction = await readEvmTransaction(
 		environment.hyperEvm,
 		claim.transactionHash,

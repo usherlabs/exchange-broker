@@ -1,13 +1,13 @@
-import type { CctpRoute } from "./hyperliquid-deposit-cctp-hypercore";
 import {
 	chooseSourceDeposit,
-	findBridgeCredit,
-	type HyperliquidCredit,
-	type HyperliquidDepositClaim,
-} from "./hyperliquid-deposit-ledger";
+	type DepositClaim,
+	type DepositCredit,
+} from "./deposit-credit";
+import { decimalAmount } from "./deposit-source";
+import type { CctpRoute } from "./hyperliquid-deposit-cctp-hypercore";
+import { findBridgeCredit } from "./hyperliquid-deposit-ledger";
 import {
 	addressTopic,
-	decimalAmount,
 	readEvmTransaction,
 	TRANSFER_TOPIC,
 } from "./hyperliquid-deposit-source";
@@ -48,8 +48,8 @@ export function hasArbitrumBridge(route: CctpRoute): boolean {
  */
 export async function confirmBridgeDeposit(
 	{ environment, account, source }: CctpRoute,
-	claim: HyperliquidDepositClaim,
-): Promise<HyperliquidCredit | null> {
+	claim: DepositClaim,
+): Promise<DepositCredit | null> {
 	const { chain, bridge, token } = BRIDGES[environment.name];
 	const transaction = await readEvmTransaction(chain, claim.transactionHash);
 	if (transaction === null) {

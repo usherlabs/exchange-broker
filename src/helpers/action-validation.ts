@@ -10,6 +10,7 @@ import {
 	isContractOrderExchange,
 	validateContractOrderAction,
 } from "./contract-order";
+import { DepositMethodUnsupportedError } from "./deposit-source";
 import { parsePayload } from "./grpc/payload";
 import {
 	type HyperliquidDepositRequest,
@@ -18,7 +19,6 @@ import {
 	resolveHyperliquidDepositRoute,
 	summarizeHyperliquidDepositRoute,
 } from "./hyperliquid-deposit";
-import { DepositMethodUnsupportedError } from "./hyperliquid-deposit-source";
 import {
 	type OrderExecutionFailure,
 	resolveOrderExecution,

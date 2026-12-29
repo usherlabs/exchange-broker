@@ -17,6 +17,10 @@
   transfer or contract call, with the expected credit, fee and preconditions. It
   covers all four Hyperliquid methods from EVM chains; the broker signs nothing.
   `FetchDepositAddresses` stays for simple transfers to an address.
+- Add Lighter deposits to `PrepareDeposit`, on Ethereum and Sepolia: a
+  `ZkLighter.deposit` call with an exact approval, or native ETH. `Deposit`
+  confirms the credit from Lighter's public deposit history.
+  `CEX_BROKER_LIGHTER_API_KEY` is now the account's L1 wallet address.
 - Add deposits to Hyperliquid, on mainnet and testnet. `FetchDepositAddresses`
   returns the deposit method for a symbol and a network: `cctp-hypercore` for USDC
   from any chain Circle supports, `core-deposit-wallet` for USDC on HyperEVM,

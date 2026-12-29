@@ -67,6 +67,12 @@ export function buildCcxtConfig(
 		return null;
 	}
 
+	// Lighter credits deposits to an L1 address. ccxt's privateKey for it is that
+	// wallet's owner key, which the broker does not hold.
+	if (cex === "lighter") {
+		return { walletAddress: normalizeHexCredential(creds.apiKey) };
+	}
+
 	if (isWalletBasedExchange(cex)) {
 		return {
 			walletAddress: normalizeHexCredential(creds.apiKey),

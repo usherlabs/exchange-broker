@@ -1,4 +1,6 @@
 import type { Exchange } from "ccxt";
+import type { DepositClaim, DepositCredit } from "./deposit-credit";
+import { DepositMethodUnsupportedError } from "./deposit-source";
 import {
 	confirmBridgeDeposit,
 	hasArbitrumBridge,
@@ -17,12 +19,7 @@ import {
 	linkedMethod,
 	resolveLinkedRoute,
 } from "./hyperliquid-deposit-hyperevm-linked";
-import type {
-	HyperliquidCredit,
-	HyperliquidDepositClaim,
-} from "./hyperliquid-deposit-ledger";
 import {
-	DepositMethodUnsupportedError,
 	type HyperliquidEnvironment,
 	hyperliquidEnvironment,
 } from "./hyperliquid-deposit-source";
@@ -189,8 +186,8 @@ function isTransactionHash(
 
 export async function confirmHyperliquidDeposit(
 	request: HyperliquidDepositRequest,
-	claim: HyperliquidDepositClaim,
-): Promise<HyperliquidCredit> {
+	claim: DepositClaim,
+): Promise<DepositCredit> {
 	const { account, network } = request;
 	if (!isTransactionHash(request, claim.transactionHash)) {
 		return {

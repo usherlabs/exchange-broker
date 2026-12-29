@@ -208,6 +208,8 @@ gRPC metadata uses the same parity interface: `api-key` carries the wallet addre
 
 Detection is automatic from CCXT `requiredCredentials`. A `dex: true` flag does not imply wallet auth; exchanges such as WOOFi Pro and Modetrade still use API keys.
 
+Lighter is different: `API_KEY` is the L1 wallet address and `API_SECRET` is not used; see [Lighter deposits](#lighter-deposits).
+
 Create the delegated key at the exchange, restricted to trading where the exchange allows it. If an exchange offers no delegated key, do not configure a wallet's owner key for it; see [Scope and credential boundary](#scope-and-credential-boundary). A Derive account always uses a session key; see [Derive accounts and contract orders](#derive-accounts-and-contract-orders).
 
 Treat `API_SECRET` values for wallet exchanges as signing keys with the same operational security as API secrets.
@@ -477,7 +479,7 @@ A wrong account or amount fails with `deposit_address_mismatch` or `deposit_amou
 
 #### Prepare a deposit
 
-`PrepareDeposit` (19) returns the steps of one deposit in the same shape for every venue. The broker only reads: a wallet reviews, signs and sends the steps. Hyperliquid is supported now; another exchange fails with `deposit_method_unsupported`.
+`PrepareDeposit` (19) returns the steps of one deposit in the same shape for every venue. The broker only reads: a wallet reviews, signs and sends the steps. Hyperliquid and [Lighter](#lighter-deposits) are supported; another exchange fails with `deposit_method_unsupported`.
 
 ```typescript
 const prepareDepositRequest = {
@@ -498,7 +500,7 @@ const prepareDepositRequest = {
 | `chain` | The broker network id the deposit is sent on, as in `FetchDepositAddresses` |
 | `amountAtoms` | The amount to spend, as a positive integer in the asset's smallest unit |
 | `maxFeeAtoms` | Optional. The highest fee to accept, in the same unit |
-| `params` | Optional JSON of strings. Hyperliquid accepts `balance` |
+| `params` | Optional JSON of strings. Hyperliquid and Lighter accept `balance` |
 
 The result is one `venue-deposit/v1` document. `PreparedDepositSchema` in the package validates it strictly.
 
@@ -552,7 +554,7 @@ The result is one `venue-deposit/v1` document. `PreparedDepositSchema` in the pa
 - `accountKnown: false` means that the venue has not seen this account and the deposit opens it. This is normal, and `warnings` then says that an activation fee can be charged. When a missing account would stop the credit, the action refuses with `deposit_account_unknown` instead, so a caller needs no rule of its own.
 - Prepare again after `expiresAt`.
 - Only EVM source chains can be prepared, and for Unit only `ETHEREUM`. For the others, `FetchDepositAddresses` still returns the method.
-- To confirm the credit, call the `confirmation` action with `confirmation.params` as `params` and the fields under [Hyperliquid deposits](#hyperliquid-deposits), including `since` for `cctp-hypercore`.
+- To confirm the credit, call the `confirmation` action with `confirmation.params` as `params` and the fields under [Hyperliquid deposits](#hyperliquid-deposits), including `since` for `cctp-hypercore`. Lighter needs no `since`.
 
 | Error | Status | Meaning |
 | --- | --- | --- |
@@ -560,8 +562,21 @@ The result is one `venue-deposit/v1` document. `PreparedDepositSchema` in the pa
 | `policy_deposit_denied` | `PERMISSION_DENIED` | The [deposit policy](#policy-configuration) refuses it |
 | `deposit_account_unknown` | `FAILED_PRECONDITION` | The deposit cannot be credited until the account exists. Only `cctp-hypercore` on testnet needs this, and the account must exist on Hyperliquid mainnet |
 | `deposit_fee_exceeds_max` | `FAILED_PRECONDITION` | The current fee is above `maxFeeAtoms` |
-| `deposit_amount_too_small` | `FAILED_PRECONDITION` | The fee cap or rounding would consume the whole amount |
-| `deposit_amount_below_minimum` | `FAILED_PRECONDITION` | The venue would lose the deposit |
+| `deposit_amount_too_small` | `FAILED_PRECONDITION` | The fee cap or rounding would consume the whole amount, or part of it is finer than the venue takes |
+| `deposit_amount_below_minimum` | `FAILED_PRECONDITION` | The amount is below the venue's minimum |
+
+#### Lighter deposits
+
+`PrepareDeposit` with `cex: "lighter"` prepares one call of `ZkLighter.deposit(_to, _assetIndex, _routeType, _amount)` on Ethereum, with an exact approval for an ERC-20 and native value for ETH. Its `method` is `zklighter-deposit`. `FetchDepositAddresses` has no Lighter method.
+
+- **Account.** `CEX_BROKER_LIGHTER_API_KEY` is the account's L1 wallet address, and the deposit credits its master account. The broker passes no key to CCXT for Lighter and does not use `API_SECRET`, which must still be set for the account to load. Do not put the wallet's owner key there.
+- **Request.** `symbol` is an asset that Lighter lists, `chain` is `ETHEREUM` (`SEPOLIA` in sandbox mode) and `params.balance` is `perps` or `spot`. USDC defaults to `perps`, every other asset to `spot`. Only USDC can go to `perps`.
+- **Sources.** The contract address, assets, decimals and minimums come from Lighter's public API. The broker then reads the contract on Ethereum: the asset must be registered there as the API says. This checks that the two agree, not that the API is honest, so allowlist the contract before signing.
+- **Amounts.** The minimum is the larger of the contract's and the API's. The amount must be a multiple of the contract's tick, such as 10 gwei of ETH.
+- **Never transfer a token to the contract.** A plain ERC-20 transfer to it goes to Lighter's treasury.
+- `accountKnown: false` means that the deposit opens the account.
+
+`Deposit` takes `recipientAddress` (the account), `amount`, `transactionHash` and `params.network`. It reads Lighter's public deposit history of the account. The status is `credited` only when exactly one entry has the transaction's hash, the asset and the amount, and is `completed`. It is `pending` while the entry is not completed or two entries match, and `not_found` while the history has no entry of that hash and asset, which includes a transaction that Lighter has not picked up yet. Another amount fails with `deposit_amount_mismatch`, and another account with `deposit_address_mismatch`.
 
 #### Derive accounts and contract orders
 

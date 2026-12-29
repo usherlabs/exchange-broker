@@ -1,5 +1,6 @@
 import { Precise } from "ccxt";
 import { z } from "zod";
+import type { DepositCredit } from "./deposit-credit";
 import {
 	type HyperliquidEnvironment,
 	readHyperliquidInfo,
@@ -10,29 +11,6 @@ import {
 /** A time-range answer is capped, so a large one is read on from its last time. */
 const LEDGER_PAGE_SIZE = 500;
 const LEDGER_MAX_PAGES = 20;
-
-export type HyperliquidDepositClaim = {
-	recipientAddress: string;
-	/** The amount sent on the source chain. */
-	amount: number;
-	transactionHash: string;
-	/** The time of the source transaction, in milliseconds. */
-	since?: number;
-	params: Record<string, string | number>;
-};
-
-export type HyperliquidCredit =
-	| { status: "invalid_request"; message: string }
-	| { status: "mismatch"; message: string }
-	| { status: "not_found" }
-	| { status: "pending"; reason: string }
-	| {
-			status: "credited";
-			account: string;
-			creditedAmount: string;
-			creditedAt: number;
-			entry: Record<string, unknown>;
-	  };
 
 const LedgerSchema = z.array(
 	z.looseObject({
@@ -105,7 +83,7 @@ export function findTransferCredit(
 	account: string,
 	since: number,
 	matches: (transfer: LedgerTransfer) => boolean,
-): Promise<HyperliquidCredit> {
+): Promise<DepositCredit> {
 	return findLedgerCredit(environment, account, since, (entry) => {
 		const { type } = entry.delta;
 		if (type !== "send" && type !== "spotTransfer") {
@@ -125,7 +103,7 @@ export function findBridgeCredit(
 	since: number,
 	transactionHash: string,
 	amount: string,
-): Promise<HyperliquidCredit> {
+): Promise<DepositCredit> {
 	return findLedgerCredit(environment, account, since, (entry) => {
 		if (entry.delta.type !== "deposit") {
 			return undefined;
@@ -144,7 +122,7 @@ async function findLedgerCredit(
 	account: string,
 	since: number,
 	creditOf: (entry: LedgerEntry) => string | undefined,
-): Promise<HyperliquidCredit> {
+): Promise<DepositCredit> {
 	const credits = (await readLedger(environment, account, since)).flatMap(
 		(entry) => {
 			const amount = entry.time < since ? undefined : creditOf(entry);
@@ -171,30 +149,4 @@ async function findLedgerCredit(
 		creditedAt: credit.entry.time,
 		entry: credit.entry,
 	};
-}
-
-/** The one source amount that the claim describes, or why there is none. */
-export function chooseSourceDeposit(
-	amounts: string[],
-	claim: HyperliquidDepositClaim,
-	noDeposit: string,
-): string | HyperliquidCredit {
-	const [amount, ...others] = amounts.filter(
-		(candidate) => Number(candidate) === claim.amount,
-	);
-	if (others.length > 0) {
-		return {
-			status: "pending",
-			reason: "More than one deposit in the transaction matches",
-		};
-	}
-	return (
-		amount ?? {
-			status: "mismatch",
-			message:
-				amounts[0] === undefined
-					? noDeposit
-					: `deposit_amount_mismatch: expected ${claim.amount}, observed ${amounts[0]}`,
-		}
-	);
 }

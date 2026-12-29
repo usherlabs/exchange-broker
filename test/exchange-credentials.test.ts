@@ -73,6 +73,15 @@ describe("exchange-credentials", () => {
 			});
 		});
 
+		test("takes only the L1 address for lighter", () => {
+			expect(
+				buildCcxtConfig("lighter", {
+					apiKey: WALLET_ADDRESS,
+					apiSecret: "unused",
+				}),
+			).toEqual({ walletAddress: WALLET_ADDRESS });
+		});
+
 		test("returns null when credentials are missing", () => {
 			expect(
 				buildCcxtConfig("hyperliquid", { apiKey: "", apiSecret: PRIVATE_KEY }),

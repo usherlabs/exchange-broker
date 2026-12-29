@@ -1,8 +1,12 @@
+import type { PreparedDeposit } from "../schemas/prepared-deposit";
 import {
-	PREPARED_DEPOSIT_SCHEMA_VERSION,
-	type PreparedDeposit,
-	PreparedDepositSchema,
-} from "../schemas/prepared-deposit";
+	type Amounts,
+	ceilAtoms,
+	type DepositSteps,
+	IRREVERSIBLE,
+	preparedDeposit,
+} from "./deposit-prepare";
+import { DepositMethodUnsupportedError } from "./deposit-source";
 import {
 	type HyperliquidDepositRequest,
 	resolveHyperliquidDepositRoute,
@@ -22,7 +26,6 @@ import {
 	type LinkedRoute,
 	type LinkedToken,
 } from "./hyperliquid-deposit-hyperevm-linked";
-import { DepositMethodUnsupportedError } from "./hyperliquid-deposit-source";
 import {
 	describeUnitDeposit,
 	minimumAtoms,
@@ -34,27 +37,10 @@ import {
  * wallet on an EVM chain carries out.
  */
 
-const VALIDITY_MS = 5 * 60_000;
-const IRREVERSIBLE = "The transfer cannot be undone once sent.";
 const NEW_ACCOUNT =
 	"The venue has not seen this account; the deposit opens it, and the venue can charge an activation fee.";
 const UNIT_ETHEREUM = { mainnet: "eip155:1", testnet: "eip155:11155111" };
 const EVM_ADDRESS = /^0x[0-9a-f]{40}$/;
-
-type Amounts = { amountAtoms: string; maxFeeAtoms?: string };
-
-type Steps = Omit<
-	PreparedDeposit,
-	"schemaVersion" | "venue" | "amountAtoms" | "expiresAt"
->;
-
-/** A decimal number as an integer of the given decimals, rounded up. */
-function ceilAtoms(decimal: string, decimals: number): bigint {
-	const [whole = "0", fraction = ""] = decimal.split(".");
-	const kept = fraction.slice(0, decimals).padEnd(decimals, "0");
-	const rest = /[1-9]/.test(fraction.slice(decimals)) ? 1n : 0n;
-	return BigInt(whole + kept) + rest;
-}
 
 function ceilDivide(value: bigint, divisor: bigint): bigint {
 	return (value + divisor - 1n) / divisor;
@@ -95,7 +81,7 @@ function forwardingHook({ account, balance }: CctpRoute): string {
 async function prepareCctp(
 	route: CctpRoute,
 	{ amountAtoms, maxFeeAtoms }: Amounts,
-): Promise<Steps> {
+): Promise<DepositSteps> {
 	const { network, source, account, balance } = route;
 	if (!source.sourceChain.startsWith("eip155:")) {
 		throw new DepositMethodUnsupportedError(
@@ -170,7 +156,7 @@ async function prepareCctp(
 async function prepareCoreDepositWallet(
 	{ environment, account, balance }: LinkedRoute,
 	{ amountAtoms }: Amounts,
-): Promise<Steps> {
+): Promise<DepositSteps> {
 	const method = await describeCoreDepositWallet(environment, account, balance);
 	return {
 		method: method.method,
@@ -220,7 +206,7 @@ async function prepareCoreDepositWallet(
 async function prepareLinked(
 	route: LinkedRoute & { token: LinkedToken },
 	{ amountAtoms }: Amounts,
-): Promise<Steps> {
+): Promise<DepositSteps> {
 	const { account, token } = route;
 	const amount = BigInt(amountAtoms);
 	// Hyperliquid burns what its own decimals cannot hold.
@@ -273,7 +259,7 @@ async function prepareLinked(
 async function prepareUnit(
 	route: UnitRoute,
 	{ amountAtoms, maxFeeAtoms }: Amounts,
-): Promise<Steps> {
+): Promise<DepositSteps> {
 	const { environment, account, asset } = route;
 	const network = asset.nativeChain.toUpperCase();
 	if (network !== "ETHEREUM") {
@@ -346,7 +332,7 @@ async function prepareUnit(
 async function prepareSteps(
 	request: HyperliquidDepositRequest,
 	amounts: Amounts,
-): Promise<Steps> {
+): Promise<DepositSteps> {
 	const { kind, route } = await resolveHyperliquidDepositRoute(request);
 	switch (kind) {
 		case "cctp":
@@ -364,19 +350,10 @@ export async function prepareHyperliquidDeposit(
 	request: HyperliquidDepositRequest,
 	amounts: Amounts,
 ): Promise<PreparedDeposit> {
-	const steps = await prepareSteps(request, amounts);
-	const { accountKnown, warnings } = steps.preconditions;
-	return PreparedDepositSchema.parse({
-		schemaVersion: PREPARED_DEPOSIT_SCHEMA_VERSION,
-		venue: "hyperliquid",
-		amountAtoms: amounts.amountAtoms,
-		...steps,
-		preconditions: {
-			...steps.preconditions,
-			warnings: accountKnown ? warnings : [...warnings, NEW_ACCOUNT],
-		},
-		expiresAt: new Date(
-			Date.parse(steps.observedAt) + VALIDITY_MS,
-		).toISOString(),
-	});
+	return preparedDeposit(
+		"hyperliquid",
+		amounts.amountAtoms,
+		await prepareSteps(request, amounts),
+		NEW_ACCOUNT,
+	);
 }

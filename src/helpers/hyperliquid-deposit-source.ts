@@ -1,16 +1,12 @@
-import ccxt, { type Exchange, Precise } from "ccxt";
+import ccxt, { type Exchange } from "ccxt";
 import { z } from "zod";
+import { checkAnswer, type EvmChain, readRpc } from "./deposit-source";
 import { setExchangeTransport } from "./exchange-transport";
 
 /**
- * Reads every service behind a Hyperliquid deposit: Hyperliquid through the
- * broker's own CCXT exchange, and the others over HTTP.
+ * Reads Hyperliquid through the broker's own CCXT exchange, and HyperEVM and
+ * Arbitrum over their public RPC.
  */
-
-const REQUEST_TIMEOUT_MS = 10_000;
-/** Public RPC endpoints refuse bursts, so a refused read is tried again. */
-const RPC_RETRY_DELAYS_MS = [500, 1_000, 2_000];
-const RPC_RATE_LIMITED = -32005;
 
 const ENVIRONMENTS = {
 	mainnet: {
@@ -45,56 +41,6 @@ export function hyperliquidEnvironment(
 		...(broker.isSandboxModeEnabled === true ? testnet : mainnet),
 		hyperliquid: broker,
 	};
-}
-
-export class DepositMethodUnsupportedError extends Error {
-	constructor(reason: string) {
-		super(`deposit_method_unsupported: ${reason}`);
-		this.name = "DepositMethodUnsupportedError";
-	}
-}
-
-/** One request to a source. A redirect would leave the origin. */
-export function requestSource(url: string, body?: unknown): Promise<Response> {
-	return fetch(url, {
-		...(body !== undefined && {
-			method: "POST",
-			headers: { "content-type": "application/json" },
-			body: JSON.stringify(body),
-		}),
-		redirect: "error",
-		signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-	});
-}
-
-/** Reads an answer in the expected shape. Anything else is an error. */
-export async function readSourceAnswer<T>(
-	source: string,
-	response: Response,
-	schema: z.ZodType<T>,
-): Promise<T> {
-	if (!response.ok) {
-		throw new Error(`${source} answered HTTP ${response.status}`);
-	}
-	let body: unknown;
-	try {
-		body = await response.json();
-	} catch {
-		throw new Error(`${source} answered with invalid JSON`);
-	}
-	return checkAnswer(source, body, schema);
-}
-
-function checkAnswer<T>(
-	source: string,
-	answer: unknown,
-	schema: z.ZodType<T>,
-): T {
-	const parsed = schema.safeParse(answer);
-	if (!parsed.success) {
-		throw new Error(`${source} gave an unexpected answer`);
-	}
-	return parsed.data;
 }
 
 /**
@@ -155,43 +101,6 @@ export async function readAccountKnown(
 export const TRANSFER_TOPIC =
 	"0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 
-export type EvmChain = { name: string; rpc: string };
-
-const RpcErrorSchema = z.object({ code: z.number(), message: z.string() });
-
-async function readRpc<T>(
-	{ name, rpc }: EvmChain,
-	method: string,
-	params: unknown[],
-	result: z.ZodType<T>,
-): Promise<T> {
-	const source = `${name} ${method} request`;
-	const schema = z.union([
-		z.object({ error: RpcErrorSchema }),
-		z.object({ result }),
-	]);
-	for (let attempt = 0; ; attempt++) {
-		const response = await requestSource(rpc, {
-			jsonrpc: "2.0",
-			id: 1,
-			method,
-			params,
-		});
-		const answer =
-			response.status === 429
-				? { error: { code: RPC_RATE_LIMITED, message: "rate limited" } }
-				: await readSourceAnswer(source, response, schema);
-		if ("result" in answer) {
-			return answer.result as T;
-		}
-		const delay = RPC_RETRY_DELAYS_MS[attempt];
-		if (answer.error.code !== RPC_RATE_LIMITED || delay === undefined) {
-			throw new Error(`${source} failed: ${answer.error.message}`);
-		}
-		await new Promise((resolve) => setTimeout(resolve, delay));
-	}
-}
-
 const hexSchema = z.string().regex(/^0x[0-9a-f]*$/i);
 
 const ReceiptSchema = z
@@ -235,15 +144,4 @@ export async function readEvmTransaction(
 /** An address as an indexed event argument. */
 export function addressTopic(address: string): string {
 	return `0x${address.slice(2).toLowerCase().padStart(64, "0")}`;
-}
-
-/** An integer number of atoms as a decimal amount. */
-export function decimalAmount(
-	atoms: string | bigint,
-	decimals: number,
-): string {
-	const amount = new Precise(String(atoms));
-	amount.decimals += decimals;
-	amount.reduce();
-	return amount.toString();
 }
