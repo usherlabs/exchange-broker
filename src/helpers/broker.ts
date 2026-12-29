@@ -73,6 +73,10 @@ export function applyCommonExchangeConfig(exchange: Exchange) {
 			name: "miniTicker",
 		};
 	}
+	if (exchange.id === "hyperliquid") {
+		// CCXT otherwise approves its own builder address and adds 0.01% to orders.
+		exchange.options.builderFee = false;
+	}
 	// Register Binance's travel-rule endpoints (no-op for other exchanges): the
 	// withdraw apply endpoint and the deposit reconciler's read/provide-info
 	// endpoints. Registered here so every account instance carries them before the

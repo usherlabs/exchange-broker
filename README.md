@@ -198,6 +198,8 @@ Create the delegated key at the exchange, restricted to trading where the exchan
 
 Treat `API_SECRET` values for wallet exchanges as signing keys with the same operational security as API secrets.
 
+CCXT adds its own builder fee to Hyperliquid orders by default. The broker sets that fee to zero for every Hyperliquid account. With a wallet's owner key, CCXT may still attach its builder address to orders, at no charge.
+
 #### Spot vs perp (`marketType`)
 
 The broker **defaults to spot everywhere** unless a request explicitly opts into perps/futures. This overrides exchange-level CCXT defaults (for example Hyperliquid's internal `defaultType: swap`).

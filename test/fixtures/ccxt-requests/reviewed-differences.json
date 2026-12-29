@@ -545,5 +545,2133 @@
 				}
 			]
 		}
+	},
+	"hyperliquid/order.limit": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"order\",\"orders\":[{\"a\":1,\"b\":false,\"p\":\"2500.3\",\"s\":\"0.5\",\"r\":false,\"t\":{\"limit\":{\"tif\":\"Gtc\"}}}],\"grouping\":\"na\",\"builder\":{\"b\":\"0x6530512a6c89c7cfcebc3ba7fcd9ada5f30827a6\",\"f\":0}},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xf3cdd658bb05858fa2a8c39bb28f513ee9c85510ea2fe5d04969d839bdfec683\",\"s\":\"0x740a421882d1bb9deb6ceece2a1363441375aff48cb9e77ba8a03f40e8999ad3\",\"v\":28}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/order.market": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"order\",\"orders\":[{\"a\":1,\"b\":false,\"p\":\"2375.2\",\"s\":\"0.5\",\"r\":false,\"t\":{\"limit\":{\"tif\":\"Ioc\"}}}],\"grouping\":\"na\",\"builder\":{\"b\":\"0x6530512a6c89c7cfcebc3ba7fcd9ada5f30827a6\",\"f\":0}},\"nonce\":1767225600002,\"signature\":{\"r\":\"0x45c6fc0fb0447be06ca79791a408c8ed03a18af46cae42ff9fcdefbdb35ec96c\",\"s\":\"0x76256e24d62f1a1b404b032b4d1f7224dd5cad95180333eb61fda9aa442f6284\",\"v\":28}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/order.limit.buy": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"order\",\"orders\":[{\"a\":1,\"b\":true,\"p\":\"2500.3\",\"s\":\"0.5\",\"r\":false,\"t\":{\"limit\":{\"tif\":\"Gtc\"}}}],\"grouping\":\"na\",\"builder\":{\"b\":\"0x6530512a6c89c7cfcebc3ba7fcd9ada5f30827a6\",\"f\":0}},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xba7c227d0cc78c5f532e7671d152b742e4ff5369d8a7e7762062f0594a3b09c6\",\"s\":\"0xf160a8fb5ec731654ac9e391c4573165d0ee18590c969e7afed18f1bc16df3b\",\"v\":27}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/order.amount-base": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"order\",\"orders\":[{\"a\":1,\"b\":false,\"p\":\"2500.3\",\"s\":\"0.5\",\"r\":false,\"t\":{\"limit\":{\"tif\":\"Gtc\"}}}],\"grouping\":\"na\",\"builder\":{\"b\":\"0x6530512a6c89c7cfcebc3ba7fcd9ada5f30827a6\",\"f\":0}},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xf3cdd658bb05858fa2a8c39bb28f513ee9c85510ea2fe5d04969d839bdfec683\",\"s\":\"0x740a421882d1bb9deb6ceece2a1363441375aff48cb9e77ba8a03f40e8999ad3\",\"v\":28}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/order.passive": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"order\",\"orders\":[{\"a\":1,\"b\":false,\"p\":\"2500.3\",\"s\":\"0.5\",\"r\":false,\"t\":{\"limit\":{\"tif\":\"Alo\"}}}],\"grouping\":\"na\",\"builder\":{\"b\":\"0x6530512a6c89c7cfcebc3ba7fcd9ada5f30827a6\",\"f\":0}},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xdd659e17695885498c226938c854281bdcd87bd9e12345e32c30f72c20b0d410\",\"s\":\"0x327fd67a321d5c0442821014423e3e6bc7fd78ffc40183c5668aa9e2722058b4\",\"v\":27}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/order.client-id": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"order\",\"orders\":[{\"a\":1,\"b\":false,\"p\":\"2500.3\",\"s\":\"0.5\",\"r\":false,\"t\":{\"limit\":{\"tif\":\"Gtc\"}},\"c\":\"0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd\"}],\"grouping\":\"na\",\"builder\":{\"b\":\"0x6530512a6c89c7cfcebc3ba7fcd9ada5f30827a6\",\"f\":0}},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xeeefc33858551d8f10f1890360b36bb8821c6d44904c1501942c770d1716b8f7\",\"s\":\"0x11d674f2cf7399539f3468690fbf984bc88adfb1cce4e1630fd5bc188ed89136\",\"v\":27}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/order.tif.GTC": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"order\",\"orders\":[{\"a\":1,\"b\":false,\"p\":\"2500.3\",\"s\":\"0.5\",\"r\":false,\"t\":{\"limit\":{\"tif\":\"Gtc\"}}}],\"grouping\":\"na\",\"builder\":{\"b\":\"0x6530512a6c89c7cfcebc3ba7fcd9ada5f30827a6\",\"f\":0}},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xf3cdd658bb05858fa2a8c39bb28f513ee9c85510ea2fe5d04969d839bdfec683\",\"s\":\"0x740a421882d1bb9deb6ceece2a1363441375aff48cb9e77ba8a03f40e8999ad3\",\"v\":28}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/order.tif.IOC": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"order\",\"orders\":[{\"a\":1,\"b\":false,\"p\":\"2500.3\",\"s\":\"0.5\",\"r\":false,\"t\":{\"limit\":{\"tif\":\"Ioc\"}}}],\"grouping\":\"na\",\"builder\":{\"b\":\"0x6530512a6c89c7cfcebc3ba7fcd9ada5f30827a6\",\"f\":0}},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xd6e6917961fce9ec74ff32dbf6f1f8b3934f52da62992f3c6ca01fad72457b44\",\"s\":\"0x5fcfd8af90f8e3c2b974967e2aef27cc8a8f86ecc4bb698ca16f84b670d0100f\",\"v\":27}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/order.tif.PO": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"order\",\"orders\":[{\"a\":1,\"b\":false,\"p\":\"2500.3\",\"s\":\"0.5\",\"r\":false,\"t\":{\"limit\":{\"tif\":\"Alo\"}}}],\"grouping\":\"na\",\"builder\":{\"b\":\"0x6530512a6c89c7cfcebc3ba7fcd9ada5f30827a6\",\"f\":0}},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xdd659e17695885498c226938c854281bdcd87bd9e12345e32c30f72c20b0d410\",\"s\":\"0x327fd67a321d5c0442821014423e3e6bc7fd78ffc40183c5668aa9e2722058b4\",\"v\":27}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/order.cancel": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"nonce\":1767225600002,\"action\":{\"type\":\"cancel\",\"cancels\":[{\"a\":1,\"o\":12345}]},\"signature\":{\"r\":\"0x802a55a488a80431ece8c30b2cbaf73a1d4fa36c85f707d0b41d7370e24b049f\",\"s\":\"0x8f5812104c544cecdc4e99a109b872dff2c304f78c0fd76ccb5f7f2fc301e70\",\"v\":27}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/deposit.lookup.network": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userNonFundingLedgerUpdates\",\"user\":\"0x00000000000000000000000000000000000000b2\",\"network\":\"ARB\"}"
+				}
+			]
+		}
+	},
+	"hyperliquid/withdraw.ETH": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"destination\":\"0x00000000000000000000000000000000000000a1\",\"amount\":\"12.5\",\"time\":1767225600002,\"type\":\"withdraw3\"},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xa70bcda601f1687f7835d1c81742fb92adb0635a516a997b9d73c218f751525a\",\"s\":\"0x39a3db7eb974ad34eee80578bc6e0741ce95a953caeb0686f23ce0239130c677\",\"v\":28}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/deposit-address.ETH": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "grpc:13",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				}
+			]
+		}
+	},
+	"hyperliquid/withdraw.ERC20": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"destination\":\"0x00000000000000000000000000000000000000a1\",\"amount\":\"12.5\",\"time\":1767225600002,\"type\":\"withdraw3\"},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xa70bcda601f1687f7835d1c81742fb92adb0635a516a997b9d73c218f751525a\",\"s\":\"0x39a3db7eb974ad34eee80578bc6e0741ce95a953caeb0686f23ce0239130c677\",\"v\":28}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/deposit-address.ERC20": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "grpc:13",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				}
+			]
+		}
+	},
+	"hyperliquid/withdraw.BSC": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"destination\":\"0x00000000000000000000000000000000000000a1\",\"amount\":\"12.5\",\"time\":1767225600002,\"type\":\"withdraw3\"},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xa70bcda601f1687f7835d1c81742fb92adb0635a516a997b9d73c218f751525a\",\"s\":\"0x39a3db7eb974ad34eee80578bc6e0741ce95a953caeb0686f23ce0239130c677\",\"v\":28}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/deposit-address.BSC": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "grpc:13",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				}
+			]
+		}
+	},
+	"hyperliquid/withdraw.BEP20": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"destination\":\"0x00000000000000000000000000000000000000a1\",\"amount\":\"12.5\",\"time\":1767225600002,\"type\":\"withdraw3\"},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xa70bcda601f1687f7835d1c81742fb92adb0635a516a997b9d73c218f751525a\",\"s\":\"0x39a3db7eb974ad34eee80578bc6e0741ce95a953caeb0686f23ce0239130c677\",\"v\":28}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/deposit-address.BEP20": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "grpc:13",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				}
+			]
+		}
+	},
+	"hyperliquid/withdraw.BNB": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"destination\":\"0x00000000000000000000000000000000000000a1\",\"amount\":\"12.5\",\"time\":1767225600002,\"type\":\"withdraw3\"},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xa70bcda601f1687f7835d1c81742fb92adb0635a516a997b9d73c218f751525a\",\"s\":\"0x39a3db7eb974ad34eee80578bc6e0741ce95a953caeb0686f23ce0239130c677\",\"v\":28}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/deposit-address.BNB": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "grpc:13",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				}
+			]
+		}
+	},
+	"hyperliquid/withdraw.ARB": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"destination\":\"0x00000000000000000000000000000000000000a1\",\"amount\":\"12.5\",\"time\":1767225600002,\"type\":\"withdraw3\"},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xa70bcda601f1687f7835d1c81742fb92adb0635a516a997b9d73c218f751525a\",\"s\":\"0x39a3db7eb974ad34eee80578bc6e0741ce95a953caeb0686f23ce0239130c677\",\"v\":28}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/deposit-address.ARB": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "grpc:13",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				}
+			]
+		}
+	},
+	"hyperliquid/withdraw.ARBITRUM": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"destination\":\"0x00000000000000000000000000000000000000a1\",\"amount\":\"12.5\",\"time\":1767225600002,\"type\":\"withdraw3\"},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xa70bcda601f1687f7835d1c81742fb92adb0635a516a997b9d73c218f751525a\",\"s\":\"0x39a3db7eb974ad34eee80578bc6e0741ce95a953caeb0686f23ce0239130c677\",\"v\":28}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/deposit-address.ARBITRUM": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "grpc:13",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				}
+			]
+		}
+	},
+	"hyperliquid/withdraw.ARBONE": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"destination\":\"0x00000000000000000000000000000000000000a1\",\"amount\":\"12.5\",\"time\":1767225600002,\"type\":\"withdraw3\"},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xa70bcda601f1687f7835d1c81742fb92adb0635a516a997b9d73c218f751525a\",\"s\":\"0x39a3db7eb974ad34eee80578bc6e0741ce95a953caeb0686f23ce0239130c677\",\"v\":28}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/deposit-address.ARBONE": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "grpc:13",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				}
+			]
+		}
+	},
+	"hyperliquid/withdraw.MATIC": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"destination\":\"0x00000000000000000000000000000000000000a1\",\"amount\":\"12.5\",\"time\":1767225600002,\"type\":\"withdraw3\"},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xa70bcda601f1687f7835d1c81742fb92adb0635a516a997b9d73c218f751525a\",\"s\":\"0x39a3db7eb974ad34eee80578bc6e0741ce95a953caeb0686f23ce0239130c677\",\"v\":28}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/deposit-address.MATIC": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "grpc:13",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				}
+			]
+		}
+	},
+	"hyperliquid/withdraw.POLYGON": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"destination\":\"0x00000000000000000000000000000000000000a1\",\"amount\":\"12.5\",\"time\":1767225600002,\"type\":\"withdraw3\"},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xa70bcda601f1687f7835d1c81742fb92adb0635a516a997b9d73c218f751525a\",\"s\":\"0x39a3db7eb974ad34eee80578bc6e0741ce95a953caeb0686f23ce0239130c677\",\"v\":28}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/deposit-address.POLYGON": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "grpc:13",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				}
+			]
+		}
+	},
+	"hyperliquid/withdraw.OPTIMISM": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"destination\":\"0x00000000000000000000000000000000000000a1\",\"amount\":\"12.5\",\"time\":1767225600002,\"type\":\"withdraw3\"},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xa70bcda601f1687f7835d1c81742fb92adb0635a516a997b9d73c218f751525a\",\"s\":\"0x39a3db7eb974ad34eee80578bc6e0741ce95a953caeb0686f23ce0239130c677\",\"v\":28}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/deposit-address.OPTIMISM": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "grpc:13",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				}
+			]
+		}
+	},
+	"hyperliquid/withdraw.OP": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"destination\":\"0x00000000000000000000000000000000000000a1\",\"amount\":\"12.5\",\"time\":1767225600002,\"type\":\"withdraw3\"},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xa70bcda601f1687f7835d1c81742fb92adb0635a516a997b9d73c218f751525a\",\"s\":\"0x39a3db7eb974ad34eee80578bc6e0741ce95a953caeb0686f23ce0239130c677\",\"v\":28}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/deposit-address.OP": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "grpc:13",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				}
+			]
+		}
+	},
+	"hyperliquid/withdraw.TRX": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"destination\":\"0x00000000000000000000000000000000000000a1\",\"amount\":\"12.5\",\"time\":1767225600002,\"type\":\"withdraw3\"},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xa70bcda601f1687f7835d1c81742fb92adb0635a516a997b9d73c218f751525a\",\"s\":\"0x39a3db7eb974ad34eee80578bc6e0741ce95a953caeb0686f23ce0239130c677\",\"v\":28}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/deposit-address.TRX": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "grpc:13",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				}
+			]
+		}
+	},
+	"hyperliquid/withdraw.TRC20": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"destination\":\"0x00000000000000000000000000000000000000a1\",\"amount\":\"12.5\",\"time\":1767225600002,\"type\":\"withdraw3\"},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xa70bcda601f1687f7835d1c81742fb92adb0635a516a997b9d73c218f751525a\",\"s\":\"0x39a3db7eb974ad34eee80578bc6e0741ce95a953caeb0686f23ce0239130c677\",\"v\":28}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/deposit-address.TRC20": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "grpc:13",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				}
+			]
+		}
+	},
+	"hyperliquid/withdraw.SOL": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"destination\":\"0x00000000000000000000000000000000000000a1\",\"amount\":\"12.5\",\"time\":1767225600002,\"type\":\"withdraw3\"},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xa70bcda601f1687f7835d1c81742fb92adb0635a516a997b9d73c218f751525a\",\"s\":\"0x39a3db7eb974ad34eee80578bc6e0741ce95a953caeb0686f23ce0239130c677\",\"v\":28}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/deposit-address.SOL": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "grpc:13",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				}
+			]
+		}
+	},
+	"hyperliquid/withdraw.BASE": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"destination\":\"0x00000000000000000000000000000000000000a1\",\"amount\":\"12.5\",\"time\":1767225600002,\"type\":\"withdraw3\"},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xa70bcda601f1687f7835d1c81742fb92adb0635a516a997b9d73c218f751525a\",\"s\":\"0x39a3db7eb974ad34eee80578bc6e0741ce95a953caeb0686f23ce0239130c677\",\"v\":28}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/deposit-address.BASE": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "grpc:13",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				}
+			]
+		}
+	},
+	"hyperliquid/withdraw.AVAXC": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"destination\":\"0x00000000000000000000000000000000000000a1\",\"amount\":\"12.5\",\"time\":1767225600002,\"type\":\"withdraw3\"},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xa70bcda601f1687f7835d1c81742fb92adb0635a516a997b9d73c218f751525a\",\"s\":\"0x39a3db7eb974ad34eee80578bc6e0741ce95a953caeb0686f23ce0239130c677\",\"v\":28}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/deposit-address.AVAXC": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "grpc:13",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				}
+			]
+		}
+	},
+	"hyperliquid/withdraw.AVAX": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"destination\":\"0x00000000000000000000000000000000000000a1\",\"amount\":\"12.5\",\"time\":1767225600002,\"type\":\"withdraw3\"},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xa70bcda601f1687f7835d1c81742fb92adb0635a516a997b9d73c218f751525a\",\"s\":\"0x39a3db7eb974ad34eee80578bc6e0741ce95a953caeb0686f23ce0239130c677\",\"v\":28}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/deposit-address.AVAX": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "grpc:13",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				}
+			]
+		}
+	},
+	"hyperliquid/withdraw.params": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"destination\":\"0x00000000000000000000000000000000000000a1\",\"amount\":\"12.5\",\"time\":1767225600002,\"type\":\"withdraw3\"},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xa70bcda601f1687f7835d1c81742fb92adb0635a516a997b9d73c218f751525a\",\"s\":\"0x39a3db7eb974ad34eee80578bc6e0741ce95a953caeb0686f23ce0239130c677\",\"v\":28}}"
+				}
+			]
+		}
+	},
+	"hyperliquid/withdraw.tag-param": {
+		"reason": "The broker sets CCXT's builder fee to zero: the approval asks for a maximum of 0% and orders carry a fee of 0. Nothing else in the request changes except its signature.",
+		"after": {
+			"outcome": "ok",
+			"requests": [
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"type\":\"setReferrer\",\"code\":\"CCXT1\"},\"nonce\":1767225600001,\"signature\":{\"r\":\"0x4727fa39197bcfd0584b98db4c61dfe50b28a3a87854351b5f31fbe192ae0428\",\"s\":\"0x1b3524fd2cb895b81fdd22f5a31a89dbe75a56cf46416cf23aef1df57c3d035b\",\"v\":27}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"userAbstraction\",\"user\":\"0x00000000000000000000000000000000000000b2\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"maxFeeRate\":\"0%\",\"builder\":\"0x6530512A6c89C7cfCEbC3BA7fcD9aDa5f30827a6\",\"nonce\":1767225600000,\"type\":\"approveBuilderFee\"},\"nonce\":1767225600000,\"signature\":{\"r\":\"0x96e4b4704c9e90aca1d371a831e67a246aabd25cda850363469afeba34ab05e5\",\"s\":\"0x173fad9859f6e7e093471d6ecf45da66ab71b83ec67cb11a24b8f5692d24323e\",\"v\":28}}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/info",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"type\":\"spotMeta\"}"
+				},
+				{
+					"method": "POST",
+					"url": "https://api.hyperliquid.xyz/exchange",
+					"headers": {
+						"content-type": "application/json"
+					},
+					"body": "{\"action\":{\"hyperliquidChain\":\"Mainnet\",\"signatureChainId\":\"0x66eee\",\"destination\":\"0x00000000000000000000000000000000000000a1\",\"amount\":\"12.5\",\"time\":1767225600002,\"type\":\"withdraw3\"},\"nonce\":1767225600002,\"signature\":{\"r\":\"0xa70bcda601f1687f7835d1c81742fb92adb0635a516a997b9d73c218f751525a\",\"s\":\"0x39a3db7eb974ad34eee80578bc6e0741ce95a953caeb0686f23ce0239130c677\",\"v\":28}}"
+				}
+			]
+		}
 	}
 }
