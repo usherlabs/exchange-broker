@@ -334,11 +334,24 @@ or fully validated.
 
 #### Hyperliquid deposits
 
-Hyperliquid has no deposit address. Never send USDC to an address to fund a Hyperliquid account: it would be lost. USDC is deposited with Circle's CCTP: it is burned on Sepolia, sent to Circle's HyperCore forwarder, and the hook data names the account.
+Hyperliquid has no deposit address of its own. `FetchDepositAddresses` answers with the deposit method for a symbol and a network, and `Deposit` confirms the credit from Hyperliquid's ledger. The broker keeps no list of tokens: Hyperliquid, Circle and Unit say what they accept. The broker sends no deposit. An account in sandbox mode uses the testnets of all three.
 
-The broker supports this on testnet only: USDC from Sepolia, with the Hyperliquid account in sandbox mode. The broker does not send the burn. The broker reads Circle's sandbox API and Hyperliquid's mainnet and testnet APIs.
+| Symbol and `chain` | `method` | What to do | Credited balance |
+| --- | --- | --- | --- |
+| `USDC` from a CCTP network | `cctp-hypercore` | Burn through Circle's CCTP | perps or spot |
+| `USDC` on `HYPEREVM` | `core-deposit-wallet` | Call Circle's `CoreDepositWallet` | perps or spot |
+| Any other linked token on `HYPEREVM`, and `HYPE` | `hyperevm-linked` | Transfer to the token's system address | spot |
+| An asset that Unit accepts, on its own chain, such as `BTC` on `BITCOIN` | `unit` | Send to the returned `address` | spot |
 
-**Deposit method.** Call `FetchDepositAddresses` with `symbol: "USDC"` and `chain: "SEPOLIA"`. `params` may hold `balance`: `perps` (default) or `spot`. The result is an array with one entry:
+`params` may hold `balance`: `perps` or `spot`. For USDC the default is `perps`. Every method holds:
+
+- `account`: the configured account's wallet address (`API_KEY`), which is the only account credited. It is not the address of the key that signs for it.
+- `accountKnown`: `false` when Hyperliquid does not know the account. For `cctp-hypercore` it is always about mainnet, because Circle's testnet deposits also need the account to exist there. Hyperliquid charges a new account a one-time activation fee.
+- `observedAt`: the time of the answer.
+
+A symbol, network or parameter that is not accepted fails with `deposit_method_unsupported`. The [deposit policy](#policy-configuration) applies to the `chain` and the symbol. `ValidateAction` applies the same checks; for `HYPEREVM` and Unit it reads whether the asset is accepted. When a source cannot be read or gives an unexpected answer the action fails; there is no default.
+
+**`cctp-hypercore`.** USDC is burned on the source chain with `depositForBurnWithHook`, sent to Circle's HyperCore forwarder, and the hook data names the account. Never send USDC to the forwarder or to another address in this method: it would be lost.
 
 ```json
 {
@@ -357,28 +370,94 @@ The broker supports this on testnet only: USDC from Sepolia, with the Hyperliqui
 }
 ```
 
-- `account` is the configured account's wallet address (`API_KEY`), not the address of the key that signs for it.
 - `fee` is Circle's current fee for finality threshold 1000. `minimumBps` is in basis points of the burned amount. `forwardAtoms` is the highest forwarding fee, in millionths of a USDC.
-- `accountKnown` is `false` when Hyperliquid mainnet does not know the account.
+- Hexadecimal addresses are lowercase. `token` and `tokenMessenger` are in the source chain's own form.
+- Mainnet networks: `ETHEREUM`, `AVALANCHE`, `OPTIMISM`, `ARBITRUM`, `SOLANA`, `BASE`, `POLYGON`, `SUI`, `APTOS`, `UNICHAIN`, `LINEA`, `CODEX`, `SONIC`, `WORLDCHAIN`, `MONAD`, `SEI`, `XDC`, `INK`, `PLUME`, `STARKNET`, `ARC`, `STELLAR`, `EDGE`, `INJECTIVE`, `MORPH`, `PHAROS`, `CRONOS`, `PLASMA`, `XLAYER`.
+- Testnet networks: `SEPOLIA`, `AVALANCHE_FUJI`, `OPTIMISM_SEPOLIA`, `ARBITRUM_SEPOLIA`, `SOLANA_DEVNET`, `BASE_SEPOLIA`, `POLYGON_AMOY`, `APTOS_TESTNET`, `UNICHAIN_SEPOLIA`, `LINEA_SEPOLIA`, `CODEX_TESTNET`, `SONIC_TESTNET`, `WORLDCHAIN_SEPOLIA`, `MONAD_TESTNET`, `SEI_TESTNET`, `XDC_APOTHEM`, `INK_TESTNET`, `PLUME_TESTNET`, `STARKNET_SEPOLIA`, `ARC_TESTNET`, `STELLAR_TESTNET`, `EDGE_TESTNET`, `INJECTIVE_TESTNET`, `MORPH_HOODI`, `PHAROS_TESTNET`, `CRONOS_TESTNET`, `PLASMA_TESTNET`, `XLAYER_TESTNET`.
 
-Outside sandbox mode, on another network, for another asset or with another parameter, the action fails with `deposit_method_unsupported`. The [deposit policy](#policy-configuration) applies to network `SEPOLIA`. `ValidateAction` applies the same checks without reading the fee or the account. The action fails when the fee or the account cannot be read; there is no default.
+**`core-deposit-wallet`.** The account approves `depositWallet` to spend `token`, then calls `deposit(amount, destinationDex)` on it. USDC transferred directly to `depositWallet` is lost.
 
-**Confirm the credit.** In sandbox mode, call `Deposit` with these fields. Outside sandbox mode, `Deposit` looks the transaction up through CCXT, as for other exchanges.
+```json
+{
+  "method": "core-deposit-wallet",
+  "sourceChain": "eip155:999",
+  "token": "0xb88339cb7199b77e23db6e890353e22632ba630f",
+  "decimals": 6,
+  "depositWallet": "0x6b9e773128f453f5c2c60935ee2de2cbc5390a24",
+  "destinationDex": 0,
+  "account": "0x<40 lowercase hex>",
+  "balance": "perps",
+  "accountKnown": true,
+  "observedAt": "2026-12-29T00:00:00.000Z"
+}
+```
+
+**`hyperevm-linked`.** An ERC-20 transfer of `token` to `systemAddress` on HyperEVM credits the address that the transfer comes from, so it must come from `sender`, the configured account.
+
+```json
+{
+  "method": "hyperevm-linked",
+  "sourceChain": "eip155:999",
+  "token": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+  "decimals": 6,
+  "systemAddress": "0x200000000000000000000000000000000000010c",
+  "hyperliquidToken": "USDT0:0x25faedc3f054130dbb4e4203aca63567",
+  "creditDecimals": 6,
+  "sender": "0x<40 lowercase hex>",
+  "account": "0x<40 lowercase hex>",
+  "balance": "spot",
+  "accountKnown": true,
+  "observedAt": "2026-12-29T00:00:00.000Z"
+}
+```
+
+- `token` is `null` for `HYPE`, HyperEVM's native coin: send it as the transaction's value.
+- Hyperliquid burns any part of the amount beyond `creditDecimals` decimals.
+- Hyperliquid does not check that a linked contract is a sound ERC-20, and neither does the broker. Use the deposit policy to choose tokens.
+- When several tokens have the same name, the action refuses and lists them. Name one as `NAME:tokenId`.
+
+**`unit`.** Unit gives the account a permanent address on the asset's own chain. The broker returns it only when at least two of Unit's three guardians signed it for this account.
+
+```json
+{
+  "method": "unit",
+  "environment": "mainnet",
+  "sourceChain": "bitcoin",
+  "asset": "BTC",
+  "decimals": 8,
+  "address": "bc1p...",
+  "minimum": "0.00025",
+  "fee": { "estimate": "0.0000334", "eta": "31m" },
+  "hyperliquidToken": "UBTC:0x8f254b963e8468305d409b33aa137c67",
+  "account": "0x<40 lowercase hex>",
+  "balance": "spot",
+  "accountKnown": true,
+  "observedAt": "2026-12-29T00:00:00.000Z"
+}
+```
+
+- A deposit below `minimum` is lost. `minimum` is what Unit's API reports; Unit's documentation publishes higher minimums for some assets, so stay well above it.
+- Send only `asset`, only on `sourceChain`, and only in the same `environment`: on testnet, `ethereum` is Sepolia and `bitcoin` is Signet.
+- `fee.estimate` is in the source chain's own coin, also for a token such as `PUMP`.
+- `chain` is Unit's name for the chain, such as `BITCOIN`, `ETHEREUM`, `SOLANA` or `ZCASH`.
+
+**Confirm the credit.** Call `Deposit` with the same symbol and these fields:
 
 | Field | Meaning |
 | --- | --- |
 | `recipientAddress` | The `account` from the deposit method |
-| `amount` | The USDC burned on Sepolia |
-| `transactionHash` | The hash of the Sepolia burn transaction |
-| `since` | Required. The time of that transaction's block, in milliseconds. An earlier time can match an earlier deposit of the same amount |
+| `amount` | The amount sent on the source chain, before fees |
+| `transactionHash` | The hash of the source transaction |
+| `params` | Required. `network` is the `chain` the deposit was sent on |
+| `since` | Required for `cctp-hypercore` only. The time of the source transaction's block, in milliseconds. An earlier time can match an earlier deposit of the same amount |
 
 | `status` | Meaning |
 | --- | --- |
-| `credited` | Exactly one Hyperliquid ledger entry matches. `observedAmount` is the credited amount (the burned amount minus Circle's fee) and `expectedAmount` is the burned amount |
-| `pending` | Circle knows the transaction, and the credit is not confirmed. `reason` says why, for example when two ledger entries could match |
-| `not_found` | Circle does not know the transaction |
+| `credited` | Exactly one Hyperliquid ledger entry matches. `observedAmount` is the credited amount, after fees, and `expectedAmount` is the amount sent |
+| `pending` | The source knows the transaction, and the credit is not confirmed. `reason` says why, for example when two ledger entries could match |
+| `not_found` | The source (Circle, HyperEVM or Unit) does not know the transaction |
 
-A wrong account or amount fails with `deposit_address_mismatch` or `deposit_amount_mismatch`. A Circle transfer that is complete is not a credit; only Hyperliquid's ledger is. Two deposits of the same amount made close together cannot be told apart: while only one is in the ledger, it matches either transaction.
+A wrong account or amount fails with `deposit_address_mismatch` or `deposit_amount_mismatch`. A transfer that Circle or Unit calls complete is not a credit; only Hyperliquid's ledger is. A Unit deposit is matched by Unit's own Hyperliquid transfer. In the other methods, two deposits of the same amount made close together cannot be told apart: while only one is in the ledger, it matches either transaction. Deposits through Hyperliquid's deprecated Arbitrum bridge are not confirmed.
 
 #### Derive accounts and contract orders
 
