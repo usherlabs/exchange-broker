@@ -48,7 +48,7 @@ const ENVIRONMENTS = {
 	},
 } as const;
 
-/** The contract's own indexes: ETH, and the only asset that perps takes. */
+/** The contract's own indexes: ETH, and USDC, which perps always takes. */
 const NATIVE_ASSET_INDEX = 1;
 const USDC_ASSET_INDEX = 3;
 const ROUTE_TYPES = { perps: 0, spot: 1 } as const;
@@ -128,6 +128,7 @@ const AssetsSchema = z.object({
 			l1_decimals: z.number().int().min(0).max(36),
 			l1_address: addressSchema,
 			min_transfer_amount: amountSchema,
+			margin_mode: z.string(),
 		}),
 	),
 });
@@ -183,6 +184,54 @@ async function readAccountIndex({
 		throw new Error(`${source} gave an unexpected answer`);
 	}
 	return master.index;
+}
+
+const AccountSchema = z.object({
+	code: z.literal(200),
+	accounts: z.tuple([
+		z.object({
+			assets: z.array(
+				z.object({ asset_id: z.number().int(), margin_mode: z.string() }),
+			),
+		}),
+	]),
+});
+
+/**
+ * Lighter credits an asset other than USDC to perps only when the account has
+ * already enabled it as margin. Otherwise it credits nothing, and the deposit
+ * waits on Ethereum to be claimed.
+ */
+async function assertPerpsTakes(
+	request: LighterDepositRequest,
+	asset: Asset,
+	accountIndex: number | null,
+): Promise<void> {
+	if (asset.asset_id === USDC_ASSET_INDEX) {
+		return;
+	}
+	if (asset.margin_mode !== "enabled") {
+		throw new DepositMethodUnsupportedError(
+			`Lighter does not take ${asset.symbol} as perps margin`,
+		);
+	}
+	const account =
+		accountIndex === null
+			? undefined
+			: await readApi(
+					request,
+					`account?by=index&value=${accountIndex}`,
+					AccountSchema,
+				);
+	const enabled = account?.accounts[0].assets.some(
+		(entry) =>
+			entry.asset_id === asset.asset_id && entry.margin_mode === "enabled",
+	);
+	if (!enabled) {
+		throw new DepositMethodUnsupportedError(
+			`The account has not enabled ${asset.symbol} as margin, so Lighter would not credit it to perps; deposit to spot or enable it first`,
+		);
+	}
 }
 
 async function readAsset(request: LighterDepositRequest) {
@@ -297,10 +346,8 @@ export async function prepareLighterDeposit(
 		readAccountIndex(request),
 	]);
 	const { asset_id, symbol, l1_decimals: decimals } = asset;
-	if (balance === "perps" && asset_id !== USDC_ASSET_INDEX) {
-		throw new DepositMethodUnsupportedError(
-			`Lighter's perps balance takes USDC only, not ${symbol}`,
-		);
+	if (balance === "perps") {
+		await assertPerpsTakes(request, asset, accountIndex);
 	}
 	const { tick, minimum, withdrawable } = await readRegisteredAsset(
 		request,
@@ -358,6 +405,11 @@ export async function prepareLighterDeposit(
 					native
 						? "Deposit only by calling deposit()."
 						: "Never transfer the token to the Lighter contract; it would go to Lighter's treasury. Use deposit().",
+					...(balance === "perps" && asset_id !== USDC_ASSET_INDEX
+						? [
+								`Keep ${symbol} enabled as margin until the credit; otherwise Lighter does not credit the deposit.`,
+							]
+						: []),
 					...(withdrawable
 						? []
 						: [`Lighter has not enabled withdrawals of ${symbol} on L1.`]),
@@ -443,6 +495,19 @@ export async function confirmLighterDeposit(
 				);
 	if (entries.length === 0) {
 		return { status: "not_found" };
+	}
+	// A deposit that Lighter did not take is listed as claimable and completed.
+	if (
+		entries.some(
+			(entry) =>
+				entry.status === "claimable" && Number(entry.amount) === claim.amount,
+		)
+	) {
+		return {
+			status: "pending",
+			reason:
+				"Lighter did not credit the deposit and lists it as claimable on Ethereum",
+		};
 	}
 	const amount = chooseSourceDeposit(
 		entries.map((entry) => entry.amount),

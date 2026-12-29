@@ -151,5 +151,78 @@
 	"tokenToAssetIndex": {
 		"0x232ce3bd40fcd6f80f3d55a522d03f25df784ee2": "0x0000000000000000000000000000000000000000000000000000000000000002",
 		"0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "0x0000000000000000000000000000000000000000000000000000000000000003"
-	}
+	},
+	"accountAssets": {
+		"code": 200,
+		"total": 1,
+		"accounts": [
+			{
+				"account_type": 0,
+				"index": 789270,
+				"l1_address": "0x00d0cDd4EB72FfdC5f67a9daeD834dAE0Bc76A5a",
+				"account_trading_mode": 1,
+				"assets": [
+					{
+						"symbol": "USDC",
+						"asset_id": 3,
+						"balance": "0.000000",
+						"locked_balance": "0.000000",
+						"margin_mode": "enabled",
+						"margin_balance": "24.535104",
+						"multiplier": "1.000000000000000000"
+					}
+				]
+			}
+		]
+	},
+	"accountAssetsWithEthMargin": {
+		"code": 200,
+		"total": 1,
+		"accounts": [
+			{
+				"account_type": 0,
+				"index": 779025,
+				"l1_address": "0x46d5B582761a69eaA98DD96e5709EffA59e6e1eC",
+				"account_trading_mode": 1,
+				"assets": [
+					{
+						"symbol": "ETH",
+						"asset_id": 1,
+						"balance": "0.00000000",
+						"locked_balance": "0.00000000",
+						"margin_mode": "enabled",
+						"margin_balance": "0.00000000",
+						"multiplier": "1.000000000000000000"
+					},
+					{
+						"symbol": "USDC",
+						"asset_id": 3,
+						"balance": "0.000000",
+						"locked_balance": "0.000000",
+						"margin_mode": "enabled",
+						"margin_balance": "0.005163171624",
+						"multiplier": "1.000000000000000000"
+					}
+				]
+			}
+		]
+	},
+	"claimableDeposit": [
+		{
+			"id": "172948727922-claimable",
+			"asset_id": 1,
+			"amount": "0.00200000",
+			"timestamp": 1797841706823,
+			"status": "claimable",
+			"l1_tx_hash": "0x65e38bddc6c604aaaee1fa92e69273586d69b3bf0fb00e569dbaeb55eb392edd"
+		},
+		{
+			"id": "172948727922",
+			"asset_id": 1,
+			"amount": "0.00200000",
+			"timestamp": 1797841706823,
+			"status": "completed",
+			"l1_tx_hash": "0x65e38bddc6c604aaaee1fa92e69273586d69b3bf0fb00e569dbaeb55eb392edd"
+		}
+	]
 }

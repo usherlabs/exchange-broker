@@ -12,7 +12,9 @@ import { createActionContext, testPolicy } from "./order-bounds-fixtures";
 
 /**
  * Replies recorded from Lighter and Ethereum mainnet for one public deposit of
- * 24.535104 USDC. Tests answer from these and never open a connection.
+ * 24.535104 USDC, and from two other public accounts: one with ETH enabled as
+ * margin, and one whose ETH deposit to perps Lighter did not credit. Tests
+ * answer from these and never open a connection.
  */
 
 const ACCOUNT = recorded.account;
@@ -30,6 +32,7 @@ type Replies = {
 	account?: "unknown";
 	assetConfigs?: Record<string, string>;
 	history?: Record<string, unknown>[];
+	ethMargin?: boolean;
 };
 
 function sources(replies: Replies = {}) {
@@ -47,6 +50,13 @@ function sources(replies: Replies = {}) {
 			return replies.account === "unknown"
 				? json(recorded.accountNotFound, 400)
 				: json(recorded.accountsByL1Address);
+		}
+		if (url.startsWith(`${API}/account?by=index&value=`)) {
+			return json(
+				replies.ethMargin
+					? recorded.accountAssetsWithEthMargin
+					: recorded.accountAssets,
+			);
 		}
 		if (url.startsWith(`${API}/deposit/history?`)) {
 			if (new URL(url).searchParams.has("cursor")) {
@@ -161,14 +171,35 @@ describe("PrepareDeposit for Lighter", () => {
 		expect(result.preconditions.warnings.at(-1)).toContain("opens it");
 	});
 
-	test.each<[string, string, Record<string, string>, grpc.status, string]>([
+	const toPerps = { params: '{"balance":"perps"}' };
+
+	test("sends ETH to perps once the account has enabled it as margin", async () => {
+		sources({ ethMargin: true });
+		const result = (await prepare("ETH", ETH_MINIMUM, toPerps)).getResult();
+		expect(result.call.args).toEqual([ACCOUNT, 1, 0, ETH_MINIMUM]);
+		expect(result.credit.balance).toBe("perps");
+		expect(result.preconditions.warnings[1]).toContain("enabled as margin");
+	});
+
+	test.each<[string, string, string, Replies]>([
+		["ETH that the account has not enabled", "ETH", ETH_MINIMUM, {}],
+		["ETH for an unknown account", "ETH", ETH_MINIMUM, { account: "unknown" }],
 		[
-			"ETH",
-			ETH_MINIMUM,
-			{ params: '{"balance":"perps"}' },
-			grpc.status.UNIMPLEMENTED,
-			"deposit_method_unsupported",
+			"an asset that is no margin",
+			"LIT",
+			"1000000000000000000",
+			{ ethMargin: true },
 		],
+	])("does not send %s to perps", async (_, symbol, amount, replies) => {
+		sources(replies);
+		const fixture = await prepare(symbol, amount, toPerps);
+		expect(fixture.getError()?.code).toBe(grpc.status.UNIMPLEMENTED);
+		expect(fixture.getError()?.message).toStartWith(
+			"deposit_method_unsupported",
+		);
+	});
+
+	test.each<[string, string, Record<string, string>, grpc.status, string]>([
 		["DOGE", "1", {}, grpc.status.UNIMPLEMENTED, "deposit_method_unsupported"],
 		[
 			"USDC",
@@ -264,6 +295,21 @@ describe("Deposit on Lighter", () => {
 	])("is not credited with %s", async (_, history, status) => {
 		sources({ history });
 		expect((await confirm()).getResult().status).toBe(status);
+	});
+
+	test("is not credited when Lighter lists the deposit as claimable", async () => {
+		sources({ history: recorded.claimableDeposit });
+		const [row] = recorded.claimableDeposit;
+		const result = (
+			await run(Action.Deposit, "ETH", {
+				recipientAddress: ACCOUNT,
+				amount: row?.amount ?? "",
+				transactionHash: row?.l1_tx_hash ?? "",
+				params: '{"network":"ETHEREUM"}',
+			})
+		).getResult();
+		expect(result.status).toBe("pending");
+		expect(result.reason).toContain("claimable");
 	});
 
 	test("finds nothing for an account that Lighter has not seen", async () => {

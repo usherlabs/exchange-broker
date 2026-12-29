@@ -11,6 +11,10 @@ The broker SHALL prepare a Lighter deposit only as `ZkLighter.deposit` to the co
 - **WHEN** the route, asset or network is not accepted, or the amount is below the minimum or off the tick
 - **THEN** the action fails and returns no steps
 
+#### Scenario: Perps margin
+- **WHEN** an asset other than USDC is to go to perps and the account has not enabled it as margin
+- **THEN** the action fails with `deposit_method_unsupported`
+
 #### Scenario: Contract disagrees with the API
 - **WHEN** the contract does not have the asset registered as Lighter's API says
 - **THEN** the action fails and returns no steps
@@ -21,6 +25,10 @@ The broker SHALL report a deposit as credited only when exactly one completed en
 #### Scenario: Credited
 - **WHEN** one completed entry matches
 - **THEN** the result is `credited`
+
+#### Scenario: Claimable
+- **WHEN** the history lists the deposit as claimable, also when it lists it as completed
+- **THEN** the result is not `credited`
 
 #### Scenario: Not one match
 - **WHEN** no entry or several entries match
