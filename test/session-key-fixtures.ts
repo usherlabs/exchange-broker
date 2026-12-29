@@ -4,13 +4,13 @@ import { createBrokerPool } from "../src/helpers/broker";
 export const SESSION_KEY = `0x${"11".repeat(32)}`;
 export const SESSION_ADDRESS = "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a";
 export const OWNER = "0x00000000000000000000000000000000000000b2";
-export const OPTION = "ETH/USDC:USDC-261225-3000-P";
+export const OPTION = "ETH/USDC:USDC-991225-3000-P";
 export const PERP = "ETH/USDC:USDC";
 const FAR = Date.UTC(2099, 0, 1);
 
 export function contractMarket(overrides: Record<string, unknown> = {}) {
 	return {
-		id: "ETH-20261225-3000-P",
+		id: "ETH-20991225-3000-P",
 		symbol: OPTION,
 		base: "ETH",
 		quote: "USDC",
@@ -52,8 +52,8 @@ export const MARKETS = [
 		expiry: 1,
 	}),
 	contractMarket({
-		id: "ETH-20261225-9-C",
-		symbol: "ETH/USDC:USDC-261225-9-C",
+		id: "ETH-20991225-9-C",
+		symbol: "ETH/USDC:USDC-991225-9-C",
 		active: false,
 	}),
 ];
@@ -62,7 +62,7 @@ export function rawOrder(overrides: Record<string, unknown> = {}) {
 	return {
 		order_id: "order-1",
 		label: "client-1",
-		instrument_name: "ETH-20261225-3000-P",
+		instrument_name: "ETH-20991225-3000-P",
 		direction: "buy",
 		order_type: "limit",
 		time_in_force: "ioc",
@@ -132,12 +132,12 @@ export const emptyListing: Reply = ({ path }) => {
 
 export const instrument = (overrides: Record<string, unknown> = {}) => ({
 	instrument_type: "option",
-	instrument_name: "ETH-20261225-3000-P",
+	instrument_name: "ETH-20991225-3000-P",
 	base_currency: "ETH",
 	quote_currency: "USDC",
 	is_active: true,
 	option_details: {
-		expiry: Date.UTC(2026, 11, 25, 8) / 1000,
+		expiry: Date.UTC(2099, 11, 25, 8) / 1000,
 		strike: "3000",
 		option_type: "P",
 	},
@@ -176,10 +176,10 @@ export const fullListing = listing(
 	[
 		instrument(),
 		instrument({
-			instrument_name: "ETH-20261225-9-C",
+			instrument_name: "ETH-20991225-9-C",
 			is_active: false,
 			option_details: {
-				expiry: Date.UTC(2026, 11, 25, 8) / 1000,
+				expiry: Date.UTC(2099, 11, 25, 8) / 1000,
 				strike: "9",
 				option_type: "C",
 			},

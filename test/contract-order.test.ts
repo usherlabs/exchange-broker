@@ -95,7 +95,7 @@ async function validate(
 
 describe("contract order placement", () => {
 	test.each([
-		[OPTION, "ETH-20261225-3000-P"],
+		[OPTION, "ETH-20991225-3000-P"],
 		[PERP, "ETH-PERP"],
 	])("sends exactly the named contract %s", async (symbol, instrument) => {
 		const { error, orders } = await act(Action.CreateOrder, {
@@ -280,7 +280,7 @@ describe("contract order placement", () => {
 		{
 			name: "inactive contract",
 			payload: ORDER,
-			symbol: "ETH/USDC:USDC-261225-9-C",
+			symbol: "ETH/USDC:USDC-991225-9-C",
 		},
 		{
 			name: "expired contract",
@@ -341,7 +341,7 @@ describe("contract order placement", () => {
 		for (const _attempt of [1, 2]) {
 			const context = createActionContext(Action.CreateOrder, exchange, {
 				payload: ORDER,
-				symbol: "ETH/USDC:USDC-261225-1-C",
+				symbol: "ETH/USDC:USDC-991225-1-C",
 				policy: OPEN_POLICY,
 				cex: "derive",
 			});
@@ -372,12 +372,12 @@ describe("contract order placement", () => {
 			await handleOrders(context.ctx);
 			return context.getError();
 		};
-		const failed = await place("ETH/USDC:USDC-261225-1-C");
+		const failed = await place("ETH/USDC:USDC-991225-1-C");
 		expect(failed?.code).toBe(grpc.status.UNAVAILABLE);
 		expect(failed?.message).toStartWith("order_not_submitted");
 		expect(privateSent(sent)).toHaveLength(0);
 		// Another attempt is still "could not check", not "not listed".
-		expect((await place("ETH/USDC:USDC-261225-1-C"))?.code).toBe(
+		expect((await place("ETH/USDC:USDC-991225-1-C"))?.code).toBe(
 			grpc.status.UNAVAILABLE,
 		);
 		expect(await place(OPTION)).toBeNull();
