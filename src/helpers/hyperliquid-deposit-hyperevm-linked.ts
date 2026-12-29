@@ -1,21 +1,20 @@
 import { Precise } from "ccxt";
 import { z } from "zod";
 import {
+	chooseSourceDeposit,
+	type DepositClaim,
+	type DepositCredit,
+} from "./deposit-credit";
+import { DepositMethodUnsupportedError, decimalAmount } from "./deposit-source";
+import {
 	CORE_DEPOSIT_WALLETS,
 	confirmCoreDepositWallet,
 	describeCoreDepositWallet,
 	type HyperliquidBalance,
 } from "./hyperliquid-deposit-core-deposit-wallet";
-import {
-	chooseSourceDeposit,
-	findTransferCredit,
-	type HyperliquidCredit,
-	type HyperliquidDepositClaim,
-} from "./hyperliquid-deposit-ledger";
+import { findTransferCredit } from "./hyperliquid-deposit-ledger";
 import {
 	addressTopic,
-	DepositMethodUnsupportedError,
-	decimalAmount,
 	type HyperliquidEnvironment,
 	readAccountKnown,
 	readEvmTransaction,
@@ -190,8 +189,8 @@ function creditedAmount(atoms: bigint, token: LinkedToken): string {
 
 export async function confirmLinkedDeposit(
 	route: LinkedRoute,
-	claim: HyperliquidDepositClaim,
-): Promise<HyperliquidCredit> {
+	claim: DepositClaim,
+): Promise<DepositCredit> {
 	const { environment, account, token } = route;
 	if (token === null) {
 		return confirmCoreDepositWallet(environment, account, claim);

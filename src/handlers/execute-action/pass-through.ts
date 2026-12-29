@@ -2,12 +2,12 @@ import * as grpc from "@grpc/grpc-js";
 import { validateDeposit } from "../../helpers";
 import { fetchAccountId } from "../../helpers/account-id";
 import { Action } from "../../helpers/constants";
+import { DepositMethodUnsupportedError } from "../../helpers/deposit-source";
 import { stableGrpcErrorCode } from "../../helpers/grpc/status";
 import {
 	describeHyperliquidDeposit,
 	parseHyperliquidDepositRequest,
 } from "../../helpers/hyperliquid-deposit";
-import { DepositMethodUnsupportedError } from "../../helpers/hyperliquid-deposit-source";
 import {
 	marketTypeToCcxtType,
 	parseMarketType,

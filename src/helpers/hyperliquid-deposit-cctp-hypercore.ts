@@ -1,5 +1,12 @@
 import { Precise } from "ccxt";
 import { z } from "zod";
+import type { DepositClaim, DepositCredit } from "./deposit-credit";
+import {
+	DepositMethodUnsupportedError,
+	decimalAmount,
+	readSourceAnswer,
+	requestSource,
+} from "./deposit-source";
 import {
 	CCTP_MAINNET_SOURCES,
 	CCTP_TESTNET_SOURCES,
@@ -9,18 +16,10 @@ import {
 	findWalletCredit,
 	type HyperliquidBalance,
 } from "./hyperliquid-deposit-core-deposit-wallet";
-import type {
-	HyperliquidCredit,
-	HyperliquidDepositClaim,
-} from "./hyperliquid-deposit-ledger";
 import {
-	DepositMethodUnsupportedError,
-	decimalAmount,
 	type HyperliquidEnvironment,
 	hyperliquidMainnet,
 	readAccountKnown,
-	readSourceAnswer,
-	requestSource,
 } from "./hyperliquid-deposit-source";
 
 /**
@@ -273,8 +272,8 @@ function findBurn(
 
 export async function confirmCctpDeposit(
 	route: CctpRoute,
-	claim: HyperliquidDepositClaim,
-): Promise<HyperliquidCredit> {
+	claim: DepositClaim,
+): Promise<DepositCredit> {
 	const { environment, network, source, account } = route;
 	// Without it, an earlier deposit of the same amount would confirm this one.
 	const { since } = claim;

@@ -6,17 +6,19 @@ import { Precise } from "ccxt";
 import { z } from "zod";
 import {
 	chooseSourceDeposit,
-	findTransferCredit,
-	type HyperliquidCredit,
-	type HyperliquidDepositClaim,
-} from "./hyperliquid-deposit-ledger";
+	type DepositClaim,
+	type DepositCredit,
+} from "./deposit-credit";
 import {
 	DepositMethodUnsupportedError,
 	decimalAmount,
-	type HyperliquidEnvironment,
-	readAccountKnown,
 	readSourceAnswer,
 	requestSource,
+} from "./deposit-source";
+import { findTransferCredit } from "./hyperliquid-deposit-ledger";
+import {
+	type HyperliquidEnvironment,
+	readAccountKnown,
 } from "./hyperliquid-deposit-source";
 
 /**
@@ -313,8 +315,8 @@ function isSourceTransaction(operation: UnitOperation, hash: string): boolean {
 
 export async function confirmUnitDeposit(
 	route: UnitRoute,
-	claim: HyperliquidDepositClaim,
-): Promise<HyperliquidCredit> {
+	claim: DepositClaim,
+): Promise<DepositCredit> {
 	const { environment, account, asset } = route;
 	const answer = await readSourceAnswer(
 		"Unit operations request",
