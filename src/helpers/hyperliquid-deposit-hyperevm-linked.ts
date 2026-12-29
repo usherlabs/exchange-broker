@@ -89,7 +89,7 @@ async function readLinkedToken(
 	tokenId: string | undefined,
 ): Promise<LinkedToken> {
 	const { tokens } = await readHyperliquidInfo(
-		environment.hyperliquidApi,
+		environment.hyperliquid,
 		{ type: "spotMeta" },
 		SpotMetaSchema,
 	);
@@ -163,10 +163,7 @@ export async function describeLinkedDeposit(route: LinkedRoute) {
 	if (token === null) {
 		return describeCoreDepositWallet(environment, account, balance);
 	}
-	const accountKnown = await readAccountKnown(
-		environment.hyperliquidApi,
-		account,
-	);
+	const accountKnown = await readAccountKnown(environment.hyperliquid, account);
 	return {
 		method: linkedMethod(route),
 		sourceChain: environment.hyperEvmChain,

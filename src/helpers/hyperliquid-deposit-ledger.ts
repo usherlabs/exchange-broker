@@ -69,7 +69,7 @@ async function readLedger(
 	let startTime = since;
 	for (let page = 0; page < LEDGER_MAX_PAGES; page++) {
 		const batch = await readHyperliquidInfo(
-			environment.hyperliquidApi,
+			environment.hyperliquid,
 			{ type: "userNonFundingLedgerUpdates", user: account, startTime },
 			LedgerSchema,
 		);

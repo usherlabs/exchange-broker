@@ -12,7 +12,8 @@
 - `Deposit` on Hyperliquid reports `credited` only when its ledger holds exactly
   one matching entry. The request must name the network in `params`, and a CCTP
   deposit needs `since`. Deposits through Hyperliquid's Arbitrum bridge are still
-  confirmed, now by their hash in the ledger instead of through CCXT. Other
+  confirmed, now by their hash in the ledger instead of by CCXT's deposit lookup.
+  Hyperliquid is read through CCXT's info request, which signs nothing. Other
   exchanges behave as before.
 
 ## 0.5.3

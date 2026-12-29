@@ -1,19 +1,20 @@
-import { type Exchange, Precise } from "ccxt";
+import ccxt, { type Exchange, Precise } from "ccxt";
 import { z } from "zod";
+import { setExchangeTransport } from "./verity";
 
-/** The one reader of every service behind a Hyperliquid deposit. */
+/**
+ * Reads every service behind a Hyperliquid deposit: Hyperliquid through the
+ * broker's own CCXT exchange, and the others over HTTP.
+ */
 
 const REQUEST_TIMEOUT_MS = 10_000;
 /** Public RPC endpoints refuse bursts, so a refused read is tried again. */
 const RPC_RETRY_DELAYS_MS = [500, 1_000, 2_000];
 const RPC_RATE_LIMITED = -32005;
 
-export const HYPERLIQUID_MAINNET_API = "https://api.hyperliquid.xyz";
-
 const ENVIRONMENTS = {
 	mainnet: {
 		name: "mainnet",
-		hyperliquidApi: HYPERLIQUID_MAINNET_API,
 		hyperEvm: {
 			name: "HyperEVM",
 			rpc: "https://rpc.hyperliquid.xyz/evm",
@@ -22,7 +23,6 @@ const ENVIRONMENTS = {
 	},
 	testnet: {
 		name: "testnet",
-		hyperliquidApi: "https://api.hyperliquid-testnet.xyz",
 		hyperEvm: {
 			name: "HyperEVM",
 			rpc: "https://rpc.hyperliquid-testnet.xyz/evm",
@@ -32,14 +32,19 @@ const ENVIRONMENTS = {
 } as const;
 
 export type HyperliquidEnvironment =
-	(typeof ENVIRONMENTS)[keyof typeof ENVIRONMENTS];
+	(typeof ENVIRONMENTS)[keyof typeof ENVIRONMENTS] & {
+		/** The broker's exchange. Its sandbox mode selects Hyperliquid's API. */
+		hyperliquid: Exchange;
+	};
 
 export function hyperliquidEnvironment(
 	broker: Exchange,
 ): HyperliquidEnvironment {
-	return broker.isSandboxModeEnabled === true
-		? ENVIRONMENTS.testnet
-		: ENVIRONMENTS.mainnet;
+	const { testnet, mainnet } = ENVIRONMENTS;
+	return {
+		...(broker.isSandboxModeEnabled === true ? testnet : mainnet),
+		hyperliquid: broker,
+	};
 }
 
 export class DepositMethodUnsupportedError extends Error {
@@ -77,23 +82,56 @@ export async function readSourceAnswer<T>(
 	} catch {
 		throw new Error(`${source} answered with invalid JSON`);
 	}
-	const parsed = schema.safeParse(body);
+	return checkAnswer(source, body, schema);
+}
+
+function checkAnswer<T>(
+	source: string,
+	answer: unknown,
+	schema: z.ZodType<T>,
+): T {
+	const parsed = schema.safeParse(answer);
 	if (!parsed.success) {
 		throw new Error(`${source} gave an unexpected answer`);
 	}
 	return parsed.data;
 }
 
+/**
+ * Reads Hyperliquid's unsigned info endpoint. CCXT's unified methods are not
+ * used: they first load the markets, for which CCXT signs and sends account
+ * actions, and they turn a malformed answer into an empty one.
+ */
 export async function readHyperliquidInfo<T>(
-	api: string,
+	hyperliquid: Exchange,
 	request: { type: string } & Record<string, unknown>,
 	schema: z.ZodType<T>,
 ): Promise<T> {
-	return readSourceAnswer(
-		`Hyperliquid ${request.type} request`,
-		await requestSource(`${api}/info`, request),
-		schema,
-	);
+	const source = `Hyperliquid ${request.type} request`;
+	const { publicPostInfo } = hyperliquid as Exchange & {
+		publicPostInfo(request: Record<string, unknown>): Promise<unknown>;
+	};
+	let answer: unknown;
+	try {
+		answer = await publicPostInfo.call(hyperliquid, request);
+	} catch (error) {
+		// A failed read is this action's error, not one of the venue's own.
+		const reason = error instanceof Error ? error.name : "unknown error";
+		throw new Error(`${source} failed: ${reason}`, { cause: error });
+	}
+	return checkAnswer(source, answer, schema);
+}
+
+/** Hyperliquid mainnet, read without credentials when the broker is not on it. */
+export function hyperliquidMainnet(
+	environment: HyperliquidEnvironment,
+): Exchange {
+	if (environment.name === "mainnet") {
+		return environment.hyperliquid;
+	}
+	const mainnet = new ccxt.hyperliquid() as unknown as Exchange;
+	setExchangeTransport(mainnet);
+	return mainnet;
 }
 
 const UserRoleSchema = z.object({
@@ -102,11 +140,11 @@ const UserRoleSchema = z.object({
 
 /** Whether Hyperliquid knows the account. */
 export async function readAccountKnown(
-	api: string,
+	hyperliquid: Exchange,
 	account: string,
 ): Promise<boolean> {
 	const { role } = await readHyperliquidInfo(
-		api,
+		hyperliquid,
 		{ type: "userRole", user: account },
 		UserRoleSchema,
 	);

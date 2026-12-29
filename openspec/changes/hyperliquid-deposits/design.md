@@ -17,5 +17,8 @@
    - Unit: its operation names the Hyperliquid transfer by sender and nonce, and the ledger must hold that transfer.
 8. **Answers.** One match is `credited`. No match is `pending`, or `not_found` when the source does not know the transaction. More than one possible match is `pending` with a reason. A mismatch of account or amount is the existing
    mismatch error. An unexpected answer is an error.
-9. **Placement.** One module for each method, one for the ledger and one HTTP reader for all sources. Handlers only route. No new RPC action and no protobuf change.
+9. **Placement.** One module for each method, one for the ledger and one for reading the sources. Handlers only route. No new RPC action and no protobuf change.
 10. **Rate limits.** HyperEVM's public RPC refuses bursts. A rate-limited read is tried again three times, then fails.
+11. **Hyperliquid through CCXT.** Hyperliquid is read with `publicPostInfo` of the broker's own CCXT exchange, so CCXT selects mainnet or testnet. The account is always named in the request. CCXT's `fetchLedger` is not used, for two
+    reasons. It first loads the markets, for which CCXT signs and sends `setReferrer` and `approveBuilderFee` for the account. It also answers with an empty list when Hyperliquid answers something other than a list, or leaves out an
+    entry without a time, so a malformed answer would look like a missing credit. Whether an account exists on mainnet is read, for a testnet broker, with a second CCXT exchange that has no credentials.

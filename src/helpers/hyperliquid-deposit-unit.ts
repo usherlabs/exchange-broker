@@ -262,7 +262,7 @@ export async function describeUnitDeposit(route: UnitRoute) {
 	const [address, fee, accountKnown] = await Promise.all([
 		readDepositAddress(route),
 		readFeeEstimate(route),
-		readAccountKnown(environment.hyperliquidApi, account),
+		readAccountKnown(environment.hyperliquid, account),
 	]);
 	return {
 		method: "unit",

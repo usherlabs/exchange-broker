@@ -16,8 +16,8 @@ import type {
 import {
 	DepositMethodUnsupportedError,
 	decimalAmount,
-	HYPERLIQUID_MAINNET_API,
 	type HyperliquidEnvironment,
+	hyperliquidMainnet,
 	readAccountKnown,
 	readSourceAnswer,
 	requestSource,
@@ -110,7 +110,7 @@ export async function describeCctpDeposit(route: CctpRoute) {
 	const [fee, accountKnown] = await Promise.all([
 		readCircleFee(api, source.domain),
 		// A testnet deposit also needs the account to exist on mainnet.
-		readAccountKnown(HYPERLIQUID_MAINNET_API, account),
+		readAccountKnown(hyperliquidMainnet(environment), account),
 	]);
 	return {
 		method: "cctp-hypercore",

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, type Mock, test } from "bun:test";
 import * as grpc from "@grpc/grpc-js";
 import { handleDeposit } from "../src/handlers/execute-action/deposit";
 import { Action } from "../src/helpers/constants";
@@ -133,6 +133,22 @@ describe("Deposit of USDC through CCTP", () => {
 		]);
 		expect(fixture.archived).toHaveLength(1);
 		expect(JSON.stringify(fixture.archived[0])).toContain("4.759463");
+	});
+
+	test("sends no credentials and no signed action", async () => {
+		const requests = sources();
+		const broker = hyperliquid();
+		await deposit();
+		const sent = JSON.stringify([
+			requests,
+			(globalThis.fetch as unknown as Mock<typeof fetch>).mock.calls,
+		]);
+		expect(sent).not.toContain((broker.privateKey as string).slice(2));
+		expect(sent).not.toContain("signature");
+		expect(requests.map(({ url }) => url)).toEqual([
+			MESSAGES_URL,
+			TESTNET_INFO_URL,
+		]);
 	});
 
 	test.each([
@@ -352,6 +368,15 @@ describe("Deposit of USDC through CCTP", () => {
 		],
 		["Hyperliquid fails", { ledger: () => json({}, 429) }],
 		["Hyperliquid answers no list", { ledger: () => json(null) }],
+		["Hyperliquid answers an object", { ledger: () => json({}) }],
+		[
+			"Hyperliquid answers without JSON",
+			{ ledger: () => new Response("<html>") },
+		],
+		[
+			"a ledger entry has no time",
+			{ ledger: () => json([{ ...CREDIT, time: undefined }]) },
+		],
 		[
 			"a send entry has no amount",
 			{

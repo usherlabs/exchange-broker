@@ -1002,7 +1002,7 @@
 		}
 	},
 	"hyperliquid/deposit-address.ETH": {
-		"reason": "The broker answers with Circle's method for USDC from this network. It reads Circle's fee and Hyperliquid's account without CCXT, and fails here because the capture refuses both.",
+		"reason": "The broker answers with Circle's method for USDC from this network. It reads Circle's fee, and asks Hyperliquid through CCXT's info request whether it knows the account. It signs nothing. It fails here because the capture's constructed reply is not an account's role.",
 		"after": {
 			"outcome": "grpc:13",
 			"requests": [
@@ -1071,7 +1071,7 @@
 		}
 	},
 	"hyperliquid/deposit-address.ERC20": {
-		"reason": "The broker answers with Circle's method for USDC from this network. It reads Circle's fee and Hyperliquid's account without CCXT, and fails here because the capture refuses both.",
+		"reason": "The broker answers with Circle's method for USDC from this network. It reads Circle's fee, and asks Hyperliquid through CCXT's info request whether it knows the account. It signs nothing. It fails here because the capture's constructed reply is not an account's role.",
 		"after": {
 			"outcome": "grpc:13",
 			"requests": [
@@ -1305,7 +1305,7 @@
 		}
 	},
 	"hyperliquid/deposit-address.ARB": {
-		"reason": "The broker answers with Circle's method for USDC from this network. It reads Circle's fee and Hyperliquid's account without CCXT, and fails here because the capture refuses both.",
+		"reason": "The broker answers with Circle's method for USDC from this network. It reads Circle's fee, and asks Hyperliquid through CCXT's info request whether it knows the account. It signs nothing. It fails here because the capture's constructed reply is not an account's role.",
 		"after": {
 			"outcome": "grpc:13",
 			"requests": [
@@ -1374,7 +1374,7 @@
 		}
 	},
 	"hyperliquid/deposit-address.ARBITRUM": {
-		"reason": "The broker answers with Circle's method for USDC from this network. It reads Circle's fee and Hyperliquid's account without CCXT, and fails here because the capture refuses both.",
+		"reason": "The broker answers with Circle's method for USDC from this network. It reads Circle's fee, and asks Hyperliquid through CCXT's info request whether it knows the account. It signs nothing. It fails here because the capture's constructed reply is not an account's role.",
 		"after": {
 			"outcome": "grpc:13",
 			"requests": [
@@ -1553,7 +1553,7 @@
 		}
 	},
 	"hyperliquid/deposit-address.POLYGON": {
-		"reason": "The broker answers with Circle's method for USDC from this network. It reads Circle's fee and Hyperliquid's account without CCXT, and fails here because the capture refuses both.",
+		"reason": "The broker answers with Circle's method for USDC from this network. It reads Circle's fee, and asks Hyperliquid through CCXT's info request whether it knows the account. It signs nothing. It fails here because the capture's constructed reply is not an account's role.",
 		"after": {
 			"outcome": "grpc:13",
 			"requests": [
@@ -1622,7 +1622,7 @@
 		}
 	},
 	"hyperliquid/deposit-address.OPTIMISM": {
-		"reason": "The broker answers with Circle's method for USDC from this network. It reads Circle's fee and Hyperliquid's account without CCXT, and fails here because the capture refuses both.",
+		"reason": "The broker answers with Circle's method for USDC from this network. It reads Circle's fee, and asks Hyperliquid through CCXT's info request whether it knows the account. It signs nothing. It fails here because the capture's constructed reply is not an account's role.",
 		"after": {
 			"outcome": "grpc:13",
 			"requests": [
@@ -1911,7 +1911,7 @@
 		}
 	},
 	"hyperliquid/deposit-address.BASE": {
-		"reason": "The broker answers with Circle's method for USDC from this network. It reads Circle's fee and Hyperliquid's account without CCXT, and fails here because the capture refuses both.",
+		"reason": "The broker answers with Circle's method for USDC from this network. It reads Circle's fee, and asks Hyperliquid through CCXT's info request whether it knows the account. It signs nothing. It fails here because the capture's constructed reply is not an account's role.",
 		"after": {
 			"outcome": "grpc:13",
 			"requests": [

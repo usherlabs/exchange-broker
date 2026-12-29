@@ -50,10 +50,7 @@ export async function describeCoreDepositWallet(
 	balance: HyperliquidBalance,
 ) {
 	const { token, wallet } = CORE_DEPOSIT_WALLETS[environment.name];
-	const accountKnown = await readAccountKnown(
-		environment.hyperliquidApi,
-		account,
-	);
+	const accountKnown = await readAccountKnown(environment.hyperliquid, account);
 	return {
 		method: "core-deposit-wallet",
 		sourceChain: environment.hyperEvmChain,

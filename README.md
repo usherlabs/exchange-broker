@@ -349,7 +349,7 @@ Hyperliquid has no deposit address of its own. `FetchDepositAddresses` answers w
 - `accountKnown`: `false` when Hyperliquid does not know the account. For `cctp-hypercore` it is always about mainnet, because Circle's testnet deposits also need the account to exist there. Hyperliquid charges a new account a one-time activation fee.
 - `observedAt`: the time of the answer.
 
-A symbol, network or parameter that is not accepted fails with `deposit_method_unsupported`. The [deposit policy](#policy-configuration) applies to the `chain` and the symbol. `ValidateAction` applies the same checks; for `HYPEREVM` and Unit it reads whether the asset is accepted. When a source cannot be read or gives an unexpected answer the action fails; there is no default.
+A symbol, network or parameter that is not accepted fails with `deposit_method_unsupported`. The [deposit policy](#policy-configuration) applies to the `chain` and the symbol. `ValidateAction` applies the same checks; for `HYPEREVM` and Unit it reads whether the asset is accepted. When a source cannot be read or gives an unexpected answer the action fails; there is no default. Hyperliquid is read through the account's own CCXT exchange, without a signed request, so a configured Verity prover also proves the mainnet reads.
 
 **`cctp-hypercore`.** USDC is burned on the source chain with `depositForBurnWithHook`, sent to Circle's HyperCore forwarder, and the hook data names the account. Never send USDC to the forwarder or to another address in this method: it would be lost.
 
