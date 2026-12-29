@@ -1,7 +1,7 @@
 # action-response Specification
 
 ## Purpose
-Define what a gRPC action answers.
+Define what `ActionResponse` carries back to a client, and which earlier fields can never be reused.
 
 ## Requirements
 ### Requirement: ActionResponse carries only a result
