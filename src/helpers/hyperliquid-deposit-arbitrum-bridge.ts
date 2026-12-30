@@ -3,14 +3,14 @@ import {
 	type DepositClaim,
 	type DepositCredit,
 } from "./deposit-credit";
-import { decimalAmount } from "./deposit-source";
-import type { CctpRoute } from "./hyperliquid-deposit-cctp-hypercore";
-import { findBridgeCredit } from "./hyperliquid-deposit-ledger";
 import {
 	addressTopic,
+	decimalAmount,
 	readEvmTransaction,
 	TRANSFER_TOPIC,
-} from "./hyperliquid-deposit-source";
+} from "./deposit-source";
+import type { CctpRoute } from "./hyperliquid-deposit-cctp-hypercore";
+import { findBridgeCredit } from "./hyperliquid-deposit-ledger";
 
 /**
  * Hyperliquid's own bridge on Arbitrum. It is deprecated and still credits the

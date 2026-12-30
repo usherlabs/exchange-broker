@@ -16,7 +16,10 @@
   `venue-deposit/v1` plan of EVM steps: at most one exact approval, then one
   transfer or contract call, with the expected credit, fee and preconditions. It
   covers all four Hyperliquid methods from EVM chains; the broker signs nothing.
-  `FetchDepositAddresses` stays for simple transfers to an address.
+  `FetchDepositAddresses` stays for simple transfers to an address. While a
+  deposit method has not been tried with real funds, the answer warns of it.
+  `credit.nativeFeeAtoms` states what the call spends in the chain's coin beyond
+  the asset, or `null`; callers must accept the field.
 - Add Lighter deposits to `PrepareDeposit`, on Ethereum and Sepolia: a
   `ZkLighter.deposit` call with an exact approval, or native ETH. `Deposit`
   confirms the credit from Lighter's public deposit history.

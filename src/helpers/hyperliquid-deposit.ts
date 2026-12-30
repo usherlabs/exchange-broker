@@ -1,6 +1,7 @@
 import type { Exchange } from "ccxt";
 import type { DepositClaim, DepositCredit } from "./deposit-credit";
 import { DepositMethodUnsupportedError } from "./deposit-source";
+import { configuredAddress } from "./deposit-venues/venue";
 import {
 	confirmBridgeDeposit,
 	hasArbitrumBridge,
@@ -37,7 +38,6 @@ import { normalizeBrokerNetworkId } from "./index";
  */
 
 const HYPEREVM_NETWORK = "HYPEREVM";
-const ADDRESS = /^0x[0-9a-f]{40}$/;
 
 export type HyperliquidDepositRequest = {
 	environment: HyperliquidEnvironment;
@@ -55,20 +55,6 @@ export type HyperliquidDepositRoute =
 	| { kind: "cctp"; route: CctpRoute }
 	| { kind: "linked"; route: LinkedRoute }
 	| { kind: "unit"; route: UnitRoute };
-
-/**
- * The configured account's wallet address. The key that signs for the account
- * may have another address, which is never used here.
- */
-function hyperliquidDepositAccount(broker: Exchange): string {
-	const account = broker.walletAddress?.toLowerCase();
-	if (account === undefined || !ADDRESS.test(account)) {
-		throw new Error(
-			"The Hyperliquid account's API_KEY must be its wallet address",
-		);
-	}
-	return account;
-}
 
 /** The checks a deposit request must pass before anything is read. */
 export function parseHyperliquidDepositRequest(
@@ -103,7 +89,8 @@ export function parseHyperliquidDepositRequest(
 			"Unit credits the spot balance only",
 		);
 	}
-	const account = hyperliquidDepositAccount(broker);
+	// The key that signs for the account may have another address.
+	const account = configuredAddress(broker, "Hyperliquid");
 	return {
 		environment,
 		account,

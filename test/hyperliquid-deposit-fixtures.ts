@@ -7,7 +7,9 @@ import { setExchangeTransport } from "../src/helpers/exchange-transport";
 import type { PolicyConfig } from "../src/types";
 import circleFees from "./fixtures/hyperliquid-deposit/circle-fees.json";
 import circleMessages from "./fixtures/hyperliquid-deposit/circle-messages.json";
+import linked from "./fixtures/hyperliquid-deposit/hyperevm-linked.json";
 import ledger from "./fixtures/hyperliquid-deposit/hyperliquid-ledger.json";
+import unit from "./fixtures/hyperliquid-deposit/unit.json";
 import { createActionContext, testPolicy } from "./order-bounds-fixtures";
 
 /**
@@ -131,4 +133,52 @@ export async function confirmDeposit(
 	await handleDeposit(fixture.ctx);
 	expect(fixture.getCallbackCount()).toBe(1);
 	return fixture;
+}
+
+const MAINNET_FEES_URL =
+	"https://iris-api.circle.com/v2/burn/USDC/fees/3/19?forward=true&hyperCoreDeposit=true";
+export const UNIT_API = "https://api.hyperunit.xyz";
+export const UNIT_ERC20 = "0x0B3e328455c4059EEb9e3f84b5543F74E24e7E1b";
+
+const unitAssets = [
+	...unit.flows.assets,
+	{
+		...unit.flows.assets.find(({ symbol }) => symbol === "VIRTUAL"),
+		symbol: "TKN",
+		nativeChain: "ethereum",
+		erc20TokenInfo: { contractAddress: UNIT_ERC20 },
+	},
+];
+
+/** Every source that preparing a Hyperliquid deposit reads. */
+export function stubPrepareSources(
+	options: {
+		fees?: unknown;
+		role?: string;
+		spotMeta?: unknown;
+		unitAddress?: unknown;
+	} = {},
+) {
+	return stubSources(({ url, body }) => {
+		if (url === MAINNET_INFO_URL || url === TESTNET_INFO_URL) {
+			return json(
+				body?.type === "spotMeta"
+					? (options.spotMeta ?? linked.spotMeta)
+					: { role: options.role ?? "user" },
+			);
+		}
+		if (url === FEES_URL || url === MAINNET_FEES_URL)
+			return json(options.fees ?? recordedFees());
+		if (url === `${UNIT_API}/flows`) return json({ assets: unitAssets });
+		if (url === `${UNIT_API}/v2/estimate-fees`) {
+			return json({
+				...unit.fees,
+				"ethereum-erc20": unit.fees["base-erc20"],
+			});
+		}
+		if (url.startsWith(`${UNIT_API}/gen/ethereum/hyperliquid/`)) {
+			return json(options.unitAddress ?? unit.addresses.virtual);
+		}
+		return undefined;
+	});
 }

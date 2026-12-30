@@ -530,7 +530,8 @@ The result is one `venue-deposit/v1` document. `PreparedDepositSchema` in the pa
     "estimatedAtoms": "9745000",
     "minimumAtoms": null,
     "estimatedFeeAtoms": "254800",
-    "maxFeeAtoms": "255000"
+    "maxFeeAtoms": "255000",
+    "nativeFeeAtoms": null
   },
   "preconditions": {
     "accountKnown": true,
@@ -538,7 +539,8 @@ The result is one `venue-deposit/v1` document. `PreparedDepositSchema` in the pa
     "requiresBrokerTransfer": false,
     "warnings": [
       "A first deposit can be charged 1 USDC to activate the account.",
-      "The transfer cannot be undone once sent."
+      "The transfer cannot be undone once sent.",
+      "No deposit prepared for this venue has been confirmed yet; send a small amount first."
     ]
   },
   "observedAt": "2026-12-29T00:00:00.000Z",
@@ -550,6 +552,8 @@ The result is one `venue-deposit/v1` document. `PreparedDepositSchema` in the pa
 - `kind` says what the wallet sends to `to`: `native-transfer` sends `amountAtoms` of the chain's coin, `erc20-transfer` transfers `amountAtoms` of `asset.address`, and `evm-contract-call` makes `call`, after `approval` when there is one. An approval is always for the exact amount.
 - Every amount under `credit` is in the spent asset's smallest unit. `null` means that the venue gives no value.
 - `maxFeeAtoms` caps the fee on chain for `cctp-hypercore`; without it the current fee is the cap. Unit takes its fee after the transfer, so for its native coin the broker only compares the current estimate, and for an ERC-20, whose fee is in another coin, it compares nothing. The other methods charge no fee.
+- `credit.nativeFeeAtoms` is what `call` spends in the chain's coin beyond the asset, in that coin's smallest unit, or `null` when it spends nothing. When it is not `null`, `call.valueAtoms` is that fee, plus `amountAtoms` when the asset is native. When it is `null`, `call.valueAtoms` is `amountAtoms` for a native asset and `0` otherwise. No method of Hyperliquid or Lighter charges one.
+- A method that is not yet *tested* (see [their status](#perpetual-dex-deposit-status)) adds the warning that no such deposit has been confirmed.
 - `hyperevm-linked` must be sent from `credit.account`. `estimatedAtoms` leaves out what Hyperliquid burns.
 - `accountKnown: false` means that the venue has not seen this account and the deposit opens it. This is normal, and `warnings` then says that an activation fee can be charged. When a missing account would stop the credit, the action refuses with `deposit_account_unknown` instead, so a caller needs no rule of its own.
 - Prepare again after `expiresAt`.
@@ -567,7 +571,7 @@ The result is one `venue-deposit/v1` document. `PreparedDepositSchema` in the pa
 
 #### Perpetual DEX deposit status
 
-*Tested* means that a deposit prepared by the broker was signed, credited and confirmed by `Deposit`. *Built, not tested* means that only recorded or live answers were checked: send a small amount first. *Planned* and *Blocked* venues fail with `deposit_method_unsupported`. The plan is in [openspec/changes/perpdex-deposits](openspec/changes/perpdex-deposits/design.md).
+*Tested* means that a deposit prepared by the broker was signed, credited and confirmed by `Deposit`. *Built, not tested* means that only recorded or live answers were checked: send a small amount first. A tested venue names the methods that were and were not tried. *Planned* and *Blocked* venues fail with `deposit_method_unsupported`. The plan is in [openspec/changes/perpdex-deposits](openspec/changes/perpdex-deposits/design.md).
 
 | Venue | `cex` | Status | Note |
 | --- | --- | --- | --- |

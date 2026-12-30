@@ -13,17 +13,10 @@ import {
 	normalizeDepositStatus,
 	stringAmountEquals,
 } from "../../helpers/deposit";
-import type { DepositClaim } from "../../helpers/deposit-credit";
 import { DepositMethodUnsupportedError } from "../../helpers/deposit-source";
+import { findDepositVenue } from "../../helpers/deposit-venues/index";
+import type { VenueDeposit } from "../../helpers/deposit-venues/venue";
 import { stableGrpcErrorCode } from "../../helpers/grpc/status";
-import {
-	confirmHyperliquidDeposit,
-	parseHyperliquidDepositRequest,
-} from "../../helpers/hyperliquid-deposit";
-import {
-	confirmLighterDeposit,
-	parseLighterDepositRequest,
-} from "../../helpers/lighter-deposit-zklighter";
 import { log } from "../../helpers/logger";
 import { getErrorMessage, safeLogError } from "../../helpers/shared/errors";
 import {
@@ -38,29 +31,10 @@ import {
 import type { ExecuteActionContext } from "./context";
 import { parsePayloadForAction, rejectWithGrpcError, succeed } from "./context";
 
-/** The venue's own checks, and how it confirms a deposit that passes them. */
-function parseVenueDeposit(
-	{ broker, normalizedCex }: ExecuteActionContext,
-	symbol: string,
-	chain: string,
-) {
-	if (normalizedCex === "lighter") {
-		const deposit = parseLighterDepositRequest(broker, symbol, chain);
-		return {
-			network: deposit.network,
-			confirm: (claim: DepositClaim) => confirmLighterDeposit(deposit, claim),
-		};
-	}
-	const deposit = parseHyperliquidDepositRequest(broker, symbol, chain);
-	return {
-		network: deposit.network,
-		confirm: (claim: DepositClaim) => confirmHyperliquidDeposit(deposit, claim),
-	};
-}
-
 /** Confirmed from the venue's own record of the credit, not through ccxt. */
 async function handleVenueDeposit(
 	ctx: ExecuteActionContext,
+	venue: VenueDeposit,
 	symbol: string,
 	value: DepositPayload,
 ): Promise<void> {
@@ -82,8 +56,8 @@ async function handleVenueDeposit(
 		);
 	}
 	try {
-		const deposit = parseVenueDeposit(ctx, symbol, String(chain));
-		const credit = await deposit.confirm(value);
+		const deposit = venue.parse(ctx.broker, symbol, String(chain));
+		const credit = await venue.confirm(deposit, value);
 		if (credit.status === "invalid_request" || credit.status === "mismatch") {
 			return ctx.wrappedCallback(
 				{
@@ -180,8 +154,9 @@ export async function handleDeposit(ctx: ExecuteActionContext): Promise<void> {
 	}
 	const value = parsePayloadForAction(ctx, DepositPayloadSchema);
 	if (value === null) return;
-	if (normalizedCex === "hyperliquid" || normalizedCex === "lighter") {
-		return handleVenueDeposit(ctx, symbol, value);
+	const venue = findDepositVenue(normalizedCex);
+	if (venue) {
+		return handleVenueDeposit(ctx, venue, symbol, value);
 	}
 	let depositNetwork: TransferNetworkResolution | undefined;
 	try {

@@ -1,7 +1,7 @@
 ## 1. Shared base
-- [ ] 1.1 Move Hyperliquid and Lighter into one registry; the handlers name no venue
-- [ ] 1.2 One shared test runs the common rules against every venue
-- [ ] 1.3 Status, evidence and the untested warning come from the registry, and a test holds the README table to it
+- [x] 1.1 Move Hyperliquid and Lighter into one registry; the handlers name no venue
+- [x] 1.2 One shared test runs the common rules against every venue
+- [x] 1.3 Status, evidence and the untested warning come from the registry, and a test holds the README table to it
 - [ ] 1.4 Add `credit.nativeFeeAtoms` here and in the caller's copy of the format, before a release carries it
 
 ## 2. Tests with real deposits

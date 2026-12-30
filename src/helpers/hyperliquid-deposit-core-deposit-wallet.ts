@@ -4,15 +4,17 @@ import {
 	type DepositClaim,
 	type DepositCredit,
 } from "./deposit-credit";
-import { decimalAmount } from "./deposit-source";
-import { findTransferCredit } from "./hyperliquid-deposit-ledger";
 import {
 	addressTopic,
+	decimalAmount,
 	type EvmLog,
-	type HyperliquidEnvironment,
-	readAccountKnown,
 	readEvmTransaction,
 	TRANSFER_TOPIC,
+} from "./deposit-source";
+import { findTransferCredit } from "./hyperliquid-deposit-ledger";
+import {
+	type HyperliquidEnvironment,
+	readAccountKnown,
 } from "./hyperliquid-deposit-source";
 
 /**
