@@ -139,6 +139,9 @@ CEX_BROKER_BINANCE_API_SECRET_1=your_secondary_binance_api_secret
 CEX_BROKER_BINANCE_API_KEY_2=your_tertiary_binance_api_key
 CEX_BROKER_BINANCE_API_SECRET_2=your_tertiary_binance_api_secret
 
+# Optional: an account's public wallet address, for deposits; see "The account's wallet address"
+# CEX_BROKER_<EXCHANGE>_WALLET_ADDRESS=0x...
+
 # OpenTelemetry Metrics (Optional)
 # Send metrics via OTLP to a collector
 OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
@@ -204,7 +207,7 @@ CEX_BROKER_HYPERLIQUID_API_KEY=0x1234567890abcdef1234567890abcdef12345678
 CEX_BROKER_HYPERLIQUID_API_SECRET=0xabcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890
 ```
 
-gRPC metadata uses the same parity interface: `api-key` carries the wallet address and `api-secret` carries the private key.
+gRPC metadata uses the same parity interface: `api-key` carries the wallet address and `api-secret` carries the private key. Such credentials cannot prepare or confirm a deposit; see [the account's wallet address](#the-accounts-wallet-address).
 
 Detection is automatic from CCXT `requiredCredentials`. A `dex: true` flag does not imply wallet auth; exchanges such as WOOFi Pro and Modetrade still use API keys.
 
@@ -215,6 +218,19 @@ Create the delegated key at the exchange, restricted to trading where the exchan
 Treat `API_SECRET` values for wallet exchanges as signing keys with the same operational security as API secrets.
 
 CCXT adds its own builder fee to Hyperliquid orders by default. The broker sets that fee to zero for every Hyperliquid account. With a wallet's owner key, CCXT may still attach its builder address to orders, at no charge.
+
+#### The account's wallet address
+
+A deposit is credited to the wallet address of a configured account. A request, its payload and its metadata cannot set or replace it, so `PrepareDeposit` and a venue's `Deposit` refuse credentials that came with the request.
+
+- Where `API_KEY` already is the wallet address (the wallet-authenticated exchanges above, and Lighter), nothing more is needed. A different `WALLET_ADDRESS` for such an account fails at start.
+- Where `API_KEY` is not the address, set the account's public wallet address. It never stands in for the API key or secret, and the account still needs both. The broker does not give it to CCXT, so it changes nothing about trading.
+
+```env
+CEX_BROKER_<EXCHANGE>_WALLET_ADDRESS=0x1234567890abcdef1234567890abcdef12345678
+# Secondary account 1
+CEX_BROKER_<EXCHANGE>_WALLET_ADDRESS_1=0xabcdefabcdefabcdefabcdefabcdefabcdefabcd
+```
 
 #### Spot vs perp (`marketType`)
 
@@ -620,7 +636,7 @@ CEX_BROKER_DERIVE_API_SECRET=0x...     # session private key
 CEX_BROKER_DERIVE_SUBACCOUNTID=12345
 ```
 
-The owner, key and subaccount cannot be changed by a request, and caller-supplied credentials are ignored. `Call`, `Deposit`, `Withdraw`, `FetchDepositAddresses`, `PrepareDeposit`, `InternalTransfer` and `SetPerpConfigState` are refused, and so are BALANCE and ORDERS subscriptions.
+The owner, key and subaccount cannot be changed by a request, and caller-supplied credentials are ignored. `Call`, `Withdraw`, `FetchDepositAddresses`, `InternalTransfer` and `SetPerpConfigState` are refused, and so are BALANCE and ORDERS subscriptions. `PrepareDeposit` and `Deposit` only read and are allowed; they answer `deposit_method_unsupported` until Derive deposits are implemented (see [their status](#perpetual-dex-deposit-status)). A deposit is credited to the owner's address.
 
 `CreateOrder` on Derive names one option or perpetual in the request's `symbol` (for example `ETH/USDC:USDC-261225-3000-P` or `ETH/USDC:USDC`). Its payload has only these fields:
 

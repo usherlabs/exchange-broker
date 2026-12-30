@@ -18,6 +18,7 @@ import { findDepositVenue } from "../../helpers/deposit-venues/index";
 import type { VenueDeposit } from "../../helpers/deposit-venues/venue";
 import { stableGrpcErrorCode } from "../../helpers/grpc/status";
 import { log } from "../../helpers/logger";
+import { getSessionKeyAccount } from "../../helpers/session-key-account";
 import { getErrorMessage, safeLogError } from "../../helpers/shared/errors";
 import {
 	resolveTransferNetwork,
@@ -157,6 +158,16 @@ export async function handleDeposit(ctx: ExecuteActionContext): Promise<void> {
 	const venue = findDepositVenue(normalizedCex);
 	if (venue) {
 		return handleVenueDeposit(ctx, venue, symbol, value);
+	}
+	// CCXT's deposit lookup is not available on a session-key account.
+	if (getSessionKeyAccount(broker)) {
+		const error = new DepositMethodUnsupportedError(
+			`A deposit to ${normalizedCex} cannot be confirmed`,
+		);
+		return ctx.wrappedCallback(
+			{ code: stableGrpcErrorCode(error.message), message: error.message },
+			null,
+		);
 	}
 	let depositNetwork: TransferNetworkResolution | undefined;
 	try {

@@ -53,6 +53,17 @@ The broker SHALL refuse generic method calls, withdrawals, internal transfers an
 - **WHEN** the same actions are requested for an account that is not a session-key account
 - **THEN** they behave as before this change
 
+### Requirement: A session-key account can prepare and confirm deposits
+The broker SHALL allow `PrepareDeposit` and `Deposit` for a session-key account, both of which only read, and SHALL credit a deposit to the owner's address.
+
+#### Scenario: Venue without deposits
+- **WHEN** `PrepareDeposit` or `Deposit` is requested for a Derive account and Derive deposits are not implemented
+- **THEN** it fails with `deposit_method_unsupported` before any private venue call
+
+#### Scenario: Credited account
+- **WHEN** a deposit account is read for a session-key account
+- **THEN** it is the owner's address, never the session key's
+
 ### Requirement: Session key material is not disclosed
 The broker SHALL NOT place a session private key or a login signature in responses, errors, logs, telemetry or archives.
 

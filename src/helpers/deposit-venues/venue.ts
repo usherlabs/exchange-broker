@@ -41,19 +41,3 @@ export function defineDepositVenue<Request extends DepositRequest>(
 ): VenueDeposit {
 	return venue;
 }
-
-/**
- * The configured account's wallet address: CCXT's `walletAddress`, or the
- * API_KEY where CCXT takes no wallet address for the venue.
- */
-export function configuredAddress(
-	broker: Exchange,
-	venueName: string,
-	kind = "wallet address",
-): string {
-	const address = (broker.walletAddress ?? broker.apiKey)?.toLowerCase();
-	if (address === undefined || !/^0x[0-9a-f]{40}$/.test(address)) {
-		throw new Error(`The ${venueName} account's API_KEY must be its ${kind}`);
-	}
-	return address;
-}

@@ -1,7 +1,7 @@
 import type { Exchange } from "ccxt";
+import { configuredAddress } from "./account-address";
 import type { DepositClaim, DepositCredit } from "./deposit-credit";
 import { DepositMethodUnsupportedError } from "./deposit-source";
-import { configuredAddress } from "./deposit-venues/venue";
 import {
 	confirmBridgeDeposit,
 	hasArbitrumBridge,

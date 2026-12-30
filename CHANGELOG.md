@@ -20,6 +20,11 @@
   deposit method has not been tried with real funds, the answer warns of it.
   `credit.nativeFeeAtoms` states what the call spends in the chain's coin beyond
   the asset, or `null`; callers must accept the field.
+- Add `CEX_BROKER_<EXCHANGE>_WALLET_ADDRESS` (and `_1`, `_2`, … for secondary
+  accounts): the public wallet address that a deposit is credited to, where
+  `API_KEY` is not that address. `PrepareDeposit` and a venue's `Deposit` now
+  refuse credentials from request metadata.
+- A Derive account is no longer refused `PrepareDeposit` and `Deposit`.
 - Add Lighter deposits to `PrepareDeposit`, on Ethereum and Sepolia: a
   `ZkLighter.deposit` call with an exact approval, or native ETH. `Deposit`
   confirms the credit from Lighter's public deposit history.

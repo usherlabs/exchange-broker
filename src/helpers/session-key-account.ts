@@ -33,6 +33,9 @@ const SESSION_KEY_ACTIONS: ReadonlySet<ActionType> = new Set<ActionType>([
 	Action.GetPerpConfigState,
 	Action.Batch,
 	Action.ValidateAction,
+	// Both only read; a deposit is signed by the owner's wallet, not here.
+	Action.Deposit,
+	Action.PrepareDeposit,
 ]);
 
 const ALLOWED_PRIVATE_PATHS = new Set([

@@ -1,5 +1,6 @@
 import { type Exchange, Precise } from "ccxt";
 import { z } from "zod";
+import { configuredAddress } from "./account-address";
 import {
 	checkEvmClaim,
 	type DepositClaim,
@@ -22,7 +23,6 @@ import {
 	readSourceAnswer,
 	requestSource,
 } from "./deposit-source";
-import { configuredAddress } from "./deposit-venues/venue";
 import { normalizeBrokerNetworkId } from "./index";
 
 /**

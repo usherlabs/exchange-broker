@@ -2,6 +2,7 @@ import type { Metadata } from "@grpc/grpc-js";
 import type { Exchange } from "ccxt";
 import ccxt from "ccxt";
 import type { BrokerAccountRole, BrokerCredentials } from "../types";
+import { markRequestAccount, setWalletAddress } from "./account-address";
 import { guardBinanceWithdrawalHistory } from "./binance-withdrawal-history";
 import { buildCcxtConfig } from "./exchange-credentials";
 import { setExchangeTransport } from "./exchange-transport";
@@ -96,6 +97,7 @@ export function createBroker(
 ): Exchange | null {
 	let apiKey: string | undefined;
 	let apiSecret: string | undefined;
+	let fromRequest = false;
 
 	// Duck-typing check for gRPC Metadata (has get/remove functions)
 	if (
@@ -106,6 +108,7 @@ export function createBroker(
 			"function"
 	) {
 		const metadata = credsOrMetadata as Metadata;
+		fromRequest = true;
 		apiKey = metadata.get("api-key")?.[0]?.toString();
 		apiSecret = metadata.get("api-secret")?.[0]?.toString();
 		metadata.remove("api-key");
@@ -133,6 +136,9 @@ export function createBroker(
 
 	const exchange = new ExchangeClass(config);
 	applyCommonExchangeConfig(exchange);
+	if (fromRequest) {
+		markRequestAccount(exchange);
+	}
 	return exchange;
 }
 
@@ -177,6 +183,14 @@ function createBrokerAccount(
 	}
 	if (!exchange) {
 		return null;
+	}
+	const walletAddress = creds.walletAddress?.trim();
+	if (walletAddress) {
+		setWalletAddress(
+			exchange,
+			`${brokerName} account '${label}'`,
+			walletAddress,
+		);
 	}
 	return {
 		exchange,
@@ -241,6 +255,10 @@ export function createBrokerPool(
 				typeof credsRecord.uid === "string"
 					? (credsRecord.uid as string)
 					: undefined,
+			walletAddress:
+				typeof credsRecord.walletAddress === "string"
+					? (credsRecord.walletAddress as string)
+					: undefined,
 		});
 		if (!primary) {
 			log.warn(`❌ Failed to create primary for "${brokerName}"`);
@@ -278,6 +296,7 @@ export function createBrokerPool(
 										email: sec.email,
 										subAccountId: sec.subAccountId,
 										uid: sec.uid,
+										walletAddress: sec.walletAddress,
 									},
 								] as const,
 						)
