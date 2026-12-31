@@ -139,6 +139,9 @@ CEX_BROKER_BINANCE_API_SECRET_1=your_secondary_binance_api_secret
 CEX_BROKER_BINANCE_API_KEY_2=your_tertiary_binance_api_key
 CEX_BROKER_BINANCE_API_SECRET_2=your_tertiary_binance_api_secret
 
+# Optional: an account's public wallet address, for deposits; see "The account's wallet address"
+# CEX_BROKER_<EXCHANGE>_WALLET_ADDRESS=0x...
+
 # OpenTelemetry Metrics (Optional)
 # Send metrics via OTLP to a collector
 OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
@@ -204,7 +207,7 @@ CEX_BROKER_HYPERLIQUID_API_KEY=0x1234567890abcdef1234567890abcdef12345678
 CEX_BROKER_HYPERLIQUID_API_SECRET=0xabcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890
 ```
 
-gRPC metadata uses the same parity interface: `api-key` carries the wallet address and `api-secret` carries the private key.
+gRPC metadata uses the same parity interface: `api-key` carries the wallet address and `api-secret` carries the private key. Such credentials cannot prepare or confirm a deposit; see [the account's wallet address](#the-accounts-wallet-address).
 
 Detection is automatic from CCXT `requiredCredentials`. A `dex: true` flag does not imply wallet auth; exchanges such as WOOFi Pro and Modetrade still use API keys.
 
@@ -215,6 +218,19 @@ Create the delegated key at the exchange, restricted to trading where the exchan
 Treat `API_SECRET` values for wallet exchanges as signing keys with the same operational security as API secrets.
 
 CCXT adds its own builder fee to Hyperliquid orders by default. The broker sets that fee to zero for every Hyperliquid account. With a wallet's owner key, CCXT may still attach its builder address to orders, at no charge.
+
+#### The account's wallet address
+
+A deposit is credited to the wallet address of a configured account. A request, its payload and its metadata cannot set or replace it, so `PrepareDeposit` and a venue's `Deposit` refuse credentials that came with the request.
+
+- Where `API_KEY` already is the wallet address (the wallet-authenticated exchanges above, and Lighter), nothing more is needed. A different `WALLET_ADDRESS` for such an account fails at start.
+- Where `API_KEY` is not the address, set the account's public wallet address. It never stands in for the API key or secret, and the account still needs both. The broker does not give it to CCXT, so it changes nothing about trading.
+
+```env
+CEX_BROKER_<EXCHANGE>_WALLET_ADDRESS=0x1234567890abcdef1234567890abcdef12345678
+# Secondary account 1
+CEX_BROKER_<EXCHANGE>_WALLET_ADDRESS_1=0xabcdefabcdefabcdefabcdefabcdefabcdefabcd
+```
 
 #### Spot vs perp (`marketType`)
 
@@ -530,7 +546,8 @@ The result is one `venue-deposit/v1` document. `PreparedDepositSchema` in the pa
     "estimatedAtoms": "9745000",
     "minimumAtoms": null,
     "estimatedFeeAtoms": "254800",
-    "maxFeeAtoms": "255000"
+    "maxFeeAtoms": "255000",
+    "nativeFeeAtoms": null
   },
   "preconditions": {
     "accountKnown": true,
@@ -538,7 +555,8 @@ The result is one `venue-deposit/v1` document. `PreparedDepositSchema` in the pa
     "requiresBrokerTransfer": false,
     "warnings": [
       "A first deposit can be charged 1 USDC to activate the account.",
-      "The transfer cannot be undone once sent."
+      "The transfer cannot be undone once sent.",
+      "No deposit prepared for this venue has been confirmed yet; send a small amount first."
     ]
   },
   "observedAt": "2026-12-29T00:00:00.000Z",
@@ -550,6 +568,8 @@ The result is one `venue-deposit/v1` document. `PreparedDepositSchema` in the pa
 - `kind` says what the wallet sends to `to`: `native-transfer` sends `amountAtoms` of the chain's coin, `erc20-transfer` transfers `amountAtoms` of `asset.address`, and `evm-contract-call` makes `call`, after `approval` when there is one. An approval is always for the exact amount.
 - Every amount under `credit` is in the spent asset's smallest unit. `null` means that the venue gives no value.
 - `maxFeeAtoms` caps the fee on chain for `cctp-hypercore`; without it the current fee is the cap. Unit takes its fee after the transfer, so for its native coin the broker only compares the current estimate, and for an ERC-20, whose fee is in another coin, it compares nothing. The other methods charge no fee.
+- `credit.nativeFeeAtoms` is what `call` spends in the chain's coin beyond the asset, in that coin's smallest unit, or `null` when it spends nothing. When it is not `null`, `call.valueAtoms` is that fee, plus `amountAtoms` when the asset is native. When it is `null`, `call.valueAtoms` is `amountAtoms` for a native asset and `0` otherwise. No method of Hyperliquid or Lighter charges one.
+- A method that is not yet *tested* (see [their status](#perpetual-dex-deposit-status)) adds the warning that no such deposit has been confirmed.
 - `hyperevm-linked` must be sent from `credit.account`. `estimatedAtoms` leaves out what Hyperliquid burns.
 - `accountKnown: false` means that the venue has not seen this account and the deposit opens it. This is normal, and `warnings` then says that an activation fee can be charged. When a missing account would stop the credit, the action refuses with `deposit_account_unknown` instead, so a caller needs no rule of its own.
 - Prepare again after `expiresAt`.
@@ -567,7 +587,7 @@ The result is one `venue-deposit/v1` document. `PreparedDepositSchema` in the pa
 
 #### Perpetual DEX deposit status
 
-*Tested* means that a deposit prepared by the broker was signed, credited and confirmed by `Deposit`. *Built, not tested* means that only recorded or live answers were checked: send a small amount first. *Planned* and *Blocked* venues fail with `deposit_method_unsupported`. The plan is in [openspec/changes/perpdex-deposits](openspec/changes/perpdex-deposits/design.md).
+*Tested* means that a deposit prepared by the broker was signed, credited and confirmed by `Deposit`. *Built, not tested* means that only recorded or live answers were checked: send a small amount first. A tested venue names the methods that were and were not tried. *Planned* and *Blocked* venues fail with `deposit_method_unsupported`. The plan is in [openspec/changes/perpdex-deposits](openspec/changes/perpdex-deposits/design.md).
 
 | Venue | `cex` | Status | Note |
 | --- | --- | --- | --- |
@@ -616,7 +636,7 @@ CEX_BROKER_DERIVE_API_SECRET=0x...     # session private key
 CEX_BROKER_DERIVE_SUBACCOUNTID=12345
 ```
 
-The owner, key and subaccount cannot be changed by a request, and caller-supplied credentials are ignored. `Call`, `Deposit`, `Withdraw`, `FetchDepositAddresses`, `PrepareDeposit`, `InternalTransfer` and `SetPerpConfigState` are refused, and so are BALANCE and ORDERS subscriptions.
+The owner, key and subaccount cannot be changed by a request, and caller-supplied credentials are ignored. `Call`, `Withdraw`, `FetchDepositAddresses`, `InternalTransfer` and `SetPerpConfigState` are refused, and so are BALANCE and ORDERS subscriptions. `PrepareDeposit` and `Deposit` only read and are allowed; they answer `deposit_method_unsupported` until Derive deposits are implemented (see [their status](#perpetual-dex-deposit-status)). A deposit is credited to the owner's address.
 
 `CreateOrder` on Derive names one option or perpetual in the request's `symbol` (for example `ETH/USDC:USDC-261225-3000-P` or `ETH/USDC:USDC`). Its payload has only these fields:
 

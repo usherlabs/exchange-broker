@@ -1,21 +1,25 @@
 import { type Exchange, Precise } from "ccxt";
 import { z } from "zod";
-import type { PreparedDeposit } from "../schemas/prepared-deposit";
+import { configuredAddress } from "./account-address";
 import {
-	chooseSourceDeposit,
+	checkEvmClaim,
 	type DepositClaim,
 	type DepositCredit,
+	matchRecord,
 } from "./deposit-credit";
 import {
 	type Amounts,
+	assertDepositAmount,
 	ceilAtoms,
+	contractCall,
+	type DepositSteps,
 	IRREVERSIBLE,
-	preparedDeposit,
 } from "./deposit-prepare";
 import {
 	checkAnswer,
 	DepositMethodUnsupportedError,
-	readRpc,
+	EVM_CHAINS,
+	readContract,
 	readSourceAnswer,
 	requestSource,
 } from "./deposit-source";
@@ -35,16 +39,13 @@ const ENVIRONMENTS = {
 		api: "https://mainnet.zklighter.elliot.ai",
 		network: "ETHEREUM",
 		chainId: 1,
-		chain: { name: "Ethereum", rpc: "https://ethereum-rpc.publicnode.com" },
+		chain: EVM_CHAINS[1],
 	},
 	testnet: {
 		api: "https://api.testnet.lighter.xyz",
 		network: "SEPOLIA",
 		chainId: 11155111,
-		chain: {
-			name: "Sepolia",
-			rpc: "https://ethereum-sepolia-rpc.publicnode.com",
-		},
+		chain: EVM_CHAINS[11155111],
 	},
 } as const;
 
@@ -60,7 +61,6 @@ const TOKEN_TO_ASSET_INDEX = "0x899cfa29";
 const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
 const ACCOUNT_NOT_FOUND = 21100;
 const HISTORY_MAX_PAGES = 50;
-const NEW_ACCOUNT = "Lighter has not seen this account; the deposit opens it.";
 
 export type LighterDepositRequest = {
 	environment: (typeof ENVIRONMENTS)[keyof typeof ENVIRONMENTS];
@@ -98,12 +98,7 @@ export function parseLighterDepositRequest(
 			`A Lighter deposit is sent on ${environment.network}, not ${network}`,
 		);
 	}
-	const account = broker.walletAddress?.toLowerCase();
-	if (account === undefined || !/^0x[0-9a-f]{40}$/.test(account)) {
-		throw new Error(
-			"The Lighter account's API_KEY must be its L1 wallet address",
-		);
-	}
+	const account = configuredAddress(broker, "Lighter", "L1 wallet address");
 	return { environment, account, asset, network, balance };
 }
 
@@ -276,25 +271,6 @@ async function readContractAddress(
 	return contract.data;
 }
 
-const wordsSchema = z.string().regex(/^0x(?:[0-9a-fA-F]{64})+$/);
-
-async function readContract(
-	{ environment }: LighterDepositRequest,
-	to: string,
-	selector: string,
-	argument: string,
-): Promise<bigint[]> {
-	const answer = await readRpc(
-		environment.chain,
-		"eth_call",
-		[{ to, data: `${selector}${argument.padStart(64, "0")}` }, "latest"],
-		wordsSchema,
-	);
-	return (answer.slice(2).match(/.{64}/g) ?? []).map((word) =>
-		BigInt(`0x${word}`),
-	);
-}
-
 /**
  * The contract's tick and minimum of the asset, in the token's atoms. Throws
  * unless the contract has registered the asset as Lighter's API says.
@@ -305,12 +281,13 @@ async function readRegisteredAsset(
 	asset: Asset,
 ) {
 	const native = asset.asset_id === NATIVE_ASSET_INDEX;
+	const { chain } = request.environment;
 	const [config, index] = await Promise.all([
-		readContract(request, contract, ASSET_CONFIGS, asset.asset_id.toString(16)),
+		readContract(chain, contract, ASSET_CONFIGS, asset.asset_id.toString(16)),
 		native
 			? [BigInt(NATIVE_ASSET_INDEX)]
 			: readContract(
-					request,
+					chain,
 					contract,
 					TOKEN_TO_ASSET_INDEX,
 					asset.l1_address.slice(2),
@@ -338,7 +315,7 @@ async function readRegisteredAsset(
 export async function prepareLighterDeposit(
 	request: LighterDepositRequest,
 	{ amountAtoms }: Amounts,
-): Promise<PreparedDeposit> {
+): Promise<DepositSteps> {
 	const { account, balance, network, environment } = request;
 	const [asset, contract, accountIndex] = await Promise.all([
 		readAsset(request),
@@ -354,73 +331,55 @@ export async function prepareLighterDeposit(
 		contract,
 		asset,
 	);
-	const amount = BigInt(amountAtoms);
 	const listed = ceilAtoms(asset.min_transfer_amount, decimals);
 	const least = listed > minimum ? listed : minimum;
-	if (amount < least) {
-		throw new Error(
-			`deposit_amount_below_minimum: Lighter takes no less than ${least} atoms of ${symbol}`,
-		);
-	}
-	if (amount % tick !== 0n) {
-		throw new Error(
-			`deposit_amount_too_small: Lighter takes ${symbol} in multiples of ${tick} atoms; the rest is too small to deposit`,
-		);
-	}
+	assertDepositAmount("Lighter", symbol, amountAtoms, least, tick);
 	const native = asset_id === NATIVE_ASSET_INDEX;
-	return preparedDeposit(
-		"lighter",
-		amountAtoms,
-		{
-			method: "zklighter-deposit",
-			sourceChain: `eip155:${environment.chainId}`,
+	return {
+		method: "zklighter-deposit",
+		sourceChain: `eip155:${environment.chainId}`,
+		...contractCall({
 			asset: {
 				address: native ? "native" : asset.l1_address,
 				symbol,
 				decimals,
 			},
-			kind: "evm-contract-call",
 			to: contract,
-			approval: native
-				? null
-				: { token: asset.l1_address, spender: contract, amountAtoms },
-			call: {
-				signature: DEPOSIT_SIGNATURE,
-				args: [account, asset_id, ROUTE_TYPES[balance], amountAtoms],
-				valueAtoms: native ? amountAtoms : "0",
-			},
-			credit: {
-				account,
-				balance,
-				estimatedAtoms: amountAtoms,
-				minimumAtoms: String(least),
-				estimatedFeeAtoms: "0",
-				maxFeeAtoms: "0",
-			},
-			preconditions: {
-				accountKnown: accountIndex !== null,
-				senderMustMatchAccount: false,
-				requiresBrokerTransfer: false,
-				warnings: [
-					native
-						? "Deposit only by calling deposit()."
-						: "Never transfer the token to the Lighter contract; it would go to Lighter's treasury. Use deposit().",
-					...(balance === "perps" && asset_id !== USDC_ASSET_INDEX
-						? [
-								`Keep ${symbol} enabled as margin until the credit; otherwise Lighter does not credit the deposit.`,
-							]
-						: []),
-					...(withdrawable
-						? []
-						: [`Lighter has not enabled withdrawals of ${symbol} on L1.`]),
-					IRREVERSIBLE,
-				],
-			},
-			observedAt: new Date().toISOString(),
-			confirmation: { action: "Deposit", params: { network, balance } },
+			amountAtoms,
+			signature: DEPOSIT_SIGNATURE,
+			args: [account, asset_id, ROUTE_TYPES[balance], amountAtoms],
+		}),
+		credit: {
+			account,
+			balance,
+			estimatedAtoms: amountAtoms,
+			minimumAtoms: String(least),
+			estimatedFeeAtoms: "0",
+			maxFeeAtoms: "0",
+			nativeFeeAtoms: null,
 		},
-		NEW_ACCOUNT,
-	);
+		preconditions: {
+			accountKnown: accountIndex !== null,
+			senderMustMatchAccount: false,
+			requiresBrokerTransfer: false,
+			warnings: [
+				native
+					? "Deposit only by calling deposit()."
+					: "Never transfer the token to the Lighter contract; it would go to Lighter's treasury. Use deposit().",
+				...(balance === "perps" && asset_id !== USDC_ASSET_INDEX
+					? [
+							`Keep ${symbol} enabled as margin until the credit; otherwise Lighter does not credit the deposit.`,
+						]
+					: []),
+				...(withdrawable
+					? []
+					: [`Lighter has not enabled withdrawals of ${symbol} on L1.`]),
+				IRREVERSIBLE,
+			],
+		},
+		observedAt: new Date().toISOString(),
+		confirmation: { action: "Deposit", params: { network, balance } },
+	};
 }
 
 const HistorySchema = z.object({
@@ -468,19 +427,11 @@ export async function confirmLighterDeposit(
 	claim: DepositClaim,
 ): Promise<DepositCredit> {
 	const { account } = request;
+	const refused = checkEvmClaim(claim, account, request.network);
+	if (refused) {
+		return refused;
+	}
 	const hash = claim.transactionHash.toLowerCase();
-	if (!/^0x[0-9a-f]{64}$/.test(hash)) {
-		return {
-			status: "invalid_request",
-			message: `ValidationError: transactionHash must be a ${request.network} transaction hash`,
-		};
-	}
-	if (claim.recipientAddress.trim().toLowerCase() !== account) {
-		return {
-			status: "mismatch",
-			message: `deposit_address_mismatch: expected the configured account ${account}, observed ${claim.recipientAddress}`,
-		};
-	}
 	const [{ asset_id }, index] = await Promise.all([
 		readAsset(request),
 		readAccountIndex(request),
@@ -493,9 +444,6 @@ export async function confirmLighterDeposit(
 						entry.l1_tx_hash.toLowerCase() === hash &&
 						entry.asset_id === asset_id,
 				);
-	if (entries.length === 0) {
-		return { status: "not_found" };
-	}
 	// A deposit that Lighter did not take is listed as claimable and completed.
 	if (
 		entries.some(
@@ -509,25 +457,21 @@ export async function confirmLighterDeposit(
 				"Lighter did not credit the deposit and lists it as claimable on Ethereum",
 		};
 	}
-	const amount = chooseSourceDeposit(
-		entries.map((entry) => entry.amount),
-		claim,
-		"",
-	);
-	if (typeof amount !== "string") {
-		return amount;
+	const match = matchRecord(entries, claim, (entry) => entry.amount);
+	if ("credit" in match) {
+		return match.credit;
 	}
-	const entry = entries.find((candidate) => candidate.amount === amount);
-	if (entry?.status !== "completed") {
+	const { record: entry } = match;
+	if (entry.status !== "completed") {
 		return {
 			status: "pending",
-			reason: `Lighter reports the deposit as ${entry?.status}`,
+			reason: `Lighter reports the deposit as ${entry.status}`,
 		};
 	}
 	return {
 		status: "credited",
 		account,
-		creditedAmount: new Precise(amount).toString(),
+		creditedAmount: new Precise(entry.amount).toString(),
 		creditedAt: entry.timestamp,
 		entry,
 	};

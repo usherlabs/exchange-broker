@@ -133,6 +133,7 @@ export default class CEXBroker {
 	 * Expected format:
 	 *   CEX_BROKER_<BROKER_NAME>_API_KEY
 	 *   CEX_BROKER_<BROKER_NAME>_API_SECRET
+	 *   CEX_BROKER_<BROKER_NAME>_WALLET_ADDRESS (optional)
 	 */
 	public loadEnvConfig(): void {
 		log.info("🔧 Loading CEX_BROKER_ environment variables:");
@@ -148,7 +149,7 @@ export default class CEXBroker {
 
 			// Match secondary keys like API_KEY_1, ROLE_1, EMAIL_1
 			let match = key.match(
-				/^CEX_BROKER_(\w+)_(API_(KEY|SECRET)|ROLE|EMAIL|SUBACCOUNTID|UID)_(\d+)$/,
+				/^CEX_BROKER_(\w+)_(API_(KEY|SECRET)|ROLE|EMAIL|SUBACCOUNTID|UID|WALLET_ADDRESS)_(\d+)$/,
 			);
 			if (match) {
 				const broker = match[1]?.toLowerCase() ?? "";
@@ -176,12 +177,14 @@ export default class CEXBroker {
 					configMap[broker]._secondaryMap[index].subAccountId = value || "";
 				} else if (type === "uid") {
 					configMap[broker]._secondaryMap[index].uid = value || "";
+				} else if (type === "wallet_address") {
+					configMap[broker]._secondaryMap[index].walletAddress = value || "";
 				}
 				continue;
 			}
 
 			match = key.match(
-				/^CEX_BROKER_(\w+)_(API_(KEY|SECRET)|ROLE|EMAIL|SUBACCOUNTID|UID)$/,
+				/^CEX_BROKER_(\w+)_(API_(KEY|SECRET)|ROLE|EMAIL|SUBACCOUNTID|UID|WALLET_ADDRESS)$/,
 			);
 			if (!match) {
 				log.warn(`⚠️ Skipping unrecognized env var: ${key}`);
@@ -210,6 +213,8 @@ export default class CEXBroker {
 				configMap[broker].subAccountId = value || "";
 			} else if (type === "uid") {
 				configMap[broker].uid = value || "";
+			} else if (type === "wallet_address") {
+				configMap[broker].walletAddress = value || "";
 			}
 		}
 
@@ -241,6 +246,7 @@ export default class CEXBroker {
 					email: Joi.string().optional(),
 					subAccountId: Joi.string().optional(),
 					uid: Joi.string().optional(),
+					walletAddress: Joi.string().optional(),
 					secondaryKeys: Joi.array()
 						.items(
 							Joi.object({
@@ -250,6 +256,7 @@ export default class CEXBroker {
 								email: Joi.string().optional(),
 								subAccountId: Joi.string().optional(),
 								uid: Joi.string().optional(),
+								walletAddress: Joi.string().optional(),
 							}),
 						)
 						.default([]),

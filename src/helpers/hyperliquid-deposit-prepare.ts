@@ -1,10 +1,10 @@
-import type { PreparedDeposit } from "../schemas/prepared-deposit";
 import {
 	type Amounts,
 	ceilAtoms,
+	contractCall,
 	type DepositSteps,
 	IRREVERSIBLE,
-	preparedDeposit,
+	plainTransfer,
 } from "./deposit-prepare";
 import { DepositMethodUnsupportedError } from "./deposit-source";
 import {
@@ -37,8 +37,6 @@ import {
  * wallet on an EVM chain carries out.
  */
 
-const NEW_ACCOUNT =
-	"The venue has not seen this account; the deposit opens it, and the venue can charge an activation fee.";
 const UNIT_ETHEREUM = { mainnet: "eip155:1", testnet: "eip155:11155111" };
 const EVM_ADDRESS = /^0x[0-9a-f]{40}$/;
 
@@ -108,15 +106,14 @@ async function prepareCctp(
 	return {
 		method: method.method,
 		sourceChain: method.sourceChain,
-		asset: { address: method.token, symbol: "USDC", decimals: USDC_DECIMALS },
-		kind: "evm-contract-call",
-		to: method.tokenMessenger,
-		approval: {
-			token: method.token,
-			spender: method.tokenMessenger,
+		...contractCall({
+			asset: {
+				address: method.token,
+				symbol: "USDC",
+				decimals: USDC_DECIMALS,
+			},
+			to: method.tokenMessenger,
 			amountAtoms,
-		},
-		call: {
 			signature:
 				"depositForBurnWithHook(uint256,uint32,bytes32,address,bytes32,uint256,uint32,bytes)",
 			args: [
@@ -129,8 +126,7 @@ async function prepareCctp(
 				method.minFinalityThreshold,
 				forwardingHook(route),
 			],
-			valueAtoms: "0",
-		},
+		}),
 		credit: {
 			account,
 			balance,
@@ -138,6 +134,7 @@ async function prepareCctp(
 			minimumAtoms: null,
 			estimatedFeeAtoms: String(minimumFee),
 			maxFeeAtoms: String(maximumFee),
+			nativeFeeAtoms: null,
 		},
 		preconditions: {
 			accountKnown: method.accountKnown,
@@ -161,23 +158,17 @@ async function prepareCoreDepositWallet(
 	return {
 		method: method.method,
 		sourceChain: method.sourceChain,
-		asset: {
-			address: method.token,
-			symbol: "USDC",
-			decimals: method.decimals,
-		},
-		kind: "evm-contract-call",
-		to: method.depositWallet,
-		approval: {
-			token: method.token,
-			spender: method.depositWallet,
+		...contractCall({
+			asset: {
+				address: method.token,
+				symbol: "USDC",
+				decimals: method.decimals,
+			},
+			to: method.depositWallet,
 			amountAtoms,
-		},
-		call: {
 			signature: "deposit(uint256,uint32)",
 			args: [amountAtoms, method.destinationDex],
-			valueAtoms: "0",
-		},
+		}),
 		credit: {
 			account,
 			balance,
@@ -185,6 +176,7 @@ async function prepareCoreDepositWallet(
 			minimumAtoms: null,
 			estimatedFeeAtoms: "0",
 			maxFeeAtoms: "0",
+			nativeFeeAtoms: null,
 		},
 		preconditions: {
 			accountKnown: method.accountKnown,
@@ -222,15 +214,14 @@ async function prepareLinked(
 	return {
 		method,
 		sourceChain,
-		asset: {
-			address: token.contract ?? "native",
-			symbol: token.name,
-			decimals: token.decimals,
-		},
-		kind: token.contract === null ? "native-transfer" : "erc20-transfer",
-		to: token.systemAddress,
-		approval: null,
-		call: null,
+		...plainTransfer(
+			{
+				address: token.contract ?? "native",
+				symbol: token.name,
+				decimals: token.decimals,
+			},
+			token.systemAddress,
+		),
 		credit: {
 			account,
 			balance: "spot",
@@ -238,6 +229,7 @@ async function prepareLinked(
 			minimumAtoms: null,
 			estimatedFeeAtoms: "0",
 			maxFeeAtoms: "0",
+			nativeFeeAtoms: null,
 		},
 		preconditions: {
 			accountKnown,
@@ -292,15 +284,14 @@ async function prepareUnit(
 	return {
 		method: method.method,
 		sourceChain: UNIT_ETHEREUM[environment.name],
-		asset: {
-			address: contract || "native",
-			symbol: asset.symbol,
-			decimals: asset.nativeDecimals,
-		},
-		kind: contract ? "erc20-transfer" : "native-transfer",
-		to,
-		approval: null,
-		call: null,
+		...plainTransfer(
+			{
+				address: contract || "native",
+				symbol: asset.symbol,
+				decimals: asset.nativeDecimals,
+			},
+			to,
+		),
 		credit: {
 			account,
 			balance: "spot",
@@ -309,6 +300,7 @@ async function prepareUnit(
 			estimatedFeeAtoms: fee === null ? null : String(fee),
 			// Unit takes its fee after the transfer, so nothing can cap it.
 			maxFeeAtoms: null,
+			nativeFeeAtoms: null,
 		},
 		preconditions: {
 			accountKnown: method.accountKnown,
@@ -329,7 +321,7 @@ async function prepareUnit(
 	};
 }
 
-async function prepareSteps(
+export async function prepareHyperliquidDeposit(
 	request: HyperliquidDepositRequest,
 	amounts: Amounts,
 ): Promise<DepositSteps> {
@@ -344,16 +336,4 @@ async function prepareSteps(
 		case "unit":
 			return prepareUnit(route, amounts);
 	}
-}
-
-export async function prepareHyperliquidDeposit(
-	request: HyperliquidDepositRequest,
-	amounts: Amounts,
-): Promise<PreparedDeposit> {
-	return preparedDeposit(
-		"hyperliquid",
-		amounts.amountAtoms,
-		await prepareSteps(request, amounts),
-		NEW_ACCOUNT,
-	);
 }

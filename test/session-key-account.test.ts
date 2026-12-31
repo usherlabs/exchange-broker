@@ -6,6 +6,7 @@ import {
 	type ExecuteActionDeps,
 } from "../src/handlers/execute-action/handler";
 import { createSubscribeHandler } from "../src/handlers/subscribe/handler";
+import { configuredAddress } from "../src/helpers/account-address";
 import {
 	createBroker,
 	createBrokerPool,
@@ -218,6 +219,38 @@ describe("requests cannot redirect a session-key account", () => {
 	});
 });
 
+describe("deposits on a session-key account", () => {
+	test.each([
+		[
+			"PrepareDeposit",
+			Action.PrepareDeposit,
+			{ chain: "ETHEREUM", amountAtoms: "1" },
+		],
+		[
+			"Deposit",
+			Action.Deposit,
+			{
+				recipientAddress: OWNER,
+				amount: "1",
+				transactionHash: `0x${"1".repeat(64)}`,
+			},
+		],
+	])("%s is unsupported while the venue has no module", async (_name, action, payload) => {
+		const { error, sent } = await run(action, {
+			symbol: "USDC",
+			payload: payload as Record<string, string>,
+		});
+		expect(error?.code).toBe(grpc.status.UNIMPLEMENTED);
+		expect(error?.message).toStartWith("deposit_method_unsupported");
+		expect(sent).toHaveLength(0);
+	});
+
+	test("the credited account is the owner's, not the session key's", () => {
+		const { exchange } = sessionKeyPool(() => ({}));
+		expect(configuredAddress(exchange, "Derive")).toBe(OWNER.toLowerCase());
+	});
+});
+
 describe("session-key accounts refuse actions that are not trading", () => {
 	test.each([
 		["Call", Action.Call, { functionName: "signMessage", args: "[]" }],
@@ -225,9 +258,7 @@ describe("session-key accounts refuse actions that are not trading", () => {
 		["Withdraw", Action.Withdraw, {}],
 		["InternalTransfer", Action.InternalTransfer, {}],
 		["SetPerpConfigState", Action.SetPerpConfigState, {}],
-		["Deposit", Action.Deposit, {}],
 		["FetchDepositAddresses", Action.FetchDepositAddresses, {}],
-		["PrepareDeposit", Action.PrepareDeposit, {}],
 	])("%s", async (_name, action, payload) => {
 		const { error, sent } = await run(action, {
 			symbol: "USDC",

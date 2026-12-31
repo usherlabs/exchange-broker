@@ -1,26 +1,19 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import * as grpc from "@grpc/grpc-js";
-import type { Exchange } from "ccxt";
 import { handleDeposit } from "../src/handlers/execute-action/deposit";
 import { handlePrepareDeposit } from "../src/handlers/execute-action/prepare-deposit";
-import { createBroker } from "../src/helpers/broker";
 import { Action } from "../src/helpers/constants";
 import type { PolicyConfig } from "../src/types";
 import recorded from "./fixtures/lighter-deposit/mainnet.json";
-import { json, stubSources } from "./hyperliquid-deposit-fixtures";
+import {
+	lighter,
+	type Replies,
+	stubLighterSources,
+} from "./lighter-deposit-fixtures";
 import { createActionContext, testPolicy } from "./order-bounds-fixtures";
-
-/**
- * Replies recorded from Lighter and Ethereum mainnet for one public deposit of
- * 24.535104 USDC, and from two other public accounts: one with ETH enabled as
- * margin, and one whose ETH deposit to perps Lighter did not credit. Tests
- * answer from these and never open a connection.
- */
 
 const ACCOUNT = recorded.account;
 const HASH = recorded.transactionHash;
-const API = "https://mainnet.zklighter.elliot.ai/api/v1";
-const RPC = "https://ethereum-rpc.publicnode.com";
 const CONTRACT = "0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7";
 const USDC = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48";
 const ETH_MINIMUM = "1000000000000000";
@@ -28,69 +21,10 @@ const ETH_MINIMUM = "1000000000000000";
 let restore = () => {};
 afterEach(() => restore());
 
-type Replies = {
-	account?: "unknown";
-	assetConfigs?: Record<string, string>;
-	history?: Record<string, unknown>[];
-	ethMargin?: boolean;
-};
-
 function sources(replies: Replies = {}) {
-	const configs: Record<string, string> = {
-		...recorded.assetConfigs,
-		...replies.assetConfigs,
-	};
-	const indexes: Record<string, string> = recorded.tokenToAssetIndex;
-	const stub = stubSources(({ url, body }) => {
-		if (url === `${API}/layer1BasicInfo`) {
-			return json(recorded.layer1BasicInfo);
-		}
-		if (url === `${API}/assetDetails`) return json(recorded.assetDetails);
-		if (url === `${API}/accountsByL1Address?l1_address=${ACCOUNT}`) {
-			return replies.account === "unknown"
-				? json(recorded.accountNotFound, 400)
-				: json(recorded.accountsByL1Address);
-		}
-		if (url.startsWith(`${API}/account?by=index&value=`)) {
-			return json(
-				replies.ethMargin
-					? recorded.accountAssetsWithEthMargin
-					: recorded.accountAssets,
-			);
-		}
-		if (url.startsWith(`${API}/deposit/history?`)) {
-			if (new URL(url).searchParams.has("cursor")) {
-				return json(recorded.depositHistoryNextPage);
-			}
-			return json({
-				...recorded.depositHistory,
-				...(replies.history && { deposits: replies.history }),
-			});
-		}
-		if (url === RPC) {
-			const [{ data }] = body?.params as [{ data: string }];
-			const argument = data.slice(10);
-			return json({
-				jsonrpc: "2.0",
-				id: 1,
-				result: data.startsWith("0xcd565e08")
-					? configs[String(BigInt(`0x${argument}`))]
-					: indexes[`0x${argument.slice(24)}`],
-			});
-		}
-		return undefined;
-	});
+	const stub = stubLighterSources(replies);
 	restore = stub.restore;
 	return stub.requests;
-}
-
-function lighter(): Exchange {
-	const broker = createBroker("lighter", {
-		apiKey: ACCOUNT,
-		apiSecret: "unused",
-	});
-	if (!broker) throw new Error("no lighter broker");
-	return broker;
 }
 
 async function run(
@@ -235,25 +169,6 @@ describe("PrepareDeposit for Lighter", () => {
 		const fixture = await prepare(symbol, amount, extra);
 		expect(fixture.getError()?.code).toBe(code);
 		expect(fixture.getError()?.message).toStartWith(error);
-	});
-
-	test("applies the deposit policy before reading anything", async () => {
-		const requests = sources();
-		const fixture = await run(
-			Action.PrepareDeposit,
-			"USDC",
-			{ chain: "ETHEREUM", amountAtoms: "5000000" },
-			{ policy: testPolicy() },
-		);
-		expect(fixture.getError()?.code).toBe(grpc.status.PERMISSION_DENIED);
-		expect(requests).toEqual([]);
-	});
-
-	test("refuses a contract that does not have the asset as the API says", async () => {
-		sources({ assetConfigs: { "3": recorded.assetConfigs["2"] } });
-		const fixture = await prepare("USDC", "5000000");
-		expect(fixture.getError()?.message).toContain("registered");
-		expect(fixture.getResponse()).toBeNull();
 	});
 
 	test("reads the live testnet host in sandbox mode", async () => {

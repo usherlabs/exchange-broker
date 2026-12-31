@@ -226,6 +226,8 @@ export type BrokerCredentials = {
 	email?: string;
 	subAccountId?: string;
 	uid?: string;
+	/** The account's public wallet address, which deposits are credited to. */
+	walletAddress?: string;
 };
 export type SecondaryKeys<T> = {
 	secondaryKeys: Array<T>;
