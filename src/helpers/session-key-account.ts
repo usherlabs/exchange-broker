@@ -2,6 +2,7 @@ import type { Metadata } from "@grpc/grpc-js";
 import ccxt, { type Exchange } from "ccxt";
 import type { BrokerCredentials } from "../types";
 import { Action, type Action as ActionType, getActionName } from "./constants";
+import { findExchangeClass } from "./exchange-class";
 
 /**
  * Accounts that act for an owner's wallet through a delegated session key.
@@ -117,7 +118,7 @@ export function createSessionKeyExchange(
 		);
 	}
 	const privateKey = `0x${key.replace(/^0x/, "")}`;
-	const ExchangeClass = (ccxt.pro as Record<string, typeof Exchange>)[cex];
+	const ExchangeClass = findExchangeClass(cex);
 	if (!ExchangeClass) {
 		throw new Error(`Invalid ${name}: exchange is not available`);
 	}

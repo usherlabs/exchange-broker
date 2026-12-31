@@ -1,0 +1,206 @@
+{
+ "recordedAt": "2026-12-31",
+ "account": "0x214507f3a36afc82a74e00f243baacde33de1ffa",
+ "subaccountId": 58612,
+ "riskUniverses": [
+  {
+   "risk_universe_id": 0,
+   "managers": [
+    {
+     "manager_id": 0,
+     "margin_type": "SM",
+     "collaterals": [
+      {
+       "name": "USDC",
+       "address": "0x57B03E14d409ADC7fAb6CFc44b5886CAD2D5f02b",
+       "erc20": {
+        "decimals": 6,
+        "underlying_erc20": "0x73Efab09362052D26FB93A730Be4F8a5EdC833af"
+       },
+       "min_deposit_usd": "5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "risk_universe_id": 1,
+   "name": "PRIME",
+   "managers": [
+    {
+     "manager_id": 1,
+     "margin_type": "SM",
+     "collaterals": [
+      {
+       "name": "USDC",
+       "address": "0x57B03E14d409ADC7fAb6CFc44b5886CAD2D5f02b",
+       "erc20": {
+        "decimals": 6,
+        "underlying_erc20": "0x73Efab09362052D26FB93A730Be4F8a5EdC833af"
+       },
+       "min_deposit_usd": "5"
+      }
+     ]
+    },
+    {
+     "manager_id": 5,
+     "margin_type": "PM2",
+     "collaterals": [
+      {
+       "name": "USDC",
+       "address": "0x57B03E14d409ADC7fAb6CFc44b5886CAD2D5f02b",
+       "erc20": {
+        "decimals": 6,
+        "underlying_erc20": "0x73Efab09362052D26FB93A730Be4F8a5EdC833af"
+       },
+       "min_deposit_usd": "5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "risk_universe_id": 2,
+   "name": "MIDCAP",
+   "managers": [
+    {
+     "manager_id": 2,
+     "margin_type": "SM",
+     "collaterals": [
+      {
+       "name": "USDC",
+       "address": "0x57B03E14d409ADC7fAb6CFc44b5886CAD2D5f02b",
+       "erc20": {
+        "decimals": 6,
+        "underlying_erc20": "0x73Efab09362052D26FB93A730Be4F8a5EdC833af"
+       },
+       "min_deposit_usd": "5"
+      }
+     ]
+    },
+    {
+     "manager_id": 6,
+     "margin_type": "PM2",
+     "collaterals": [
+      {
+       "name": "USDC",
+       "address": "0x57B03E14d409ADC7fAb6CFc44b5886CAD2D5f02b",
+       "erc20": {
+        "decimals": 6,
+        "underlying_erc20": "0x73Efab09362052D26FB93A730Be4F8a5EdC833af"
+       },
+       "min_deposit_usd": "5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "risk_universe_id": 3,
+   "name": "ALT",
+   "managers": [
+    {
+     "manager_id": 3,
+     "margin_type": "SM",
+     "collaterals": [
+      {
+       "name": "USDC",
+       "address": "0x57B03E14d409ADC7fAb6CFc44b5886CAD2D5f02b",
+       "erc20": {
+        "decimals": 6,
+        "underlying_erc20": "0x73Efab09362052D26FB93A730Be4F8a5EdC833af"
+       },
+       "min_deposit_usd": "5"
+      }
+     ]
+    },
+    {
+     "manager_id": 7,
+     "margin_type": "PM2",
+     "collaterals": [
+      {
+       "name": "USDC",
+       "address": "0x57B03E14d409ADC7fAb6CFc44b5886CAD2D5f02b",
+       "erc20": {
+        "decimals": 6,
+        "underlying_erc20": "0x73Efab09362052D26FB93A730Be4F8a5EdC833af"
+       },
+       "min_deposit_usd": "5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "risk_universe_id": 4,
+   "name": "RWA",
+   "managers": [
+    {
+     "manager_id": 4,
+     "margin_type": "SM",
+     "collaterals": [
+      {
+       "name": "USDC",
+       "address": "0x57B03E14d409ADC7fAb6CFc44b5886CAD2D5f02b",
+       "erc20": {
+        "decimals": 6,
+        "underlying_erc20": "0x73Efab09362052D26FB93A730Be4F8a5EdC833af"
+       },
+       "min_deposit_usd": "5"
+      }
+     ]
+    },
+    {
+     "manager_id": 8,
+     "margin_type": "PM2",
+     "collaterals": [
+      {
+       "name": "USDC",
+       "address": "0x57B03E14d409ADC7fAb6CFc44b5886CAD2D5f02b",
+       "erc20": {
+        "decimals": 6,
+        "underlying_erc20": "0x73Efab09362052D26FB93A730Be4F8a5EdC833af"
+       },
+       "min_deposit_usd": "5"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "currencies": {
+  "USDC": {
+   "currency": "USDC",
+   "spot_price": "0.9997921100580428",
+   "spot_price_24h": "0.9998067558140287"
+  },
+  "ETH": {
+   "currency": "ETH",
+   "spot_price": "1617.8795364615057",
+   "spot_price_24h": "1543.614574930054"
+  }
+ },
+ "chain": {
+  "actionManager": "0x000000000000000000000000d3625ecf97e5554c62a48ac1c9284c9dcefceb68",
+  "weth": "0x0000000000000000000000005039eb26a431c7303070e716ead2122844a23bd1",
+  "outbox": "0x000000000000000000000000fbb62ce2bbfdfdc8a60ddc22115ac29cf91b4566",
+  "assets": {
+   "0x57b03e14d409adc7fab6cfc44b5886cad2d5f02b": "0x0000000000000000000000003fb79aafcd401cdd19e3d729241545955dde0d4800000000000000000000000000000000000000000000000000000000000f424d00000000000000000000000073efab09362052d26fb93a730be4f8a5edc833af000000000000000000000000000000000000000000000000000000000000000600000000000000000000000057b03e14d409adc7fab6cfc44b5886cad2d5f02b0000000000000000000000000000000000000000000000000000000000000000",
+   "0xe201fcefd4852f96810c069f66560dc25b2c7a55": "0x0000000000000000000000003fb79aafcd401cdd19e3d729241545955dde0d48000000000000000000000000000000000000000000000000000000008f69d9240000000000000000000000005039eb26a431c7303070e716ead2122844a23bd10000000000000000000000000000000000000000000000000000000000000012000000000000000000000000e201fcefd4852f96810c069f66560dc25b2c7a550000000000000000000000000000000000000000000000000000000000000000"
+  }
+ },
+ "depositAddressWord": "0x000000000000000000000000de5621dc84bb79a0e30749502a23182326cae5ba",
+ "register": {
+  "wallet": "0x214507f3a36aFC82A74e00F243bAAcde33dE1ffA",
+  "subaccount_id": 58612,
+  "manager_id": null,
+  "deposit_address": "0xde5621dc84bb79a0e30749502a23182326cae5ba"
+ },
+ "subaccounts": {
+  "wallet": "0x214507f3a36aFC82A74e00F243bAAcde33dE1ffA",
+  "subaccount_ids": [
+   58612,
+   74051
+  ]
+ }
+}

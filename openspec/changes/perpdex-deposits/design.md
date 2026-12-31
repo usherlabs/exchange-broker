@@ -18,7 +18,8 @@ Only a credited deposit makes a venue `tested`. A simulation or a live prepared 
 7. **Stable answers.** A caller prepares again before it sends, and refuses a call that changed. A venue that issues a signature or an address per request must therefore get the same one back while it is valid.
 8. **What preparing may do.** It may ask the venue to issue a deposit address or a signature. It never moves funds.
 9. **A second step after the credit.** Some venues credit a funding balance first. The broker makes that transfer through `InternalTransfer` with a delegated key, and the prepared deposit has `requiresBrokerTransfer`. A step that needs the wallet owner's key is not possible.
-10. **Confirmation without a transaction hash.** Nado and Pacifica do not report one. Confirm only when one record matches the account, asset, amount and time, and the transaction on chain succeeded. Otherwise answer `pending`.
+10. **Confirmation without a transaction hash.** Nado and Pacifica do not report one. Pair the account's deposits of one amount on chain with the venue's records of it, in order, a record at most ten minutes after its deposit's block. Confirm a transaction only when one record can be of no other deposit, so that one record never confirms two. Otherwise answer `pending`.
+11. **A reported failure.** No venue's documentation says that its failed or rejected state is final, and Paradex says a failed deposit can be retried. `Deposit` answers `pending` and says to check before sending again.
 
 ## Venues
 Facts are from research on 2026-12-29 and are checked again when a venue is built.
@@ -34,7 +35,7 @@ Facts are from research on 2026-12-29 and are checked again when a venue is buil
 | Wave 1 | Aster | `AstherusVault.depositFor` on Ethereum, BNB Chain and Arbitrum | Pinned vault addresses | The `broker` value selects spot or perps; no testnet deposits |
 | Wave 1 | Derive | Registered deposit address on Ethereum | A change to the rule that refuses deposits on Derive accounts | Sources disagree on the minimum: 5 or 10 USD |
 | Wave 2 | ModeTrade, WOOFi Pro | The same Orderly `Vault.deposit`, with another broker id | Native fee | A wrong broker id credits another account |
-| Wave 2 | Paradex | StarkGate `deposit` on Ethereum | Native fee; the derived Starknet address | The EVM address as recipient loses the deposit |
+| Wave 2 | Paradex | StarkGate `depositWithMessage` on Ethereum | Native fee; the account derived from the wallet address | The EVM address as recipient loses the deposit |
 | Wave 3 | Hibachi | Settlement contract on Arbitrum | An account made in the venue's app | A deposit not above the fee is rejected |
 | Wave 3 | Extended | `PerpSettlement.deposit` on Arc | The account's position id, read with an API key | CCXT and part of the documentation describe a retired route |
 | Wave 3 | GRVT | `GRVTBridgeProxy.deposit` on Ethereum | A signature from the venue; a stable answer; a second step | The funding address takes internal transfers only |
@@ -49,4 +50,5 @@ Within a wave, a venue that an operator will use goes first.
 
 ## Risks
 - Venues change contracts and APIs. A venue that no longer matches its checks must fail, not fall back.
+- Accepted: the venue contracts are proxies or can be upgraded, and their implementations are not pinned. An upgrade that keeps what the broker reads is not noticed.
 - `built` can be read as safe. The warning and the README wording say that it is not proven.

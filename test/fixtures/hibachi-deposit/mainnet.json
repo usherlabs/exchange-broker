@@ -1,0 +1,128 @@
+{
+	"about": "Recorded on 2026-12-31: the public inventory of Hibachi, the views of its contract and of USDT, and the receipt of one public deposit on Arbitrum. The account in that receipt is replaced by the address of the test key. The history is not recorded, as it needs an API key: it follows the published schema of capital/history.",
+	"account": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+	"inventory": {
+		"assets": [
+			{
+				"assetId": 1,
+				"feeConfig": {
+					"depositFees": "0.004858"
+				},
+				"symbol": "USDT"
+			},
+			{
+				"assetId": 6,
+				"symbol": "USDC"
+			}
+		],
+		"chainAssets": [
+			{
+				"assetId": 1,
+				"chainId": 42161,
+				"contractAddress": "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9",
+				"tokenDecimals": 6
+			},
+			{
+				"assetId": 6,
+				"chainId": 5042,
+				"contractAddress": "0x3600000000000000000000000000000000000000",
+				"tokenDecimals": 6
+			},
+			{
+				"assetId": 6,
+				"chainId": 42161,
+				"contractAddress": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+				"tokenDecimals": 6
+			},
+			{
+				"assetId": 6,
+				"chainId": 8453,
+				"contractAddress": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+				"tokenDecimals": 6
+			}
+		],
+		"chains": [
+			{
+				"chainId": 5042,
+				"enabled": true,
+				"isSettlementChain": false,
+				"name": "arc"
+			},
+			{
+				"chainId": 8453,
+				"enabled": true,
+				"isSettlementChain": false,
+				"name": "base"
+			},
+			{
+				"chainId": 42161,
+				"enabled": true,
+				"isSettlementChain": true,
+				"name": "arbitrum"
+			}
+		],
+		"feeConfig": {
+			"depositFees": "0.004858"
+		}
+	},
+	"views": {
+		"isActive": "0x0000000000000000000000000000000000000000000000000000000000000001",
+		"killswitch": "0x0000000000000000000000000000000000000000000000000000000000000001",
+		"nativeAssetInfo": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000fd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb90000000000000000000000000000000000000000000000000000000000000001",
+		"decimals": "0x0000000000000000000000000000000000000000000000000000000000000006",
+		"isFrozen": "0x0000000000000000000000000000000000000000000000000000000000000000"
+	},
+	"transactionHash": "0x0b4c620f837afa38d1b8188e88db28ac60544309047c4870a982a3135bbf5a6d",
+	"receipt": {
+		"status": "0x1",
+		"blockNumber": "0x1ff7bcf6",
+		"logs": [
+			{
+				"address": "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9",
+				"topics": [
+					"0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+					"0x0000000000000000000000001ff5e27943a41affbf33e264ab806f4287ffa50a",
+					"0x0000000000000000000000000e9c1a3aa696299e38b00a8144bf6dc16c1f5400"
+				],
+				"data": "0x0000000000000000000000000000000000000000000000000000000001c9c380"
+			},
+			{
+				"address": "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9",
+				"topics": [
+					"0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925",
+					"0x0000000000000000000000001ff5e27943a41affbf33e264ab806f4287ffa50a",
+					"0x0000000000000000000000000e9c1a3aa696299e38b00a8144bf6dc16c1f5400"
+				],
+				"data": "0x0000000000000000000000000000000000000000000000000000000000000000"
+			},
+			{
+				"address": "0x0e9c1a3aa696299e38b00a8144bf6dc16c1f5400",
+				"topics": [
+					"0x69669a603cafcf2af7290188adb7de4c9f4f6d78f93689ba254e94b6f033a5f9",
+					"0x00000000000000000000000019e7e376e7c213b7e7e7e46cc70a5dd086daff2a"
+				],
+				"data": "0x00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000001c9c38000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001ff5e27943a41affbf33e264ab806f4287ffa50a"
+			}
+		]
+	},
+	"block": {
+		"timestamp": "0x6b2d4023"
+	},
+	"history": {
+		"transactions": [
+			{
+				"id": 1,
+				"assetId": 1,
+				"transactionType": "deposit",
+				"status": "completed",
+				"quantity": "30.000000",
+				"timestampSec": 1798127711,
+				"transactionHash": "0x0b4c620f837afa38d1b8188e88db28ac60544309047c4870a982a3135bbf5a6d",
+				"blockNumber": 536329462,
+				"chain": "arbitrum",
+				"token": "USDT",
+				"etaTsSec": null
+			}
+		]
+	}
+}

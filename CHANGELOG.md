@@ -25,6 +25,15 @@
   `API_KEY` is not that address. `PrepareDeposit` and a venue's `Deposit` now
   refuse credentials from request metadata.
 - A Derive account is no longer refused `PrepareDeposit` and `Deposit`.
+- Add deposits for Nado, Polymarket, Pacifica, Aster, Derive, ModeTrade,
+  WOOFi Pro, Paradex, Hibachi and Extended to `PrepareDeposit` and `Deposit`.
+  Each is built, not tested: no deposit has been signed. Only deposits are
+  covered. See the README for the setup and limits of each venue.
+- Add `deposit_amount_above_maximum` and give
+  `deposit_address_mismatch` its gRPC status.
+- An exchange without a CCXT streaming class, such as Hibachi, can be
+  configured; its streams are not supported.
+  `CEX_BROKER_<EXCHANGE>_ACCOUNT_ID` sets an account's id.
 - Add Lighter deposits to `PrepareDeposit`, on Ethereum and Sepolia: a
   `ZkLighter.deposit` call with an exact approval, or native ETH. `Deposit`
   confirms the credit from Lighter's public deposit history.

@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import * as grpc from "@grpc/grpc-js";
 import ccxt from "ccxt";
+import { handleDeposit } from "../src/handlers/execute-action/deposit";
 import { handlePrepareDeposit } from "../src/handlers/execute-action/prepare-deposit";
 import { Action } from "../src/helpers/constants";
 import {
@@ -10,6 +11,10 @@ import {
 	type DepositVenueEntry,
 } from "../src/helpers/deposit-venues/index";
 import * as registered from "../src/helpers/deposit-venues/registered";
+import {
+	defineDepositVenue,
+	type VenueDeposit,
+} from "../src/helpers/deposit-venues/venue";
 import {
 	createActionContext,
 	createOfflineExchange,
@@ -85,5 +90,110 @@ describe("deposit venues", () => {
 			"deposit_method_unsupported",
 		);
 		expect(fixture.getResponse()).toBeNull();
+	});
+});
+
+/** A venue whose functions throw, or answer, what a test gives them. */
+async function answerOf(
+	action: typeof Action.PrepareDeposit | typeof Action.Deposit,
+	venue: Partial<VenueDeposit>,
+) {
+	const throwing = async () => {
+		throw new Error("unused");
+	};
+	const previous = DEPOSIT_VENUES.binance;
+	DEPOSIT_VENUES.binance = {
+		name: "binance",
+		...defineDepositVenue(
+			{
+				note: "",
+				methods: {},
+				newAccountWarning: "",
+				parse: () => ({ asset: "USDC", network: "ETHEREUM" }),
+				prepare: throwing,
+				confirm: throwing,
+				...venue,
+			},
+			"Venue",
+		),
+	};
+	try {
+		const fixture = createActionContext(
+			action,
+			createOfflineExchange("binance").broker,
+			{
+				symbol: "USDC",
+				payload:
+					action === Action.Deposit
+						? {
+								recipientAddress: "0x1",
+								amount: "1",
+								transactionHash: "0x2",
+								params: '{"network":"ETHEREUM"}',
+							}
+						: { chain: "ETHEREUM", amountAtoms: "1" },
+				policy: testPolicy({ deposit: {} }),
+			},
+		);
+		await (action === Action.Deposit ? handleDeposit : handlePrepareDeposit)(
+			fixture.ctx,
+		);
+		return fixture;
+	} finally {
+		if (previous) DEPOSIT_VENUES.binance = previous;
+		else delete DEPOSIT_VENUES.binance;
+	}
+}
+
+describe("a venue's errors", () => {
+	const fail = (error: Error) => async () => {
+		throw error;
+	};
+	const both = [Action.PrepareDeposit, Action.Deposit] as const;
+
+	test.each<[string, Error, grpc.status, string]>([
+		[
+			"a source's answer",
+			new Error("venue POST failed: <html>upstream</html>"),
+			grpc.status.UNIMPLEMENTED,
+			"deposit_observation_unavailable: ",
+		],
+		[
+			"ccxt's refusal of the credentials",
+			new ccxt.AuthenticationError('venue {"error":"upstream"}'),
+			grpc.status.UNAUTHENTICATED,
+			"AuthenticationError: ",
+		],
+		[
+			"the venue's own refusal",
+			new Error("deposit_account_unknown: upstream is not said"),
+			grpc.status.FAILED_PRECONDITION,
+			"deposit_account_unknown: ",
+		],
+	])("reach the client with a stable code for %s", async (_, error, code, start) => {
+		for (const action of both) {
+			const fixture = await answerOf(action, {
+				prepare: fail(error),
+				confirm: fail(error),
+			});
+			expect(fixture.getError()?.code).toBe(code);
+			expect(fixture.getError()?.message).toStartWith(start);
+			expect(fixture.getError()?.message).not.toContain("<html>");
+			expect(fixture.getError()?.message).not.toContain('{"error"');
+		}
+	});
+
+	test("give a refused request the unsupported code", async () => {
+		for (const action of both) {
+			const fixture = await answerOf(action, {
+				parse: () => {
+					throw new Error("The account has no API key");
+				},
+			});
+			expect(fixture.getError()).toMatchObject({
+				code: grpc.status.UNIMPLEMENTED,
+				message: "deposit_method_unsupported: The account has no API key",
+			});
+		}
 	});
 });

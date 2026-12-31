@@ -87,7 +87,7 @@ async function handleVenueDeposit(
 		if (credit.status !== "credited") {
 			return succeed(ctx, {
 				...answer,
-				...(credit.status === "pending" && { reason: credit.reason }),
+				...("reason" in credit && { reason: credit.reason }),
 				raw: null,
 			});
 		}
@@ -120,11 +120,9 @@ async function handleVenueDeposit(
 		});
 	} catch (error) {
 		const message = getErrorMessage(error);
-		if (error instanceof DepositMethodUnsupportedError) {
-			return ctx.wrappedCallback(
-				{ code: stableGrpcErrorCode(message), message },
-				null,
-			);
+		const code = stableGrpcErrorCode(message);
+		if (code !== undefined) {
+			return ctx.wrappedCallback({ code, message }, null);
 		}
 		safeLogError("Deposit confirmation failed", error);
 		rejectWithGrpcError(ctx, error, {

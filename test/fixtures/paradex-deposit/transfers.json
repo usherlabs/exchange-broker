@@ -1,0 +1,20 @@
+{
+	"source": "Written from the response schema of GET /v1/transfers (docs.paradex.trade/api/prod/transfers/get). The endpoint needs a signed request, so no reply was recorded. The values are made up.",
+	"results": [
+		{
+			"account": "0x4c1dd2358836d50901c458218e4adc1f98b47e3f42dcf487050673a5904977b",
+			"amount": "25",
+			"bridge": "STARKGATE",
+			"created_at": 1798675200000,
+			"direction": "IN",
+			"external_chain": "ETHEREUM",
+			"external_txn_hash": "0xabababababababababababababababababababababababababababababababab",
+			"id": "1",
+			"kind": "DEPOSIT",
+			"last_updated_at": 1798675800000,
+			"status": "COMPLETED",
+			"token": "USDC",
+			"txn_hash": "0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+		}
+	]
+}

@@ -36,7 +36,7 @@ const NAMES = {
 	dydx: "dYdX",
 };
 
-/** Why a venue cannot be implemented now. */
+/** Why a venue cannot be offered now. */
 const BLOCKED: Record<string, string> = {
 	variational: "The venue offers third parties no way to deposit",
 };

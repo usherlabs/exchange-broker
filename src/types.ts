@@ -225,6 +225,8 @@ export type BrokerCredentials = {
 	role?: BrokerAccountRole;
 	email?: string;
 	subAccountId?: string;
+	/** CCXT's `accountId`, which some exchanges require, such as Hibachi. */
+	accountId?: string;
 	uid?: string;
 	/** The account's public wallet address, which deposits are credited to. */
 	walletAddress?: string;

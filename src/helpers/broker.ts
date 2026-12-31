@@ -4,6 +4,7 @@ import ccxt from "ccxt";
 import type { BrokerAccountRole, BrokerCredentials } from "../types";
 import { markRequestAccount, setWalletAddress } from "./account-address";
 import { guardBinanceWithdrawalHistory } from "./binance-withdrawal-history";
+import { findExchangeClass } from "./exchange-class";
 import { buildCcxtConfig } from "./exchange-credentials";
 import { setExchangeTransport } from "./exchange-transport";
 import { log } from "./logger";
@@ -91,6 +92,19 @@ export function applyCommonExchangeConfig(exchange: Exchange) {
 	setExchangeTransport(exchange);
 }
 
+/**
+ * CCXT signs Hibachi with `privateKey`, which the broker does not set: it covers
+ * Hibachi's deposits only. Every private call of CCXT needs one of these two.
+ */
+function refuseHibachiPrivateCalls(exchange: Exchange) {
+	const refuse = () => {
+		throw new ccxt.NotSupported(
+			"hibachi private calls are not supported; the broker covers its deposits only",
+		);
+	};
+	Object.assign(exchange, { getAccountId: refuse, signMessage: refuse });
+}
+
 export function createBroker(
 	cex: string,
 	credsOrMetadata: { apiKey: string; apiSecret: string } | Metadata,
@@ -124,7 +138,7 @@ export function createBroker(
 		return null;
 	}
 
-	const ExchangeClass = (ccxt.pro as Record<string, typeof Exchange>)[cex];
+	const ExchangeClass = findExchangeClass(cex);
 	if (!ExchangeClass || !apiKey || !apiSecret) {
 		return null;
 	}
@@ -136,6 +150,9 @@ export function createBroker(
 
 	const exchange = new ExchangeClass(config);
 	applyCommonExchangeConfig(exchange);
+	if (cex === "hibachi") {
+		refuseHibachiPrivateCalls(exchange);
+	}
 	if (fromRequest) {
 		markRequestAccount(exchange);
 	}
@@ -143,7 +160,7 @@ export function createBroker(
 }
 
 export function createPublicBroker(cex: string): Exchange | null {
-	const ExchangeClass = (ccxt.pro as Record<string, typeof Exchange>)[cex];
+	const ExchangeClass = findExchangeClass(cex);
 	if (!ExchangeClass) {
 		return null;
 	}
@@ -184,6 +201,10 @@ function createBrokerAccount(
 	if (!exchange) {
 		return null;
 	}
+	const accountId = creds.accountId?.trim();
+	if (accountId) {
+		(exchange as Exchange & { accountId?: string }).accountId = accountId;
+	}
 	const walletAddress = creds.walletAddress?.trim();
 	if (walletAddress) {
 		setWalletAddress(
@@ -209,9 +230,7 @@ export function createBrokerPool(
 	const pool: Record<string, BrokerPoolEntry> = {};
 
 	for (const [brokerName, creds] of Object.entries(cfg)) {
-		const ExchangeClass = (ccxt.pro as Record<string, typeof Exchange>)[
-			brokerName
-		];
+		const ExchangeClass = findExchangeClass(brokerName);
 		if (!ExchangeClass) {
 			log.warn(`❌ Invalid Broker: ${brokerName}`);
 			continue;
@@ -255,6 +274,10 @@ export function createBrokerPool(
 				typeof credsRecord.uid === "string"
 					? (credsRecord.uid as string)
 					: undefined,
+			accountId:
+				typeof credsRecord.accountId === "string"
+					? (credsRecord.accountId as string)
+					: undefined,
 			walletAddress:
 				typeof credsRecord.walletAddress === "string"
 					? (credsRecord.walletAddress as string)
@@ -296,6 +319,7 @@ export function createBrokerPool(
 										email: sec.email,
 										subAccountId: sec.subAccountId,
 										uid: sec.uid,
+										accountId: sec.accountId,
 										walletAddress: sec.walletAddress,
 									},
 								] as const,

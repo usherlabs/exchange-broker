@@ -16,13 +16,19 @@ export class DepositMethodUnsupportedError extends Error {
 }
 
 /** One request to a source. A redirect would leave the origin. */
-export function requestSource(url: string, body?: unknown): Promise<Response> {
+export function requestSource(
+	url: string,
+	body?: unknown,
+	headers?: Record<string, string>,
+): Promise<Response> {
 	return fetch(url, {
-		...(body !== undefined && {
-			method: "POST",
-			headers: { "content-type": "application/json" },
-			body: JSON.stringify(body),
-		}),
+		...(body === undefined
+			? headers && { headers }
+			: {
+					method: "POST",
+					headers: { "content-type": "application/json", ...headers },
+					body: JSON.stringify(body),
+				}),
 		redirect: "error",
 		signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
 	});
@@ -174,11 +180,72 @@ const ReceiptSchema = z
 
 export type EvmLog = NonNullable<z.infer<typeof ReceiptSchema>>["logs"][number];
 
-/** A mined transaction's outcome, logs and block time, or null. */
+/** A block's time in milliseconds. */
+export async function readEvmBlockTime(
+	chain: EvmChain,
+	block: number | string,
+): Promise<number> {
+	const { timestamp } = await readRpc(
+		chain,
+		"eth_getBlockByNumber",
+		[typeof block === "number" ? `0x${block.toString(16)}` : block, false],
+		z.object({ timestamp: hexSchema }),
+	);
+	return Number(timestamp) * 1000;
+}
+
+export async function readEvmBlockNumber(chain: EvmChain): Promise<number> {
+	return Number(await readRpc(chain, "eth_blockNumber", [], hexSchema));
+}
+
+const LogsSchema = z.array(
+	z.object({ transactionHash: hexSchema, data: hexSchema }),
+);
+
+/**
+ * A contract's events with these topics, in chain order. Some public RPCs take
+ * only a limited block range at once, `maxRange`.
+ */
+export async function readEvmLogs(
+	chain: EvmChain,
+	address: string,
+	topics: string[],
+	fromBlock: number,
+	toBlock: number,
+	maxRange = Number.POSITIVE_INFINITY,
+): Promise<z.infer<typeof LogsSchema>> {
+	const logs: z.infer<typeof LogsSchema> = [];
+	for (let from = fromBlock; from <= toBlock; from += maxRange) {
+		const to = Math.min(toBlock, from + maxRange - 1);
+		logs.push(
+			...(await readRpc(
+				chain,
+				"eth_getLogs",
+				[
+					{
+						address,
+						topics,
+						fromBlock: `0x${from.toString(16)}`,
+						toBlock: `0x${to.toString(16)}`,
+					},
+				],
+				LogsSchema,
+			)),
+		);
+	}
+	return logs;
+}
+
+/** A mined transaction's outcome, logs, block and block time, or null. */
 export async function readEvmTransaction(
 	chain: EvmChain,
 	transactionHash: string,
-): Promise<{ succeeded: boolean; logs: EvmLog[]; time: number } | null> {
+): Promise<{
+	succeeded: boolean;
+	logs: EvmLog[];
+	blockNumber: number;
+	time: number;
+} | null> {
 	const receipt = await readRpc(
 		chain,
 		"eth_getTransactionReceipt",
@@ -188,16 +255,11 @@ export async function readEvmTransaction(
 	if (receipt === null) {
 		return null;
 	}
-	const { timestamp } = await readRpc(
-		chain,
-		"eth_getBlockByNumber",
-		[receipt.blockNumber, false],
-		z.object({ timestamp: hexSchema }),
-	);
 	return {
 		succeeded: receipt.status === "0x1",
 		logs: receipt.logs,
-		time: Number(timestamp) * 1000,
+		blockNumber: Number(receipt.blockNumber),
+		time: await readEvmBlockTime(chain, receipt.blockNumber),
 	};
 }
 

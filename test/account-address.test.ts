@@ -75,6 +75,30 @@ describe("an account's wallet address", () => {
 	});
 });
 
+describe("an account's account id", () => {
+	test("is read from the environment for each account", () => {
+		for (const [name, value] of Object.entries({
+			CEX_BROKER_HIBACHI_API_KEY: "key",
+			CEX_BROKER_HIBACHI_API_SECRET: "secret",
+			CEX_BROKER_HIBACHI_ACCOUNT_ID: "77",
+			CEX_BROKER_HIBACHI_API_KEY_1: "key1",
+			CEX_BROKER_HIBACHI_API_SECRET_1: "secret1",
+			CEX_BROKER_HIBACHI_ACCOUNT_ID_1: "78",
+		})) {
+			process.env[name] = value;
+			added.push(name);
+		}
+		const broker = new CEXBroker({}, testPolicy());
+		broker.loadEnvConfig();
+		const { primary, secondaryBrokers } = Reflect.get(
+			broker,
+			"brokers",
+		).hibachi;
+		expect(primary.exchange.accountId).toBe("77");
+		expect(secondaryBrokers[0].exchange.accountId).toBe("78");
+	});
+});
+
 describe("credentials from request metadata", () => {
 	test.each([
 		["PrepareDeposit", "hyperliquid", "ARBITRUM"],

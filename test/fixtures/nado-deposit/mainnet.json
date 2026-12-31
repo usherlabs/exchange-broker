@@ -1,0 +1,402 @@
+{
+	"contracts": {
+		"status": "success",
+		"data": {
+			"chain_id": "57073",
+			"endpoint_addr": "0x05ec92d78ed421f3d3ada77ffde167106565974e"
+		},
+		"request_type": "query_contracts"
+	},
+	"assets": [
+		{
+			"product_id": 0,
+			"symbol": "USDT0",
+			"market_type": null,
+			"can_deposit": true
+		},
+		{
+			"product_id": 11,
+			"symbol": "NLP",
+			"market_type": "spot",
+			"can_deposit": true
+		},
+		{
+			"product_id": 3,
+			"symbol": "WETH",
+			"market_type": "spot",
+			"can_deposit": true
+		},
+		{
+			"product_id": 145,
+			"symbol": "wAMZNx",
+			"market_type": "spot",
+			"can_deposit": true
+		},
+		{
+			"product_id": 102,
+			"symbol": "AAPL-PERP",
+			"market_type": "perp",
+			"can_deposit": false
+		}
+	],
+	"allProducts": {
+		"status": "success",
+		"data": {
+			"spot_products": [
+				{
+					"product_id": 0,
+					"config": {
+						"token": "0x0200c29006150606b650577bbe7b6248f58470c1"
+					}
+				},
+				{
+					"product_id": 3,
+					"config": {
+						"token": "0x4200000000000000000000000000000000000006"
+					}
+				},
+				{
+					"product_id": 11,
+					"config": {
+						"token": "0xf9e0af5e093c6ff7d75983414826462fc4abe430"
+					}
+				},
+				{
+					"product_id": 145,
+					"config": {
+						"token": "0x910cabde3eba7fc1ce64fd14bd680b9f60fa0f90"
+					}
+				}
+			]
+		}
+	},
+	"calls": {
+		"0x05ec92d78ed421f3d3ada77ffde167106565974e 0x5d4f5f97": "0x000000000000000000000000d218103918c19d0a10cf35300e4cfafbd444c5fe",
+		"0xd218103918c19d0a10cf35300e4cfafbd444c5fe 0xaed8e967": "0x00000000000000000000000005ec92d78ed421f3d3ada77ffde167106565974e",
+		"0xd218103918c19d0a10cf35300e4cfafbd444c5fe 0x5d2e9ad10000000000000000000000000000000000000000000000000000000000000000": "0x000000000000000000000000fcd94770b95fd9cc67143132bb172eb17a0907fe",
+		"0xfcd94770b95fd9cc67143132bb172eb17a0907fe 0x45be7ed60000000000000000000000000000000000000000000000000000000000000000": "0x0000000000000000000000000200c29006150606b650577bbe7b6248f58470c1",
+		"0x0200c29006150606b650577bbe7b6248f58470c1 0x313ce567": "0x0000000000000000000000000000000000000000000000000000000000000006",
+		"0xfcd94770b95fd9cc67143132bb172eb17a0907fe 0x45be7ed60000000000000000000000000000000000000000000000000000000000000003": "0x0000000000000000000000004200000000000000000000000000000000000006",
+		"0x4200000000000000000000000000000000000006 0x313ce567": "0x0000000000000000000000000000000000000000000000000000000000000012",
+		"0x05ec92d78ed421f3d3ada77ffde167106565974e 0x368e46860000000000000000000000000000000000000000000000000000000000000003": "0x000000000000000000000000000000000000000000000056c8218e2f492c4509",
+		"0xfcd94770b95fd9cc67143132bb172eb17a0907fe 0x45be7ed6000000000000000000000000000000000000000000000000000000000000000b": "0x000000000000000000000000f9e0af5e093c6ff7d75983414826462fc4abe430",
+		"0xf9e0af5e093c6ff7d75983414826462fc4abe430 0x313ce567": "0x0000000000000000000000000000000000000000000000000000000000000012",
+		"0x05ec92d78ed421f3d3ada77ffde167106565974e 0x368e4686000000000000000000000000000000000000000000000000000000000000000b": "0x0000000000000000000000000000000000000000000000000fc02bd07339f1fb",
+		"0xfcd94770b95fd9cc67143132bb172eb17a0907fe 0x45be7ed60000000000000000000000000000000000000000000000000000000000000091": "0x000000000000000000000000910cabde3eba7fc1ce64fd14bd680b9f60fa0f90",
+		"0x910cabde3eba7fc1ce64fd14bd680b9f60fa0f90 0x313ce567": "0x0000000000000000000000000000000000000000000000000000000000000012",
+		"0x05ec92d78ed421f3d3ada77ffde167106565974e 0x368e46860000000000000000000000000000000000000000000000000000000000000091": "0x00000000000000000000000000000000000000000000000ec2d6e90c0fb4509c"
+	},
+	"account": "0x1eaa95e81c890110d6c37fbcf94caafa03782d28",
+	"subaccountInfo": {
+		"status": "success",
+		"data": {
+			"subaccount": "0x1eaa95e81c890110d6c37fbcf94caafa03782d2864656661756c740000000000",
+			"exists": true
+		}
+	},
+	"subaccountInfoUnknown": {
+		"status": "success",
+		"data": {
+			"subaccount": "0x00000000000000000000000000000000000000a164656661756c740000000000",
+			"exists": false
+		}
+	},
+	"deposits": {
+		"usdt0": {
+			"productId": 0,
+			"transactionHash": "0xe9fce71a7ee92fbd66f3095740fefbda86b048211afe48c4b169e5a4e178e7ee",
+			"transaction": {
+				"from": "0x1eaa95e81c890110d6c37fbcf94caafa03782d28",
+				"to": "0x05ec92d78ed421f3d3ada77ffde167106565974e",
+				"input": "0x8e5d588c64656661756c740000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008f257d5"
+			},
+			"receipt": {
+				"status": "0x1",
+				"blockNumber": "0x3e282a9",
+				"logs": [
+					{
+						"address": "0x0200c29006150606b650577bbe7b6248f58470c1",
+						"topics": [
+							"0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+							"0x0000000000000000000000001eaa95e81c890110d6c37fbcf94caafa03782d28",
+							"0x00000000000000000000000005ec92d78ed421f3d3ada77ffde167106565974e"
+						],
+						"data": "0x0000000000000000000000000000000000000000000000000000000008f257d5"
+					},
+					{
+						"address": "0x0200c29006150606b650577bbe7b6248f58470c1",
+						"topics": [
+							"0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+							"0x00000000000000000000000005ec92d78ed421f3d3ada77ffde167106565974e",
+							"0x000000000000000000000000d218103918c19d0a10cf35300e4cfafbd444c5fe"
+						],
+						"data": "0x0000000000000000000000000000000000000000000000000000000008f257d5"
+					}
+				]
+			},
+			"block": {
+				"timestamp": "0x6b3598d4"
+			},
+			"events": {
+				"events": [
+					{
+						"subaccount": "0x1eaa95e81c890110d6c37fbcf94caafa03782d2864656661756c740000000000",
+						"product_id": 0,
+						"submission_idx": "117912987",
+						"event_type": "deposit_collateral",
+						"isolated": false,
+						"pre_balance": {
+							"spot": {
+								"product_id": 0,
+								"balance": {
+									"amount": "2546076888210003546405"
+								}
+							}
+						},
+						"post_balance": {
+							"spot": {
+								"product_id": 0,
+								"balance": {
+									"amount": "2696176813210003546404"
+								}
+							}
+						}
+					},
+					{
+						"subaccount": "0x1eaa95e81c890110d6c37fbcf94caafa03782d2864656661756c740000000000",
+						"product_id": 0,
+						"submission_idx": "117891800",
+						"event_type": "deposit_collateral",
+						"isolated": false,
+						"pre_balance": {
+							"spot": {
+								"product_id": 0,
+								"balance": {
+									"amount": "2673687728206618696949"
+								}
+							}
+						},
+						"post_balance": {
+							"spot": {
+								"product_id": 0,
+								"balance": {
+									"amount": "2824415402206618696948"
+								}
+							}
+						}
+					},
+					{
+						"subaccount": "0x1eaa95e81c890110d6c37fbcf94caafa03782d2864656661756c740000000000",
+						"product_id": 0,
+						"submission_idx": "117877535",
+						"event_type": "deposit_collateral",
+						"isolated": false,
+						"pre_balance": {
+							"spot": {
+								"product_id": 0,
+								"balance": {
+									"amount": "895641013586299717933"
+								}
+							}
+						},
+						"post_balance": {
+							"spot": {
+								"product_id": 0,
+								"balance": {
+									"amount": "1595031012586299717932"
+								}
+							}
+						}
+					}
+				],
+				"txs": [
+					{
+						"tx": "execute_slow_mode",
+						"submission_idx": "117912987",
+						"timestamp": "1798674647"
+					},
+					{
+						"tx": "execute_slow_mode",
+						"submission_idx": "117891800",
+						"timestamp": "1798667156"
+					},
+					{
+						"tx": "execute_slow_mode",
+						"submission_idx": "117877535",
+						"timestamp": "1798659741"
+					}
+				]
+			}
+		},
+		"weth": {
+			"productId": 3,
+			"transactionHash": "0x5963ea078bb8a0387986cbae9a58de56c3643dac907f54b25ac5eb387e3ea306",
+			"transaction": {
+				"from": "0x1eaa95e81c890110d6c37fbcf94caafa03782d28",
+				"to": "0x05ec92d78ed421f3d3ada77ffde167106565974e",
+				"input": "0x8e5d588c64656661756c7400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000002ffa9cbd1c6e000"
+			},
+			"receipt": {
+				"status": "0x1",
+				"blockNumber": "0x3e28412",
+				"logs": [
+					{
+						"address": "0x4200000000000000000000000000000000000006",
+						"topics": [
+							"0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+							"0x0000000000000000000000001eaa95e81c890110d6c37fbcf94caafa03782d28",
+							"0x00000000000000000000000005ec92d78ed421f3d3ada77ffde167106565974e"
+						],
+						"data": "0x00000000000000000000000000000000000000000000000002ffa9cbd1c6e000"
+					},
+					{
+						"address": "0x4200000000000000000000000000000000000006",
+						"topics": [
+							"0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+							"0x00000000000000000000000005ec92d78ed421f3d3ada77ffde167106565974e",
+							"0x000000000000000000000000d218103918c19d0a10cf35300e4cfafbd444c5fe"
+						],
+						"data": "0x00000000000000000000000000000000000000000000000002ffa9cbd1c6e000"
+					}
+				]
+			},
+			"block": {
+				"timestamp": "0x6b359a3d"
+			},
+			"events": {
+				"events": [
+					{
+						"subaccount": "0x1eaa95e81c890110d6c37fbcf94caafa03782d2864656661756c740000000000",
+						"product_id": 3,
+						"submission_idx": "117913960",
+						"event_type": "deposit_collateral",
+						"isolated": false,
+						"pre_balance": {
+							"spot": {
+								"product_id": 3,
+								"balance": {
+									"amount": "4678019334049383"
+								}
+							}
+						},
+						"post_balance": {
+							"spot": {
+								"product_id": 3,
+								"balance": {
+									"amount": "220756019334049382"
+								}
+							}
+						}
+					},
+					{
+						"subaccount": "0x1eaa95e81c890110d6c37fbcf94caafa03782d2864656661756c740000000000",
+						"product_id": 3,
+						"submission_idx": "117910879",
+						"event_type": "deposit_collateral",
+						"isolated": false,
+						"pre_balance": {
+							"spot": {
+								"product_id": 3,
+								"balance": {
+									"amount": "5219019334049385"
+								}
+							}
+						},
+						"post_balance": {
+							"spot": {
+								"product_id": 3,
+								"balance": {
+									"amount": "220678019334049384"
+								}
+							}
+						}
+					},
+					{
+						"subaccount": "0x1eaa95e81c890110d6c37fbcf94caafa03782d2864656661756c740000000000",
+						"product_id": 3,
+						"submission_idx": "117897334",
+						"event_type": "deposit_collateral",
+						"isolated": false,
+						"pre_balance": {
+							"spot": {
+								"product_id": 3,
+								"balance": {
+									"amount": "4126019321949256"
+								}
+							}
+						},
+						"post_balance": {
+							"spot": {
+								"product_id": 3,
+								"balance": {
+									"amount": "220219019321949255"
+								}
+							}
+						}
+					}
+				],
+				"txs": [
+					{
+						"tx": "execute_slow_mode",
+						"submission_idx": "117913960",
+						"timestamp": "1798675006"
+					},
+					{
+						"tx": "execute_slow_mode",
+						"submission_idx": "117910879",
+						"timestamp": "1798673874"
+					},
+					{
+						"tx": "execute_slow_mode",
+						"submission_idx": "117897334",
+						"timestamp": "1798668722"
+					}
+				]
+			}
+		}
+	},
+	"testnet": {
+		"contracts": {
+			"status": "success",
+			"data": {
+				"chain_id": "763373",
+				"endpoint_addr": "0x698d87105274292b5673367dec81874ce3633ac2"
+			},
+			"request_type": "query_contracts"
+		},
+		"assets": [
+			{
+				"product_id": 0,
+				"symbol": "USDT0",
+				"market_type": null,
+				"can_deposit": true
+			},
+			{
+				"product_id": 102,
+				"symbol": "AAPL-PERP",
+				"market_type": "perp",
+				"can_deposit": false
+			}
+		],
+		"allProducts": {
+			"status": "success",
+			"data": {
+				"spot_products": [
+					{
+						"product_id": 0,
+						"config": {
+							"token": "0x60f50f902b2e91aef7d6c700eb22599e297fa86f"
+						}
+					}
+				]
+			}
+		},
+		"calls": {
+			"0x698d87105274292b5673367dec81874ce3633ac2 0x5d4f5f97": "0x00000000000000000000000023a283b359d55a941bbeec58801b6b17d955cc73",
+			"0x23a283b359d55a941bbeec58801b6b17d955cc73 0xaed8e967": "0x000000000000000000000000698d87105274292b5673367dec81874ce3633ac2",
+			"0x23a283b359d55a941bbeec58801b6b17d955cc73 0x5d2e9ad10000000000000000000000000000000000000000000000000000000000000000": "0x0000000000000000000000003352b2ff0fac4ce38a6ea1c188cf4f924df54e5d",
+			"0x3352b2ff0fac4ce38a6ea1c188cf4f924df54e5d 0x45be7ed60000000000000000000000000000000000000000000000000000000000000000": "0x00000000000000000000000060f50f902b2e91aef7d6c700eb22599e297fa86f",
+			"0x60f50f902b2e91aef7d6c700eb22599e297fa86f 0x313ce567": "0x0000000000000000000000000000000000000000000000000000000000000006"
+		}
+	}
+}

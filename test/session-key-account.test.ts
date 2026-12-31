@@ -224,7 +224,7 @@ describe("deposits on a session-key account", () => {
 		[
 			"PrepareDeposit",
 			Action.PrepareDeposit,
-			{ chain: "ETHEREUM", amountAtoms: "1" },
+			{ chain: "BASE", amountAtoms: "1" },
 		],
 		[
 			"Deposit",
@@ -233,15 +233,17 @@ describe("deposits on a session-key account", () => {
 				recipientAddress: OWNER,
 				amount: "1",
 				transactionHash: `0x${"1".repeat(64)}`,
+				params: '{"network":"BASE"}',
 			},
 		],
-	])("%s is unsupported while the venue has no module", async (_name, action, payload) => {
+	])("%s reaches the Derive venue", async (_name, action, payload) => {
 		const { error, sent } = await run(action, {
 			symbol: "USDC",
 			payload: payload as Record<string, string>,
 		});
 		expect(error?.code).toBe(grpc.status.UNIMPLEMENTED);
 		expect(error?.message).toStartWith("deposit_method_unsupported");
+		expect(error?.message).toContain("A Derive deposit is sent on ETHEREUM");
 		expect(sent).toHaveLength(0);
 	});
 

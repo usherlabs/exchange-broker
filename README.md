@@ -53,7 +53,7 @@ Two actions tell a caller how to deposit:
 - `FetchDepositAddresses` (7) is narrow. Use it when a deposit is a simple transfer to an address.
 - `PrepareDeposit` (19) works in tandem with it. Use it when a deposit needs more than that: an approval, a contract call, a hook, a fee, a minimum or another precondition. It returns one venue-agnostic [`venue-deposit/v1`](#prepare-a-deposit) plan of EVM steps.
 
-Hyperliquid and Lighter are behind `PrepareDeposit` now. Other perpetual exchanges that CCXT cannot deposit to plug into the same contract; see [their status](#perpetual-dex-deposit-status).
+Several perpetual exchanges that CCXT cannot deposit to are behind `PrepareDeposit`, and others can plug into the same contract; see [their status](#perpetual-dex-deposit-status).
 
 ## 📋 Prerequisites
 
@@ -195,7 +195,7 @@ Canonical replay capture adds deployment-owned archive roles, capture bundles, f
 
 #### Wallet-authenticated exchanges
 
-Some exchanges (for example Hyperliquid, Vertex, Paradex, and Derive) authenticate with an on-chain wallet instead of exchange-issued API keys. The broker keeps the same `API_KEY` / `API_SECRET` interface and maps credentials internally based on each exchange's CCXT `requiredCredentials`:
+Some exchanges (for example Hyperliquid and Derive) authenticate with an on-chain wallet instead of exchange-issued API keys. The broker keeps the same `API_KEY` / `API_SECRET` interface and maps credentials internally based on each exchange's CCXT `requiredCredentials`:
 
 - `CEX_BROKER_<EXCHANGE>_API_KEY` → wallet address (`0x…`)
 - `CEX_BROKER_<EXCHANGE>_API_SECRET` → private key of a delegated trading key (`0x…` hex), not the wallet's owner key
@@ -495,7 +495,7 @@ A wrong account or amount fails with `deposit_address_mismatch` or `deposit_amou
 
 #### Prepare a deposit
 
-`PrepareDeposit` (19) returns the steps of one deposit in the same shape for every venue. The broker only reads: a wallet reviews, signs and sends the steps. Hyperliquid and [Lighter](#lighter-deposits) are supported; another exchange fails with `deposit_method_unsupported`.
+`PrepareDeposit` (19) returns the steps of one deposit in the same shape for every venue. The broker signs and sends nothing on chain: a wallet reviews, signs and sends the steps. The broker only reads, except that for Derive it registers the deposit address with Derive. The venues that are *Built* or *Tested* in [their status](#perpetual-dex-deposit-status) are supported; another exchange fails with `deposit_method_unsupported`.
 
 ```typescript
 const prepareDepositRequest = {
@@ -516,7 +516,7 @@ const prepareDepositRequest = {
 | `chain` | The broker network id the deposit is sent on, as in `FetchDepositAddresses` |
 | `amountAtoms` | The amount to spend, as a positive integer in the asset's smallest unit |
 | `maxFeeAtoms` | Optional. The highest fee to accept, in the same unit |
-| `params` | Optional JSON of strings. Hyperliquid and Lighter accept `balance` |
+| `params` | Optional JSON of strings. Hyperliquid, Lighter and Aster accept `balance` |
 
 The result is one `venue-deposit/v1` document. `PreparedDepositSchema` in the package validates it strictly.
 
@@ -567,23 +567,29 @@ The result is one `venue-deposit/v1` document. `PreparedDepositSchema` in the pa
 
 - `kind` says what the wallet sends to `to`: `native-transfer` sends `amountAtoms` of the chain's coin, `erc20-transfer` transfers `amountAtoms` of `asset.address`, and `evm-contract-call` makes `call`, after `approval` when there is one. An approval is always for the exact amount.
 - Every amount under `credit` is in the spent asset's smallest unit. `null` means that the venue gives no value.
-- `maxFeeAtoms` caps the fee on chain for `cctp-hypercore`; without it the current fee is the cap. Unit takes its fee after the transfer, so for its native coin the broker only compares the current estimate, and for an ERC-20, whose fee is in another coin, it compares nothing. The other methods charge no fee.
-- `credit.nativeFeeAtoms` is what `call` spends in the chain's coin beyond the asset, in that coin's smallest unit, or `null` when it spends nothing. When it is not `null`, `call.valueAtoms` is that fee, plus `amountAtoms` when the asset is native. When it is `null`, `call.valueAtoms` is `amountAtoms` for a native asset and `0` otherwise. No method of Hyperliquid or Lighter charges one.
+- `maxFeeAtoms` caps the fee on chain for `cctp-hypercore`; without it the current fee is the cap. Unit takes its fee after the transfer, so for its native coin the broker only compares the current estimate, and for an ERC-20, whose fee is in another coin, it compares nothing. The other methods take no fee from the amount.
+- `credit.nativeFeeAtoms` is what `call` spends in the chain's coin beyond the asset, in that coin's smallest unit, or `null` when it spends nothing. When it is not `null`, `call.valueAtoms` is that fee, plus `amountAtoms` when the asset is native. When it is `null`, `call.valueAtoms` is `amountAtoms` for a native asset and `0` otherwise. Of the current methods only `orderly-vault` and `starkgate-deposit` can have one; `maxFeeAtoms` does not cap it.
 - A method that is not yet *tested* (see [their status](#perpetual-dex-deposit-status)) adds the warning that no such deposit has been confirmed.
 - `hyperevm-linked` must be sent from `credit.account`. `estimatedAtoms` leaves out what Hyperliquid burns.
-- `accountKnown: false` means that the venue has not seen this account and the deposit opens it. This is normal, and `warnings` then says that an activation fee can be charged. When a missing account would stop the credit, the action refuses with `deposit_account_unknown` instead, so a caller needs no rule of its own.
+- `accountKnown: false` means that the venue has not seen this account and the deposit opens it. This is normal, and `warnings` then says what the venue does with such a deposit. When a missing account would stop the credit, the action refuses with `deposit_account_unknown` instead, so a caller needs no rule of its own.
 - Prepare again after `expiresAt`.
 - Only EVM source chains can be prepared, and for Unit only `ETHEREUM`. For the others, `FetchDepositAddresses` still returns the method.
-- To confirm the credit, call the `confirmation` action with `confirmation.params` as `params` and the fields under [Hyperliquid deposits](#hyperliquid-deposits), including `since` for `cctp-hypercore`. Lighter needs no `since`.
+- To confirm the credit, call the `confirmation` action with `confirmation.params` as `params` and the fields under [Hyperliquid deposits](#hyperliquid-deposits), including `since` for `cctp-hypercore`. The sections of the other venues name their fields; none of them needs `since`.
 
 | Error | Status | Meaning |
 | --- | --- | --- |
 | `deposit_method_unsupported` | `UNIMPLEMENTED` | The venue, asset, network or parameter cannot be prepared |
 | `policy_deposit_denied` | `PERMISSION_DENIED` | The [deposit policy](#policy-configuration) refuses it |
-| `deposit_account_unknown` | `FAILED_PRECONDITION` | The deposit cannot be credited until the account exists. Only `cctp-hypercore` on testnet needs this, and the account must exist on Hyperliquid mainnet |
+| `deposit_account_unknown` | `FAILED_PRECONDITION` | The venue does not know the account, so a deposit may not be credited. For `cctp-hypercore` on testnet, the account must exist on Hyperliquid mainnet |
 | `deposit_fee_exceeds_max` | `FAILED_PRECONDITION` | The current fee is above `maxFeeAtoms` |
 | `deposit_amount_too_small` | `FAILED_PRECONDITION` | The fee cap or rounding would consume the whole amount, or part of it is finer than the venue takes |
 | `deposit_amount_below_minimum` | `FAILED_PRECONDITION` | The amount is below the venue's minimum |
+| `deposit_amount_above_maximum` | `FAILED_PRECONDITION` | The amount is above what the venue takes now |
+| `deposit_address_mismatch` | `FAILED_PRECONDITION` | The account's credentials are of another wallet or account than the configured one |
+| `deposit_observation_unavailable` | `UNIMPLEMENTED` | A venue or chain source could not be read or gave an unexpected answer. The detail is in the broker's log |
+| `AuthenticationError` | `UNAUTHENTICATED` | The venue refused the account's credentials, for example because they expired |
+
+`Deposit` answers these codes too. When a venue reports a deposit as failed or rejected, its `status` stays `pending`, with the reason `The venue reports the deposit as failed; check before sending again`: no venue says that this state is final.
 
 #### Perpetual DEX deposit status
 
@@ -594,16 +600,16 @@ The result is one `venue-deposit/v1` document. `PreparedDepositSchema` in the pa
 | Hyperliquid | `hyperliquid` | Built, not tested | Live answers and simulation only; no deposit has been signed |
 | Lighter | `lighter` | Built, not tested | Live answers only; no deposit has been signed |
 | Variational | not in CCXT | Blocked | The venue offers third parties no way to deposit |
-| Nado | `nado` | Planned |  |
-| Polymarket | `polymarket` | Planned |  |
-| Pacifica | `pacifica` | Planned |  |
-| Aster | `aster` | Planned |  |
-| Derive | `derive` | Planned |  |
-| ModeTrade | `modetrade` | Planned |  |
-| WOOFi Pro | `woofipro` | Planned |  |
-| Paradex | `paradex` | Planned |  |
-| Hibachi | `hibachi` | Planned |  |
-| Extended | `extended` | Planned |  |
+| Nado | `nado` | Built, not tested | Live answers only; no deposit has been signed |
+| Polymarket | `polymarket` | Built, not tested | Public and on-chain answers only; no deposit has been signed |
+| Pacifica | `pacifica` | Built, not tested | Live reads only; no deposit has been signed |
+| Aster | `aster` | Built, not tested | Recorded replies only; no deposit has been signed |
+| Derive | `derive` | Built, not tested | Live answers only; no deposit has been signed |
+| ModeTrade | `modetrade` | Built, not tested | Live reads and call simulation only; no deposit has been signed |
+| WOOFi Pro | `woofipro` | Built, not tested | Live reads and call simulation only; no deposit has been signed |
+| Paradex | `paradex` | Built, not tested | EVM-wallet accounts only; live public answers checked; no deposit has been signed |
+| Hibachi | `hibachi` | Built, not tested | Wallet accounts only; no deposit has been signed |
+| Extended | `extended` | Built, not tested | Arc only; public and contract reads checked live, account and history reads not yet seen for a real account; no deposit signed |
 | GRVT | `grvt` | Planned |  |
 | ApeX | `apex` | Planned |  |
 | dYdX | `dydx` | Planned |  |
@@ -622,6 +628,148 @@ The result is one `venue-deposit/v1` document. `PreparedDepositSchema` in the pa
 
 `Deposit` takes `recipientAddress` (the account), `amount`, `transactionHash` and `params.network`. It reads Lighter's public deposit history of the account. The status is `credited` only when exactly one entry has the transaction's hash, the asset and the amount, and is `completed`. It is `pending` while the entry is not completed or two entries match. It stays `pending` when Lighter lists the deposit as `claimable`, which means that it did not credit it, although it also lists such a deposit as `completed`. It is `not_found` while the history has no entry of that hash and asset, which includes a transaction that Lighter has not picked up yet. Another amount fails with `deposit_amount_mismatch`, and another account with `deposit_address_mismatch`.
 
+#### Nado deposits
+
+`PrepareDeposit` with `cex: "nado"` prepares `Endpoint.depositCollateral(subaccountName, productId, amount)` on Ink, with an exact approval. Its `method` is `deposit-collateral`.
+
+- **Scope.** Only deposits are covered. Balances, orders and other actions on this exchange are untested and may not work with these settings.
+- **Account.** `CEX_BROKER_NADO_API_KEY` is the account's wallet address. `CEX_BROKER_NADO_API_SECRET` must be set, or the account does not load. The deposit does not use it. Never put the wallet's owner key there. The deposit credits the wallet's `default` subaccount, and that wallet must send it.
+- **Request.** `chain` is `INK` (`INK_TESTNET`, Ink Sepolia, in sandbox mode). `symbol` is a spot asset that Nado lists, read from its API, for example USDT0, USDC, WETH or KBTC. No parameters.
+- **Minimum and fee.** The amount must be worth at least 5 USD at the price in Nado's contract. Near the minimum, the call can revert if the price moves. Nado takes no fee; the sender pays gas. `accountKnown: false` means that the first deposit opens the account.
+- **Refused.** Native ETH (send WETH), the NLP vault token, a closed asset, another chain or subaccount, and an amount below the minimum.
+- **Never transfer a token to Nado's contracts.** It is not credited. The broker never gives Nado's "direct deposit" address.
+
+`Deposit` takes `recipientAddress` (the account), `amount`, `transactionHash` and `params.network`. Nado's records name no transaction. So the broker pairs the account's deposits of that amount on Ink with Nado's records of it, in order. The status is `credited` only when the transaction shows the deposit's token transfers and one record can be of no other deposit. A record counts only when it was made within ten minutes after the deposit's block, so one that Nado makes later stays `pending`. It is also `pending` while there is no such record, while a record could be of an equal deposit instead, when there are more records than deposits, and when the transaction failed. It is `not_found` while the chain does not have the transaction. Another wallet or Nado's direct deposit address can credit the same subaccount; such a credit of the same amount, after your transaction and before its own credit, reads as yours. A wallet contract's deposit for another subaccount is not told apart either.
+
+**Limits of confirmation without a transaction hash.** Nado's records do not say which deposit they are for. One case cannot be told apart without a hash: a record that comes more than ten minutes late can be read as that of another equal deposit which never gets one. The broker answers `pending` where the number of records shows it, but not in every such case. After a deposit that never gets a record, later equal deposits close to it stay `pending`. Check the credit at Nado when in doubt, and before sending an equal amount again.
+
+**Not tried.** No deposit prepared by the broker has been signed. Confirmation was tried on other users' real deposits, from public data only.
+
+#### Polymarket deposits
+
+`PrepareDeposit` with `cex: "polymarket"` prepares `ExchangeV1.deposit(token, amount, to)` of pUSD on Polygon, with an exact approval. Its `method` is `exchange-v1-deposit`. It is for Polymarket Perps.
+
+- **Scope.** Only deposits are covered. Balances, orders and other actions on this exchange are untested and may not work with these settings.
+- **Account.** `CEX_BROKER_POLYMARKET_API_KEY` is a Perps proxy address and `CEX_BROKER_POLYMARKET_API_SECRET` is that proxy's secret. `CEX_BROKER_POLYMARKET_WALLET_ADDRESS` is the owner's wallet address, which is the Perps account. The broker needs no private key. Create the proxy outside the broker. It expires (by default after one week), and then the deposit actions fail until you set a new one.
+- **Request.** `symbol` is `pUSD` and `chain` is `POLYGON`. No parameters. Any wallet may send the call; the sender pays gas in POL.
+- **Minimum and fee.** The larger of 10 pUSD and the contract's minimum. There is no deposit fee.
+- **Refused.** Another asset (also USDC and USDC.e) or chain, sandbox mode, an address with no Perps account, and a wallet address that is not the account of the proxy.
+- **Not prepared.** A smart wallet's relayer batch, a permit, wrapping USDC.e and Polymarket's bridge.
+- **Never transfer pUSD to the contract.** It is not credited.
+
+`Deposit` takes `recipientAddress` (the account), `amount`, `transactionHash` and `params.network`. It reads the account's deposit records with the proxy credentials. The status is `credited` only when exactly one record names the transaction and the amount, and is `confirmed`. It is `pending` while the record is not confirmed or was removed from the chain, and when two records match. It is `not_found` while Polymarket has no record of the transaction.
+
+**Not tried.** Confirmation has not been tried against a real reply: the deposit records are private.
+
+#### Pacifica deposits
+
+`PrepareDeposit` with `cex: "pacifica"` prepares `PcfaBridge.deposit(asset, amount, recipient, memo)` on Arbitrum, with an exact approval. Its `method` is `pcfa-bridge-deposit`.
+
+- **Scope.** Only deposits are covered. Balances, orders and other actions on this exchange are untested and may not work with these settings.
+- **Account.** `CEX_BROKER_PACIFICA_WALLET_ADDRESS` is the EVM account to credit. `CEX_BROKER_PACIFICA_API_KEY` and `CEX_BROKER_PACIFICA_API_SECRET` must be set, or the account does not load. The deposit uses neither. Never put the wallet's owner key there. A Solana account cannot be credited.
+- **Request.** `symbol` is `USDC` and `chain` is `ARBITRUM`. In sandbox mode they are `USDP` and `ARBITRUM_SEPOLIA`. No parameters.
+- **Minimum and fee.** 10. There is no deposit fee. Pacifica does not credit less than 10, although the contract takes it.
+- **Refused.** Less than 10, another asset or chain, a contract wallet as account (an EIP-7702 delegation is allowed), a paused bridge or a closed asset, and an amount above the room left under Pacifica's cap for the account. On mainnet, also an account that Pacifica does not know yet: make its first deposit in Pacifica's app.
+- **Never transfer USDC to the bridge.** It is not credited.
+
+`Deposit` takes `recipientAddress` (the account), `amount`, `transactionHash` and `params.network`. Pacifica's history names no transaction. So the broker pairs the account's deposits of that amount through the bridge with Pacifica's deposit entries of it, in order. The status is `credited` only when the transaction deposits the amount for the account and one entry can be of no other deposit. An entry counts only when it was made within ten minutes after the deposit's block. It is `pending` while there is no such entry, while an entry could be of an equal deposit instead, when there are more entries than deposits, while Pacifica holds money of the account back, and when the transaction failed. It is `not_found` while the chain does not have the transaction.
+
+**Limits of confirmation without a transaction hash.** Pacifica's records do not say which deposit they are for. One case cannot be told apart without a hash: a record that comes more than ten minutes late can be read as that of another equal deposit which never gets one. The broker answers `pending` where the number of records shows it, but not in every such case. After a deposit that never gets a record, later equal deposits close to it stay `pending`. Check the credit at Pacifica when in doubt, and before sending an equal amount again.
+
+**Not tried.** No deposit prepared by the broker has been signed. Confirmation was tried on other users' real deposits, from public data only.
+
+#### Aster deposits
+
+`PrepareDeposit` with `cex: "aster"` prepares `AstherusVault.depositFor(currency, forAddress, amount, broker)` on Ethereum, BNB Chain or Arbitrum, with an exact approval for an ERC-20 and native value for the chain's coin. Its `method` is `astherus-vault-deposit`.
+
+- **Scope.** Only deposits are covered. Balances, orders and other actions on this exchange are untested and may not work with these settings.
+- **Account.** `CEX_BROKER_ASTER_WALLET_ADDRESS` is the account's wallet address. `CEX_BROKER_ASTER_API_SECRET` is the private key of an API wallet that the account approved on Aster. It is a delegated key, never the wallet's owner key, which is refused. The deposit actions sign Aster's deposit history request with it. `CEX_BROKER_ASTER_API_KEY` must be set, or the account does not load; the deposit does not use it.
+- **Request.** `chain` is `ETHEREUM`, `BNB` or `ARBITRUM`. `symbol` is an asset that Aster's public list takes into the balance on that chain. `params.balance` is `perps` (default) or `spot`.
+- **Minimum and fee.** The minimum comes from Aster's list. The vault takes no deposit fee; the sender pays gas.
+- **Refused.** Sandbox mode (Aster's testnet takes no deposits), Solana, Sui and other chains, any other parameter, an asset that is not listed, a paused vault, a vault that disagrees with the list, and a wallet for which Aster does not answer the signed request.
+- **Never transfer a token to the vault.** A plain transfer names no balance, and a token that Aster does not list is lost.
+
+`Deposit` takes `recipientAddress` (the account), `amount`, `transactionHash`, `params.network` and, if you want it checked, `params.balance`. It reads the vault's `Deposit` event of the transaction and Aster's signed deposit history. The amount is the event's, so the precision of Aster's history does not matter. The status is `credited` only when Aster has one record of the transaction, chain, asset and balance, and reports success. It is `pending` while Aster does not report success and when several deposits of one transaction cannot be told apart, also when Aster reports failure; the reason then says to check before sending again. It is `not_found` while the chain does not have the transaction or the history has no record of it. Aster documents no paging, so an old deposit can read as `not_found`.
+
+**Not tried.** Confirmation has not been tried against a real reply of the deposit history, which needs an account's key. It is also not confirmed that Aster refuses that request for a wallet it does not know; the broker's account check rests on it.
+
+#### Derive deposits
+
+`PrepareDeposit` with `cex: "derive"` prepares a plain transfer on Ethereum to the deposit address of the account's subaccount. Its `method` is `deposit-address`. Preparing registers the address with Derive, so that Derive watches it. `FetchDepositAddresses` has no Derive method.
+
+- **Scope.** Only deposits are covered. Balances, orders and other actions on this exchange are untested and may not work with these settings.
+- **Account.** The [session-key account](#derive-accounts-and-contract-orders): `CEX_BROKER_DERIVE_API_KEY` is the owner's wallet address, `CEX_BROKER_DERIVE_API_SECRET` is the session key and `CEX_BROKER_DERIVE_SUBACCOUNTID` names an existing subaccount other than 0. The session key is a delegated key, never the wallet's owner key. The deposit actions do not use it.
+- **Request.** `chain` is `ETHEREUM` (`SEPOLIA`, Derive's testnet, in sandbox mode). `symbol` is `ETH`, sent as the chain's coin, or an ERC-20 that every Derive risk manager takes, for example USDC, USDT or WBTC. No parameters.
+- **Minimum and fee.** At least 11 USD in value: the higher of Derive's documented 10 USD and its API's minimum, plus 10% for price changes. Never send less; Derive may keep a smaller deposit. Derive takes no deposit fee; the sender pays gas. Any wallet may send the transfer.
+- **Expiry.** Derive stops watching an unused address after 7 days. Send before the plan expires, and prepare again for each deposit.
+- **Refused.** A subaccount that Derive does not list for the wallet, another chain, and an asset that is not listed, has no token on the chain or is not taken by every risk manager. The direct contract call of Derive is not offered.
+
+`Deposit` takes `recipientAddress` (the account), `amount`, `transactionHash` and `params.network`. The status is `credited` only when exactly one of Derive's records names the transaction and the amount, and the exchange has applied it to the subaccount. It is `pending` until then, when two records match, and for a deposit below the minimum. A deposit that Derive moved to another subaccount fails with `deposit_subaccount_mismatch`. It is `not_found` while Derive's public list has no such deposit. That list keeps a deposit for a limited time only, so for an old deposit `not_found` does not show that it was not credited; the answer's `reason` says so. The session key may not read the account's own deposit history, so check it at Derive.
+
+**Not tried.** No deposit prepared by the broker has been signed, and no address was registered by the broker on mainnet.
+
+#### ModeTrade and WOOFi Pro deposits
+
+`PrepareDeposit` with `cex: "modetrade"` or `"woofipro"` prepares `Vault.depositTo(receiver, data)` on the Orderly Vault, with an exact approval for an ERC-20 and native value for the chain's coin. The `method` is `orderly-vault`. Both are brokers on Orderly Network and use the same contracts.
+
+- **Scope.** Only deposits are covered. Balances, orders and other actions on this exchange are untested and may not work with these settings.
+- **Account.** For ModeTrade, `CEX_BROKER_MODETRADE_API_KEY` is an Orderly public key registered to the account (with or without `ed25519:`), `CEX_BROKER_MODETRADE_API_SECRET` is its secret, and `CEX_BROKER_MODETRADE_WALLET_ADDRESS` is the account's wallet address. WOOFi Pro uses the same three with `WOOFIPRO`. Register the account and its key with Orderly under that broker first. The Orderly key is a delegated key, never the wallet's owner key. `Deposit` signs the history request with it.
+- **Request.** `symbol` is an asset that Orderly's token list names for the chain. No parameters. `chain` is one of `ETHEREUM`, `OPTIMISM`, `BNB`, `SONIC`, `XLAYER`, `SEI`, `ROBINHOOD`, `MANTLE`, `BASE`, `ADI`, `ARBITRUM`, `AVALANCHE` or `BERACHAIN`; WOOFi Pro also takes `POLYGON`. In sandbox mode both use Orderly's testnet, on `SEPOLIA`, `ARBITRUM_SEPOLIA`, `OPTIMISM_SEPOLIA` or `BASE_SEPOLIA`.
+- **Minimum and fee.** The minimum is one unit of Orderly's ledger precision for the asset, and the amount must be a multiple of it. Nothing is taken from the amount. The cross-chain message fee is paid in the chain's coin: it is `credit.nativeFeeAtoms` and part of `call.valueAtoms`. It follows gas prices, so prepare again if the call reverts.
+- **Refused.** A key that is not a current key of that account, a chain that Orderly does not list for the broker, a paused Vault, a Vault that disagrees with Orderly's API, and Solana. The Vault caps some tokens; the broker does not read the cap, so a deposit above it reverts.
+- **Never transfer a token to the Vault.** It is not credited. Orderly's deposit by transfer to a receiver address is not offered.
+
+`Deposit` takes `recipientAddress` (the account), `amount`, `transactionHash`, `params.network` and optionally `since` (milliseconds, the time of the transaction), which shortens the history read. The status is `credited` only when exactly one record of the account's history matches the transaction, chain, asset and amount, and is `COMPLETED`. It is `pending` while the record is not completed and when two match. When Orderly reports `FAILED` it stays `pending`, with the reason to check before sending again, because Orderly does not say that this is final. It is `not_found` while the history has no such record.
+
+**Not tried.** Confirmation has not been tried against a real reply: the history is private.
+
+#### Extended deposits
+
+`PrepareDeposit` with `cex: "extended"` prepares `PerpSettlement.deposit(token, position, amount, salt)` on Arc, with an exact approval. Its `method` is `perp-settlement-deposit`. The position is the sub-account of the configured API key. The broker has not yet seen Extended's account and history answers for a real account, so send a small amount first.
+
+- **Scope.** Only deposits are covered. Balances, orders and other actions on this exchange are untested and may not work with these settings.
+- **Account.** `CEX_BROKER_EXTENDED_API_KEY` is an Extended API key. It is sent only to Extended's `/user/` endpoints. `CEX_BROKER_EXTENDED_WALLET_ADDRESS` is the EVM wallet that owns the key's account. `CEX_BROKER_EXTENDED_API_SECRET` must be set, or the account does not load. The deposit does not use it. Never put the wallet's owner key there.
+- **Request.** `chain` is `ARC` (chain 5042). `symbol` is USDC, cirBTC, WETH, EURC or XTEN. No parameters.
+- **Minimum and fee.** USDC 5, cirBTC 0.00006, WETH 0.002, EURC 5, XTEN 1. The amount must be a multiple of the contract's quantum for the asset. Extended charges no fee. Arc charges gas in USDC.
+- **Sender.** Send the call from the account's own wallet. The contract records the sender as the depositor, and only the depositor can reclaim a deposit.
+- **Refused.** Sandbox mode, another chain or asset, an account that is not `ACTIVE` or has no passed wallet compatibility check, an API key of another wallet, a paused or closed asset, an amount above the room left under the contract's cap (`deposit_amount_above_maximum`), and any disagreement between Extended's answers and the contract. CCTP and Starknet routes are not prepared.
+- **Never transfer a token to the contract**, and never send it on another chain. It may be lost.
+
+`Deposit` takes `recipientAddress` (the account), `amount`, `transactionHash` and `params.network`. The status is `credited` only when the transaction queued that deposit for the account's position and exactly one Extended record names the transaction, asset and amount, and is `COMPLETED`. It is `pending` while the record is not completed and when two records match. When Extended rejected it, the reason says to check before sending again; the depositor can reclaim a rejected deposit from the contract. It is `not_found` while the chain does not have the transaction or Extended has no record of it. A reverted transaction fails with `deposit_transaction_failed`.
+
+**Not tried.** Confirmation has not been tried against real account or history replies.
+
+#### Paradex deposits
+
+`PrepareDeposit` with `cex: "paradex"` prepares `depositWithMessage(USDC, amount, paraclear, [account])` on the StarkGate bridge on Ethereum, with an exact approval and the bridge's message fee in ETH. Its `method` is `starkgate-deposit`. `account` is the Paradex account of the EVM wallet; the plan's first warning names it.
+
+- **Scope.** Only deposits are covered. Balances, orders and other actions on this exchange are untested and may not work with these settings.
+- **Account.** `CEX_BROKER_PARADEX_API_KEY` is the wallet's address. `CEX_BROKER_PARADEX_API_SECRET` is a Paradex read-only token of that account, which you create in Paradex's app. Never put a private key there. `Deposit` needs the token; it expires at the time you chose for it. `PrepareDeposit` sends it nowhere.
+- **Which wallets.** Only an account that Paradex derives from the wallet address (sign-in with Ethereum) can be verified. **A wallet with an older account, whose Starknet key is derived from a signature, is refused** with `deposit_account_unknown`; most wallets in a sample of the bridge's recent senders had one. So is a wallet that has not signed in to Paradex yet, and one that no longer owns its deployed account.
+- **Request.** `symbol` is `USDC` and `chain` is `ETHEREUM` (`SEPOLIA` in sandbox mode). No parameters. Any wallet may send the call.
+- **Minimum, maximum and fee.** No minimum is documented. At most 500,000 USDC at once. The message fee is `credit.nativeFeeAtoms` and `call.valueAtoms`; it is not returned.
+- **Never transfer USDC to the bridge.** It is not credited.
+
+`Deposit` takes `recipientAddress` (the wallet), `amount`, `transactionHash`, `params.network` and optionally `since`. It checks that the token is of the wallet's account and reads its transfers. The status is `credited` only when exactly one transfer names the transaction and the amount, and is `COMPLETED`. When Paradex reports `FAILED` it stays `pending`, with the reason to check before sending again, because Paradex says a failed deposit can be retried.
+
+**Not tried.** No deposit has been signed. Confirmation has not been tried against a real reply, so it is not confirmed that a read-only token may read transfers or that a transfer names the Ethereum transaction.
+
+#### Hibachi deposits
+
+`PrepareDeposit` with `cex: "hibachi"` prepares `deposit(account, 1, amount, 0)` on Hibachi's contract on Arbitrum, with an exact approval. Its `method` is `hibachi-deposit`.
+
+- **Scope.** Only deposits are covered. Balances, orders and other actions on this exchange are untested and may not work with these settings.
+- **Account.** For a wallet account only. `CEX_BROKER_HIBACHI_API_KEY` is its API key and `CEX_BROKER_HIBACHI_ACCOUNT_ID` its account id (`_1`, `_2` and so on for further accounts). `CEX_BROKER_HIBACHI_API_SECRET` is the Hibachi account's own ECDSA private key, and `CEX_BROKER_HIBACHI_WALLET_ADDRESS` is that key's address, which is credited. This is not the key of the wallet that owns the account, but it can authorise withdrawals from the Hibachi account.
+- **Proof of the account.** The account's history must hold a completed contract deposit to that address. Make the first deposit in Hibachi's app.
+- **Request.** `symbol` is `USDT` and `chain` is `ARBITRUM`. No parameters. No testnet.
+- **Minimum and fee.** The amount must exceed twice Hibachi's published deposit fee. Only the last ten completed history entries are tried as proof.
+- **Refused.** An inactive, frozen or switched-off contract, another asset or chain, and an exchange-managed account.
+- **Other actions.** Balances, orders, transfers and withdrawals fail as not supported. CCXT has no streaming client for Hibachi, so subscriptions fail too.
+
+`Deposit` takes `recipientAddress` (the account), `amount`, `transactionHash` and `params.network`. The status is `credited` only when exactly one entry of the history names the transaction and the amount, and is `completed`, and the transaction is one contract deposit to the account. An entry that is `rejected` or `failed` stays `pending`, with the reason to check before sending again.
+
+**Not tried.** No deposit has been signed. Confirmation has not been tried against a real reply of the history.
+
 #### Derive accounts and contract orders
 
 > Since 0.5.1. Tested on Derive testnet: option and perpetual orders, shorts, reduce-only closes, post-only, a resting order and its cancel, and lookup.
@@ -636,7 +784,7 @@ CEX_BROKER_DERIVE_API_SECRET=0x...     # session private key
 CEX_BROKER_DERIVE_SUBACCOUNTID=12345
 ```
 
-The owner, key and subaccount cannot be changed by a request, and caller-supplied credentials are ignored. `Call`, `Withdraw`, `FetchDepositAddresses`, `InternalTransfer` and `SetPerpConfigState` are refused, and so are BALANCE and ORDERS subscriptions. `PrepareDeposit` and `Deposit` only read and are allowed; they answer `deposit_method_unsupported` until Derive deposits are implemented (see [their status](#perpetual-dex-deposit-status)). A deposit is credited to the owner's address.
+The owner, key and subaccount cannot be changed by a request, and caller-supplied credentials are ignored. `Call`, `Withdraw`, `FetchDepositAddresses`, `InternalTransfer` and `SetPerpConfigState` are refused, and so are BALANCE and ORDERS subscriptions. `PrepareDeposit` and `Deposit` are allowed; see [Derive deposits](#derive-deposits). A deposit is credited to the owner's address.
 
 `CreateOrder` on Derive names one option or perpetual in the request's `symbol` (for example `ETH/USDC:USDC-261225-3000-P` or `ETH/USDC:USDC`). Its payload has only these fields:
 
@@ -830,7 +978,7 @@ message ActionResponse {
 **Available Actions:**
 
 - `NoAction` (0): No operation
-- `Deposit` (1): Confirm deposit transaction. See [Hyperliquid deposits](#hyperliquid-deposits).
+- `Deposit` (1): Confirm deposit transaction. See [Hyperliquid deposits](#hyperliquid-deposits) and the section of each venue after [Perpetual DEX deposit status](#perpetual-dex-deposit-status).
 - `Withdraw` (2): Withdraw funds
 - `CreateOrder` (3): Create a new order
 - `GetOrderDetails` (4): Get order information
