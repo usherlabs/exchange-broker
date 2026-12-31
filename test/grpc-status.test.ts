@@ -24,6 +24,14 @@ describe("grpc status", () => {
 		expect(stableGrpcErrorCode("deposit_amount_mismatch: x")).toBe(
 			grpc.status.FAILED_PRECONDITION,
 		);
+		for (const code of [
+			"deposit_amount_above_maximum",
+			"deposit_address_mismatch",
+		]) {
+			expect(stableGrpcErrorCode(`${code}: x`)).toBe(
+				grpc.status.FAILED_PRECONDITION,
+			);
+		}
 		expect(stableGrpcErrorCode("policy_deposit_denied: x")).toBe(
 			grpc.status.PERMISSION_DENIED,
 		);

@@ -1,5 +1,5 @@
 import type { Exchange } from "ccxt";
-import ccxt from "ccxt";
+import { findExchangeClass } from "./exchange-class";
 
 export type BrokerKeyPair = {
 	apiKey: string;
@@ -11,8 +11,7 @@ type RequiredCredentials = Exchange["requiredCredentials"];
 const walletBasedCache = new Map<string, boolean>();
 
 function resolveExchangeClass(cex: string): typeof Exchange | null {
-	const ExchangeClass = (ccxt.pro as Record<string, typeof Exchange>)[cex];
-	return ExchangeClass ?? null;
+	return findExchangeClass(cex) ?? null;
 }
 
 export function getExchangeRequiredCredentials(

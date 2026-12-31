@@ -16,13 +16,19 @@ export class DepositMethodUnsupportedError extends Error {
 }
 
 /** One request to a source. A redirect would leave the origin. */
-export function requestSource(url: string, body?: unknown): Promise<Response> {
+export function requestSource(
+	url: string,
+	body?: unknown,
+	headers?: Record<string, string>,
+): Promise<Response> {
 	return fetch(url, {
-		...(body !== undefined && {
-			method: "POST",
-			headers: { "content-type": "application/json" },
-			body: JSON.stringify(body),
-		}),
+		...(body === undefined
+			? headers && { headers }
+			: {
+					method: "POST",
+					headers: { "content-type": "application/json", ...headers },
+					body: JSON.stringify(body),
+				}),
 		redirect: "error",
 		signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
 	});
@@ -59,6 +65,28 @@ export function checkAnswer<T>(
 }
 
 export type EvmChain = { name: string; rpc: string };
+
+/**
+ * Public RPC of the chains that venues take deposits on, by chain id. A chain
+ * that is not here is declared in its venue's module.
+ */
+export const EVM_CHAINS = {
+	1: { name: "Ethereum", rpc: "https://ethereum-rpc.publicnode.com" },
+	56: { name: "BNB Chain", rpc: "https://bsc-dataseed.bnbchain.org" },
+	137: { name: "Polygon", rpc: "https://polygon-bor-rpc.publicnode.com" },
+	5042: { name: "Arc", rpc: "https://rpc.mainnet.arc.io" },
+	42161: { name: "Arbitrum", rpc: "https://arb1.arbitrum.io/rpc" },
+	57073: { name: "Ink", rpc: "https://rpc-gel.inkonchain.com" },
+	421614: {
+		name: "Arbitrum Sepolia",
+		rpc: "https://sepolia-rollup.arbitrum.io/rpc",
+	},
+	5042002: { name: "Arc Testnet", rpc: "https://rpc.testnet.arc.io" },
+	11155111: {
+		name: "Sepolia",
+		rpc: "https://ethereum-sepolia-rpc.publicnode.com",
+	},
+} as const satisfies Record<number, EvmChain>;
 
 const RpcErrorSchema = z.object({ code: z.number(), message: z.string() });
 
@@ -104,4 +132,138 @@ export function decimalAmount(
 	amount.decimals += decimals;
 	amount.reduce();
 	return amount.toString();
+}
+
+const wordsSchema = z.string().regex(/^0x(?:[0-9a-fA-F]{64})+$/);
+
+/**
+ * The words that a contract's view returns. Each argument is one static value
+ * in hex, without 0x.
+ */
+export async function readContract(
+	chain: EvmChain,
+	to: string,
+	selector: string,
+	...args: string[]
+): Promise<bigint[]> {
+	const data = `${selector}${args.map((arg) => arg.padStart(64, "0")).join("")}`;
+	const answer = await readRpc(
+		chain,
+		"eth_call",
+		[{ to, data }, "latest"],
+		wordsSchema,
+	);
+	return (answer.slice(2).match(/.{64}/g) ?? []).map((word) =>
+		BigInt(`0x${word}`),
+	);
+}
+
+/** Transfer(address indexed from, address indexed to, uint256 amount) */
+export const TRANSFER_TOPIC =
+	"0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+
+const hexSchema = z.string().regex(/^0x[0-9a-f]*$/i);
+
+const ReceiptSchema = z
+	.object({
+		status: hexSchema.optional(),
+		blockNumber: hexSchema,
+		logs: z.array(
+			z.object({
+				address: hexSchema,
+				topics: z.array(hexSchema),
+				data: hexSchema,
+			}),
+		),
+	})
+	.nullable();
+
+export type EvmLog = NonNullable<z.infer<typeof ReceiptSchema>>["logs"][number];
+
+/** A block's time in milliseconds. */
+export async function readEvmBlockTime(
+	chain: EvmChain,
+	block: number | string,
+): Promise<number> {
+	const { timestamp } = await readRpc(
+		chain,
+		"eth_getBlockByNumber",
+		[typeof block === "number" ? `0x${block.toString(16)}` : block, false],
+		z.object({ timestamp: hexSchema }),
+	);
+	return Number(timestamp) * 1000;
+}
+
+export async function readEvmBlockNumber(chain: EvmChain): Promise<number> {
+	return Number(await readRpc(chain, "eth_blockNumber", [], hexSchema));
+}
+
+const LogsSchema = z.array(
+	z.object({ transactionHash: hexSchema, data: hexSchema }),
+);
+
+/**
+ * A contract's events with these topics, in chain order. Some public RPCs take
+ * only a limited block range at once, `maxRange`.
+ */
+export async function readEvmLogs(
+	chain: EvmChain,
+	address: string,
+	topics: string[],
+	fromBlock: number,
+	toBlock: number,
+	maxRange = Number.POSITIVE_INFINITY,
+): Promise<z.infer<typeof LogsSchema>> {
+	const logs: z.infer<typeof LogsSchema> = [];
+	for (let from = fromBlock; from <= toBlock; from += maxRange) {
+		const to = Math.min(toBlock, from + maxRange - 1);
+		logs.push(
+			...(await readRpc(
+				chain,
+				"eth_getLogs",
+				[
+					{
+						address,
+						topics,
+						fromBlock: `0x${from.toString(16)}`,
+						toBlock: `0x${to.toString(16)}`,
+					},
+				],
+				LogsSchema,
+			)),
+		);
+	}
+	return logs;
+}
+
+/** A mined transaction's outcome, logs, block and block time, or null. */
+export async function readEvmTransaction(
+	chain: EvmChain,
+	transactionHash: string,
+): Promise<{
+	succeeded: boolean;
+	logs: EvmLog[];
+	blockNumber: number;
+	time: number;
+} | null> {
+	const receipt = await readRpc(
+		chain,
+		"eth_getTransactionReceipt",
+		[transactionHash],
+		ReceiptSchema,
+	);
+	if (receipt === null) {
+		return null;
+	}
+	return {
+		succeeded: receipt.status === "0x1",
+		logs: receipt.logs,
+		blockNumber: Number(receipt.blockNumber),
+		time: await readEvmBlockTime(chain, receipt.blockNumber),
+	};
+}
+
+/** An address as an indexed event argument. */
+export function addressTopic(address: string): string {
+	return `0x${address.slice(2).toLowerCase().padStart(64, "0")}`;
 }

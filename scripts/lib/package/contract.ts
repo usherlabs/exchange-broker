@@ -31,6 +31,8 @@ export const CONTRACT_SOURCE_PATHS = [
 	"src/handlers/execute-action/venue-evidence.ts",
 	"src/handlers/execute-action/pass-through.ts",
 	"src/handlers/execute-action/prepare-deposit.ts",
+	"src/helpers/deposit-venues/index.ts",
+	"src/helpers/deposit-venues/registered.ts",
 	"src/handlers/execute-action/validate.ts",
 	"src/helpers/action-validation.ts",
 	"src/helpers/order-time-in-force.ts",

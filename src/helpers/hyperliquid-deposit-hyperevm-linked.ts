@@ -5,7 +5,13 @@ import {
 	type DepositClaim,
 	type DepositCredit,
 } from "./deposit-credit";
-import { DepositMethodUnsupportedError, decimalAmount } from "./deposit-source";
+import {
+	addressTopic,
+	DepositMethodUnsupportedError,
+	decimalAmount,
+	readEvmTransaction,
+	TRANSFER_TOPIC,
+} from "./deposit-source";
 import {
 	CORE_DEPOSIT_WALLETS,
 	confirmCoreDepositWallet,
@@ -14,12 +20,9 @@ import {
 } from "./hyperliquid-deposit-core-deposit-wallet";
 import { findTransferCredit } from "./hyperliquid-deposit-ledger";
 import {
-	addressTopic,
 	type HyperliquidEnvironment,
 	readAccountKnown,
-	readEvmTransaction,
 	readHyperliquidInfo,
-	TRANSFER_TOPIC,
 } from "./hyperliquid-deposit-source";
 
 /**

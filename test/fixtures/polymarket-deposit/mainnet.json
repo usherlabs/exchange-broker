@@ -1,0 +1,41 @@
+{
+	"account": "0xc3081a647eaf4c9413b436e1a1d2a723f2af6b4b",
+	"exchange": {
+		"name": "Polymarket",
+		"version": "1",
+		"chain_id": 137,
+		"contract": "0xDCa4af75705dbB50f62437045afF9921947917d2",
+		"cancel_only": false,
+		"engine_version": "0.0.98"
+	},
+	"assets": [
+		{
+			"asset": "pUSD",
+			"address": "0xC011a7E12a19f7B1f670d46F03B03f3342E82DFB",
+			"decimals": 6,
+			"collateral_ratio": "1.00",
+			"withdrawal_fee": "0.000000"
+		}
+	],
+	"registered": {
+		"registered": true
+	},
+	"notRegistered": {
+		"registered": false
+	},
+	"unauthorized": {
+		"status": "err",
+		"error": "unauthorized"
+	},
+	"supportedAssets": "0x00000000000000000000000000000000000000000000000000000000004c4b40",
+	"decimals": "0x0000000000000000000000000000000000000000000000000000000000000006",
+	"deposit": {
+		"transactionHash": "0x18bc71ce0af51b05b84ee82472063f301c53e73afed0619317ec969bdadc9025",
+		"topics": [
+			"0x364bb76a44233df8584c690de6da7810626a5e77192f3ebc942c35bcb1add24f",
+			"0x000000000000000000000000c3081a647eaf4c9413b436e1a1d2a723f2af6b4b",
+			"0x000000000000000000000000c011a7e12a19f7b1f670d46f03b03f3342e82dfb"
+		],
+		"data": "0x0000000000000000000000000000000000000000000000000000000000f73106000000000000000000000000c3081a647eaf4c9413b436e1a1d2a723f2af6b4b"
+	}
+}

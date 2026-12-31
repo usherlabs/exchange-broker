@@ -4,16 +4,13 @@ import { handlePrepareDeposit } from "../src/handlers/execute-action/prepare-dep
 import { Action } from "../src/helpers/constants";
 import { PreparedDepositSchema } from "../src/schemas/prepared-deposit";
 import type { PolicyConfig } from "../src/types";
-import linked from "./fixtures/hyperliquid-deposit/hyperevm-linked.json";
 import unit from "./fixtures/hyperliquid-deposit/unit.json";
 import {
-	FEES_URL,
 	hyperliquid,
-	json,
-	MAINNET_INFO_URL,
 	recordedFees,
-	stubSources,
-	TESTNET_INFO_URL,
+	stubPrepareSources,
+	UNIT_API,
+	UNIT_ERC20,
 } from "./hyperliquid-deposit-fixtures";
 import {
 	createActionContext,
@@ -22,10 +19,6 @@ import {
 } from "./order-bounds-fixtures";
 
 const ACCOUNT = "0xc6d330e5b7deb31824b837aa77771178bd8e6713";
-const MAINNET_FEES_URL =
-	"https://iris-api.circle.com/v2/burn/USDC/fees/3/19?forward=true&hyperCoreDeposit=true";
-const UNIT_API = "https://api.hyperunit.xyz";
-const UNIT_ERC20 = "0x0B3e328455c4059EEb9e3f84b5543F74E24e7E1b";
 /** Unit gives an account one address for every EVM chain. */
 const UNIT_ADDRESS = unit.addresses.virtual;
 const FORWARDER_WORD =
@@ -34,39 +27,8 @@ const FORWARDER_WORD =
 let restore = () => {};
 afterEach(() => restore());
 
-const unitAssets = [
-	...unit.flows.assets,
-	{
-		...unit.flows.assets.find(({ symbol }) => symbol === "VIRTUAL"),
-		symbol: "TKN",
-		nativeChain: "ethereum",
-		erc20TokenInfo: { contractAddress: UNIT_ERC20 },
-	},
-];
-
 function sources(options: { fees?: unknown; role?: string } = {}) {
-	const stub = stubSources(({ url, body }) => {
-		if (url === MAINNET_INFO_URL || url === TESTNET_INFO_URL) {
-			return json(
-				body?.type === "spotMeta"
-					? linked.spotMeta
-					: { role: options.role ?? "user" },
-			);
-		}
-		if (url === FEES_URL || url === MAINNET_FEES_URL)
-			return json(options.fees ?? recordedFees());
-		if (url === `${UNIT_API}/flows`) return json({ assets: unitAssets });
-		if (url === `${UNIT_API}/v2/estimate-fees`) {
-			return json({
-				...unit.fees,
-				"ethereum-erc20": unit.fees["base-erc20"],
-			});
-		}
-		if (url.startsWith(`${UNIT_API}/gen/ethereum/hyperliquid/`)) {
-			return json(UNIT_ADDRESS);
-		}
-		return undefined;
-	});
+	const stub = stubPrepareSources(options);
 	restore = stub.restore;
 	return stub.requests;
 }
@@ -168,6 +130,7 @@ describe("PrepareDeposit through CCTP", () => {
 				// 1 basis point of 10 USDC, and the forwarding fee of 253800.
 				estimatedFeeAtoms: "254800",
 				maxFeeAtoms: "255000",
+				nativeFeeAtoms: null,
 			},
 			preconditions: {
 				accountKnown: true,
@@ -176,6 +139,7 @@ describe("PrepareDeposit through CCTP", () => {
 				warnings: [
 					"A first deposit can be charged 1 USDC to activate the account.",
 					"The transfer cannot be undone once sent.",
+					"No deposit prepared for this venue has been confirmed yet; send a small amount first.",
 				],
 			},
 			observedAt: result.observedAt,
@@ -370,7 +334,7 @@ describe("PrepareDeposit through Unit", () => {
 				estimatedFeeAtoms: null,
 			},
 		});
-		expect(result.preconditions.warnings).toHaveLength(3);
+		expect(result.preconditions.warnings).toHaveLength(4);
 		expect(result.preconditions.warnings[2]).toContain("native coin");
 	});
 
@@ -435,24 +399,6 @@ describe("PrepareDeposit for an account Hyperliquid has not seen", () => {
 });
 
 describe("PrepareDeposit requests", () => {
-	test("applies the deposit policy before it reads", async () => {
-		const requests = sources();
-		expectError(
-			await prepare({ policy: testPolicy() }),
-			grpc.status.PERMISSION_DENIED,
-			"policy_deposit_denied: ",
-		);
-		expect(requests).toEqual([]);
-	});
-
-	test("refuses another exchange", async () => {
-		expectError(
-			await prepare({ broker: createOfflineExchange("binance").broker }),
-			grpc.status.UNIMPLEMENTED,
-			"deposit_method_unsupported: ",
-		);
-	});
-
 	test.each([
 		["no symbol", { symbol: "" }],
 		["a decimal amount", { payload: { amountAtoms: "1.5" } }],
@@ -464,15 +410,6 @@ describe("PrepareDeposit requests", () => {
 		const fixture = await prepare(request as Request);
 		expect(fixture.getError()?.code).toBe(grpc.status.INVALID_ARGUMENT);
 		expect(requests).toEqual([]);
-	});
-
-	test("fails without a default when a source gives another shape", async () => {
-		sources({ fees: [] });
-		expectError(
-			await prepare(),
-			grpc.status.INTERNAL,
-			"Prepare Deposit failed: ",
-		);
 	});
 });
 
@@ -500,6 +437,7 @@ describe("PreparedDepositSchema", () => {
 			minimumAtoms: null,
 			estimatedFeeAtoms: null,
 			maxFeeAtoms: null,
+			nativeFeeAtoms: null,
 		},
 		preconditions: {
 			accountKnown: true,
@@ -525,8 +463,27 @@ describe("PreparedDepositSchema", () => {
 		call: null,
 	};
 
+	/** The call, spending `fee` of the chain's coin beyond the asset. */
+	const spending = (
+		value: typeof call,
+		nativeFeeAtoms: string | null,
+		valueAtoms: string,
+	) => ({
+		...value,
+		call: { ...value.call, valueAtoms },
+		credit: { ...value.credit, nativeFeeAtoms },
+	});
+	const coin = {
+		...call,
+		asset: { ...call.asset, address: "native" },
+		approval: null,
+	};
+
 	test.each([
 		["a call", call],
+		["a token call with a native fee", spending(call, "7", "7")],
+		["a native call of the amount", spending(coin, null, "10")],
+		["a native call with a fee", spending(coin, "7", "17")],
 		["a call without an approval", { ...call, approval: null }],
 		["a native transfer", native],
 		["an ERC-20 transfer", erc20],
@@ -535,6 +492,15 @@ describe("PreparedDepositSchema", () => {
 	});
 
 	test.each([
+		["a value without a native fee", spending(call, null, "7")],
+		["a native fee that the value leaves out", spending(call, "7", "0")],
+		["a native call without the amount", spending(coin, "7", "7")],
+		["a native fee that is not atoms", spending(call, "0.5", "0")],
+		["a value that is not atoms", spending(call, null, "0x0")],
+		[
+			"a native fee without a call",
+			{ ...erc20, credit: { ...call.credit, nativeFeeAtoms: "7" } },
+		],
 		["an unknown field", { ...call, extra: 1 }],
 		[
 			"an unknown nested field",

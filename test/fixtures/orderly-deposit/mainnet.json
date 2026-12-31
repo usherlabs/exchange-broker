@@ -1,0 +1,167 @@
+{
+	"account": "0x837c9a39f05401561b12f96b955b9a1e7920c203",
+	"getAccount": {
+		"success": true,
+		"data": {
+			"account_id": "0x78a0a3b13a9e80037667dc180a0c60ad694459f5a743ee6bb3116808bdccbcf7"
+		}
+	},
+	"unknownKey": {
+		"success": false,
+		"code": -1617,
+		"message": "orderlyKey is not exist"
+	},
+	"chainInfo": {
+		"mode": {
+			"success": true,
+			"data": {
+				"rows": [
+					{
+						"chain_id": "42161",
+						"name": "Arbitrum",
+						"vault_address": "0x816f722424B49Cf1275cc86DA9840Fbd5a6167e9"
+					},
+					{
+						"chain_id": "8453",
+						"name": "Base",
+						"vault_address": "0x816f722424b49cf1275cc86da9840fbd5a6167e9"
+					},
+					{
+						"chain_id": "1",
+						"name": "Ethereum",
+						"vault_address": "0x816f722424b49cf1275cc86da9840fbd5a6167e9"
+					},
+					{
+						"chain_id": "900900900",
+						"name": "Solana",
+						"vault_address": "ErBmAD61mGFKvrFNaTJuxoPwqrS8GgtwtqJTJVjFWx9Q"
+					}
+				]
+			},
+			"timestamp": 1798678754558
+		},
+		"woofi_pro": {
+			"success": true,
+			"data": {
+				"rows": [
+					{
+						"chain_id": "42161",
+						"name": "Arbitrum",
+						"vault_address": "0x816f722424B49Cf1275cc86DA9840Fbd5a6167e9"
+					},
+					{
+						"chain_id": "137",
+						"name": "Polygon",
+						"vault_address": "0x816f722424b49cf1275cc86da9840fbd5a6167e9"
+					},
+					{
+						"chain_id": "8453",
+						"name": "Base",
+						"vault_address": "0x816f722424b49cf1275cc86da9840fbd5a6167e9"
+					},
+					{
+						"chain_id": "1",
+						"name": "Ethereum",
+						"vault_address": "0x816f722424b49cf1275cc86da9840fbd5a6167e9"
+					},
+					{
+						"chain_id": "900900900",
+						"name": "Solana",
+						"vault_address": "ErBmAD61mGFKvrFNaTJuxoPwqrS8GgtwtqJTJVjFWx9Q"
+					}
+				]
+			},
+			"timestamp": 1798678754697
+		}
+	},
+	"token": {
+		"success": true,
+		"data": {
+			"rows": [
+				{
+					"token": "ETH",
+					"decimals": 8,
+					"chain_details": [
+						{
+							"chain_id": "1",
+							"contract_address": "",
+							"decimals": 18
+						},
+						{
+							"chain_id": "42161",
+							"contract_address": "",
+							"decimals": 18
+						},
+						{
+							"chain_id": "8453",
+							"contract_address": "",
+							"decimals": 18
+						}
+					]
+				},
+				{
+					"token": "USDC",
+					"decimals": 6,
+					"chain_details": [
+						{
+							"chain_id": "1",
+							"contract_address": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+							"decimals": 6
+						},
+						{
+							"chain_id": "137",
+							"contract_address": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
+							"decimals": 6
+						},
+						{
+							"chain_id": "42161",
+							"contract_address": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+							"decimals": 6
+						},
+						{
+							"chain_id": "8453",
+							"contract_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+							"decimals": 6
+						},
+						{
+							"chain_id": "900900900",
+							"contract_address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+							"decimals": 6
+						}
+					]
+				}
+			]
+		},
+		"timestamp": 1798678754829
+	},
+	"vault": {
+		"1": {
+			"paused": "0x0000000000000000000000000000000000000000000000000000000000000000",
+			"nativeTokenHash": "0xaaaebeba3810b1e6b70781f14b2d72c1cb89c0b2b320c43bb67ff79f562f5ff4",
+			"depositFeeEnabled": "0x0000000000000000000000000000000000000000000000000000000000000001",
+			"allowedUsdc": "0x000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+			"usdcDecimals": "0x0000000000000000000000000000000000000000000000000000000000000006",
+			"fee": {
+				"mode:USDC": "0x0000000000000000000000000000000000000000000000000003493827435ade",
+				"mode:ETH": "0x0000000000000000000000000000000000000000000000000003493827435ade",
+				"woofi_pro:USDC": "0x0000000000000000000000000000000000000000000000000003493827435ade",
+				"woofi_pro:ETH": "0x0000000000000000000000000000000000000000000000000003493827435ade"
+			}
+		},
+		"137": {
+			"paused": "0x0000000000000000000000000000000000000000000000000000000000000000",
+			"nativeTokenHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+			"depositFeeEnabled": "0x0000000000000000000000000000000000000000000000000000000000000001",
+			"allowedUsdc": "0x0000000000000000000000003c499c542cef5e3811e1192ce70d8cc03d5c3359",
+			"usdcDecimals": "0x0000000000000000000000000000000000000000000000000000000000000006",
+			"fee": {
+				"mode:USDC": {
+					"code": 3,
+					"message": "execution reverted",
+					"data": "0x59d9b863"
+				},
+				"woofi_pro:USDC": "0x000000000000000000000000000000000000000000000000414676ec8e549259"
+			}
+		}
+	}
+}

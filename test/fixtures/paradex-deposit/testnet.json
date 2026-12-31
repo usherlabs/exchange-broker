@@ -1,0 +1,76 @@
+{
+	"source": "Public replies of https://api.testnet.paradex.trade, https://ethereum-sepolia-rpc.publicnode.com and Paradex's Starknet RPC, recorded on 2026-12-31 and trimmed. The wallet is that of a public test key. onboarding is mainnet's reply: the address is the same in both, and testnet refuses this wallet, which has an older account there.",
+	"config": {
+		"starknet_chain_id": "PRIVATE_SN_PARACLEAR_TESTNET",
+		"l1_chain_id": "11155111",
+		"paraclear_address": "0x5b0669ad81fa0ddba0f44bd2ca25ce5194ea8f165fd3699b2ffad1a247ab6e5",
+		"paraclear_account_hash": "0x41cb0280ebadaa75f996d8d92c6f265f6d040bb3ba442e5f86a554f1765244e",
+		"paraclear_account_proxy_hash": "0x3530cc4759d78042f1b543bf797f5f3d647cde0388c33734cf91b7f7b9314a9",
+		"starknet_fullnode_rpc_url": "https://rpc.api.testnet.paradex.trade/rpc/v0_10",
+		"bridged_tokens": [
+			{
+				"name": "TEST USDC",
+				"symbol": "USDC",
+				"decimals": 6,
+				"l1_token_address": "0x29A873159D5e14AcBd63913D4A7E2df04570c666",
+				"l1_bridge_address": "0x84162062CCA7E45466Bf07186450f050AE314aDC",
+				"l2_token_address": "0x23a50e0cc0f9e128f437a0650dfc922a01403cf1e8c449bc6fdb32fb0805536",
+				"l2_bridge_address": "0x3a4dd803da5a8a7a0a330868dcd26dca718a1d6f876ab3a55423aed09fd2093"
+			},
+			{
+				"name": "ETH",
+				"symbol": "ETH",
+				"decimals": 18,
+				"l1_token_address": "0x0000000000000000000000000000000000455448",
+				"l1_bridge_address": "0x01163d9C1cFCB3D9ab0AB84F02104b751B48639c",
+				"l2_token_address": "0x79304b2a36f7f8b53fe39d790267480ff270286b1a84277196f3931cb16f0a2",
+				"l2_bridge_address": "0x7548f8315d345eeb86d7e6e1dc590501cb4cb6f38dc08a51bede508f139ca5"
+			},
+			{
+				"name": "DIME",
+				"symbol": "DIME",
+				"decimals": 18,
+				"l1_token_address": "0x5F7e11f6f6f01be46ADbbDD75257025bbf5146C6",
+				"l1_bridge_address": "0x84162062CCA7E45466Bf07186450f050AE314aDC",
+				"l2_token_address": "0x333b74eff9fb8917cf4b1491f41a4fa2b3c999989507ac9729b44c048f47a66",
+				"l2_bridge_address": "0x3a4dd803da5a8a7a0a330868dcd26dca718a1d6f876ab3a55423aed09fd2093"
+			}
+		]
+	},
+	"onboarding": {
+		"address": "0x4c1dd2358836d50901c458218e4adc1f98b47e3f42dcf487050673a5904977b",
+		"exists": true,
+		"derivation_info": {
+			"class_hash": "0x073414441639dcd11d1846f287650a00c60c416b9d3ba45d31c651672125b2c2"
+		},
+		"account_signer_type": "eip191"
+	},
+	"views": {
+		"get_l1_token": [
+			"0x29a873159d5e14acbd63913d4a7e2df04570c666"
+		],
+		"get_deposits_paused": [
+			"0x0"
+		],
+		"getSettlementTokenAsset": [
+			"0x23a50e0cc0f9e128f437a0650dfc922a01403cf1e8c449bc6fdb32fb0805536"
+		],
+		"get_authorized_bridges": [
+			"0x2",
+			"0x7548f8315d345eeb86d7e6e1dc590501cb4cb6f38dc08a51bede508f139ca5",
+			"0x3a4dd803da5a8a7a0a330868dcd26dca718a1d6f876ab3a55423aed09fd2093"
+		]
+	},
+	"isServicingToken": "0x0000000000000000000000000000000000000000000000000000000000000001",
+	"estimateDepositFeeWei": "0x00000000000000000000000000000000000000000000000000005af3107a4000",
+	"estimate": {
+		"l1_gas_consumed": "0x59c1",
+		"l1_gas_price": "0x3b9aca00",
+		"l2_gas_consumed": "0x20dc80",
+		"l2_gas_price": "0x61a8",
+		"l1_data_gas_consumed": "0x140",
+		"l1_data_gas_price": "0x186a0",
+		"overall_fee": "0x14f24af1c600",
+		"unit": "WEI"
+	}
+}

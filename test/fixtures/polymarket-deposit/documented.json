@@ -1,0 +1,29 @@
+{
+	"source": "docs.polymarket.com/api-spec/perps-openapi.json, the Credentials and Deposits schemas. Reading them needs an account's credentials, so these are not recorded. The deposit's public values are those of mainnet.json.",
+	"credentials": {
+		"address": "0xc3081a647eaf4c9413b436e1a1d2a723f2af6b4b",
+		"keys": [
+			{
+				"proxy": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+				"expiry": 1801000000000
+			}
+		]
+	},
+	"deposits": {
+		"data": [
+			{
+				"hash": "0x18bc71ce0af51b05b84ee82472063f301c53e73afed0619317ec969bdadc9025",
+				"asset": "pUSD",
+				"amount": "16.199942",
+				"status": "confirmed",
+				"from": "0xc3081a647eaf4c9413b436e1a1d2a723f2af6b4b",
+				"to": "0xc3081a647eaf4c9413b436e1a1d2a723f2af6b4b",
+				"confirmations": 1,
+				"required_confirmations": 1,
+				"created_timestamp": 1798641170000,
+				"confirmed_timestamp": 1798641172000
+			}
+		],
+		"more": false
+	}
+}

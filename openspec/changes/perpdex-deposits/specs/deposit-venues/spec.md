@@ -51,5 +51,23 @@ Preparing the same deposit again before `expiresAt` SHALL give the same call whe
 `Deposit` SHALL report `credited` only when exactly one of the venue's records matches the deposit.
 
 #### Scenario: Venue reports no transaction hash
-- **WHEN** two records could match the same transaction
+- **WHEN** a record could be of the transaction or of an equal deposit
 - **THEN** the result is `pending`
+
+#### Scenario: Equal deposits, each with a record
+- **WHEN** the venue has one record for each of several equal deposits of a venue that reports no transaction hash
+- **THEN** each transaction is credited with its own record, and no record confirms two
+
+### Requirement: A reported failure is not called final
+`Deposit` SHALL report `pending`, with the broker's own reason to check before sending again, when the venue reports that it rejected or failed the deposit and no primary source says that this state is final.
+
+#### Scenario: Rejected by the venue
+- **WHEN** the venue's record of the deposit says that it was rejected or failed
+- **THEN** the result is `pending` and carries no text of the venue
+
+### Requirement: A refusal has a stable code
+`PrepareDeposit` and `Deposit` of a venue added after Hyperliquid and Lighter SHALL fail with a stable code and its gRPC status, without text of an upstream source.
+
+#### Scenario: A source cannot be read
+- **WHEN** a venue or chain source fails or answers unexpectedly
+- **THEN** the action fails with `deposit_observation_unavailable`

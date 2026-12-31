@@ -1,0 +1,477 @@
+{
+ "recordedAt": "2026-12-31",
+ "account": "0x214507f3a36afc82a74e00f243baacde33de1ffa",
+ "subaccountId": 58612,
+ "riskUniverses": [
+  {
+   "risk_universe_id": 0,
+   "name": "FALLBACK",
+   "managers": [
+    {
+     "manager_id": 0,
+     "margin_type": "SM",
+     "collaterals": [
+      {
+       "name": "ETH",
+       "address": "0xE201fCEfD4852f96810C069f66560dc25B2C7A55",
+       "erc20": {
+        "decimals": 18,
+        "underlying_erc20": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+       },
+       "min_deposit_usd": "5"
+      },
+      {
+       "name": "FXUSDC",
+       "address": "0xdcd623570c8a979BeE35f4Ed9932E065F0860c44",
+       "erc20": {
+        "decimals": 6
+       },
+       "min_deposit_usd": "5"
+      },
+      {
+       "name": "USDC",
+       "address": "0x57B03E14d409ADC7fAb6CFc44b5886CAD2D5f02b",
+       "erc20": {
+        "decimals": 6,
+        "underlying_erc20": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+       },
+       "min_deposit_usd": "5"
+      },
+      {
+       "name": "XAUT",
+       "address": "0x437255054A9f5743138A4C02a414CBEc8bD08329",
+       "erc20": {
+        "decimals": 6,
+        "underlying_erc20": "0x68749665FF8D2d112Fa859AA293F07A622782F38"
+       },
+       "min_deposit_usd": "5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "risk_universe_id": 1,
+   "name": "PRIME",
+   "managers": [
+    {
+     "manager_id": 1,
+     "margin_type": "SM",
+     "collaterals": [
+      {
+       "name": "ETH",
+       "address": "0xE201fCEfD4852f96810C069f66560dc25B2C7A55",
+       "erc20": {
+        "decimals": 18,
+        "underlying_erc20": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+       },
+       "min_deposit_usd": "5"
+      },
+      {
+       "name": "FXUSDC",
+       "address": "0xdcd623570c8a979BeE35f4Ed9932E065F0860c44",
+       "erc20": {
+        "decimals": 6
+       },
+       "min_deposit_usd": "5"
+      },
+      {
+       "name": "USDC",
+       "address": "0x57B03E14d409ADC7fAb6CFc44b5886CAD2D5f02b",
+       "erc20": {
+        "decimals": 6,
+        "underlying_erc20": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+       },
+       "min_deposit_usd": "5"
+      }
+     ]
+    },
+    {
+     "manager_id": 5,
+     "margin_type": "PM2",
+     "collaterals": [
+      {
+       "name": "ETH",
+       "address": "0xE201fCEfD4852f96810C069f66560dc25B2C7A55",
+       "erc20": {
+        "decimals": 18,
+        "underlying_erc20": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+       },
+       "min_deposit_usd": "5"
+      },
+      {
+       "name": "FXUSDC",
+       "address": "0xdcd623570c8a979BeE35f4Ed9932E065F0860c44",
+       "erc20": {
+        "decimals": 6
+       },
+       "min_deposit_usd": "5"
+      },
+      {
+       "name": "USDC",
+       "address": "0x57B03E14d409ADC7fAb6CFc44b5886CAD2D5f02b",
+       "erc20": {
+        "decimals": 6,
+        "underlying_erc20": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+       },
+       "min_deposit_usd": "5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "risk_universe_id": 2,
+   "name": "MIDCAP",
+   "managers": [
+    {
+     "manager_id": 2,
+     "margin_type": "SM",
+     "collaterals": [
+      {
+       "name": "ETH",
+       "address": "0xE201fCEfD4852f96810C069f66560dc25B2C7A55",
+       "erc20": {
+        "decimals": 18,
+        "underlying_erc20": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+       },
+       "min_deposit_usd": "5"
+      },
+      {
+       "name": "FXUSDC",
+       "address": "0xdcd623570c8a979BeE35f4Ed9932E065F0860c44",
+       "erc20": {
+        "decimals": 6
+       },
+       "min_deposit_usd": "5"
+      },
+      {
+       "name": "USDC",
+       "address": "0x57B03E14d409ADC7fAb6CFc44b5886CAD2D5f02b",
+       "erc20": {
+        "decimals": 6,
+        "underlying_erc20": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+       },
+       "min_deposit_usd": "5"
+      }
+     ]
+    },
+    {
+     "manager_id": 6,
+     "margin_type": "PM2",
+     "collaterals": [
+      {
+       "name": "ETH",
+       "address": "0xE201fCEfD4852f96810C069f66560dc25B2C7A55",
+       "erc20": {
+        "decimals": 18,
+        "underlying_erc20": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+       },
+       "min_deposit_usd": "5"
+      },
+      {
+       "name": "FXUSDC",
+       "address": "0xdcd623570c8a979BeE35f4Ed9932E065F0860c44",
+       "erc20": {
+        "decimals": 6
+       },
+       "min_deposit_usd": "5"
+      },
+      {
+       "name": "USDC",
+       "address": "0x57B03E14d409ADC7fAb6CFc44b5886CAD2D5f02b",
+       "erc20": {
+        "decimals": 6,
+        "underlying_erc20": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+       },
+       "min_deposit_usd": "5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "risk_universe_id": 3,
+   "name": "ALT",
+   "managers": [
+    {
+     "manager_id": 3,
+     "margin_type": "SM",
+     "collaterals": [
+      {
+       "name": "ETH",
+       "address": "0xE201fCEfD4852f96810C069f66560dc25B2C7A55",
+       "erc20": {
+        "decimals": 18,
+        "underlying_erc20": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+       },
+       "min_deposit_usd": "5"
+      },
+      {
+       "name": "FXUSDC",
+       "address": "0xdcd623570c8a979BeE35f4Ed9932E065F0860c44",
+       "erc20": {
+        "decimals": 6
+       },
+       "min_deposit_usd": "5"
+      },
+      {
+       "name": "USDC",
+       "address": "0x57B03E14d409ADC7fAb6CFc44b5886CAD2D5f02b",
+       "erc20": {
+        "decimals": 6,
+        "underlying_erc20": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+       },
+       "min_deposit_usd": "5"
+      }
+     ]
+    },
+    {
+     "manager_id": 7,
+     "margin_type": "PM2",
+     "collaterals": [
+      {
+       "name": "ETH",
+       "address": "0xE201fCEfD4852f96810C069f66560dc25B2C7A55",
+       "erc20": {
+        "decimals": 18,
+        "underlying_erc20": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+       },
+       "min_deposit_usd": "5"
+      },
+      {
+       "name": "FXUSDC",
+       "address": "0xdcd623570c8a979BeE35f4Ed9932E065F0860c44",
+       "erc20": {
+        "decimals": 6
+       },
+       "min_deposit_usd": "5"
+      },
+      {
+       "name": "USDC",
+       "address": "0x57B03E14d409ADC7fAb6CFc44b5886CAD2D5f02b",
+       "erc20": {
+        "decimals": 6,
+        "underlying_erc20": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+       },
+       "min_deposit_usd": "5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "risk_universe_id": 4,
+   "name": "RWA",
+   "managers": [
+    {
+     "manager_id": 4,
+     "margin_type": "SM",
+     "collaterals": [
+      {
+       "name": "ETH",
+       "address": "0xE201fCEfD4852f96810C069f66560dc25B2C7A55",
+       "erc20": {
+        "decimals": 18,
+        "underlying_erc20": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+       },
+       "min_deposit_usd": "5"
+      },
+      {
+       "name": "FXUSDC",
+       "address": "0xdcd623570c8a979BeE35f4Ed9932E065F0860c44",
+       "erc20": {
+        "decimals": 6
+       },
+       "min_deposit_usd": "5"
+      },
+      {
+       "name": "USDC",
+       "address": "0x57B03E14d409ADC7fAb6CFc44b5886CAD2D5f02b",
+       "erc20": {
+        "decimals": 6,
+        "underlying_erc20": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+       },
+       "min_deposit_usd": "5"
+      },
+      {
+       "name": "XAUT",
+       "address": "0x437255054A9f5743138A4C02a414CBEc8bD08329",
+       "erc20": {
+        "decimals": 6,
+        "underlying_erc20": "0x68749665FF8D2d112Fa859AA293F07A622782F38"
+       },
+       "min_deposit_usd": "5"
+      }
+     ]
+    },
+    {
+     "manager_id": 8,
+     "margin_type": "PM2",
+     "collaterals": [
+      {
+       "name": "ETH",
+       "address": "0xE201fCEfD4852f96810C069f66560dc25B2C7A55",
+       "erc20": {
+        "decimals": 18,
+        "underlying_erc20": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+       },
+       "min_deposit_usd": "5"
+      },
+      {
+       "name": "FXUSDC",
+       "address": "0xdcd623570c8a979BeE35f4Ed9932E065F0860c44",
+       "erc20": {
+        "decimals": 6
+       },
+       "min_deposit_usd": "5"
+      },
+      {
+       "name": "USDC",
+       "address": "0x57B03E14d409ADC7fAb6CFc44b5886CAD2D5f02b",
+       "erc20": {
+        "decimals": 6,
+        "underlying_erc20": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+       },
+       "min_deposit_usd": "5"
+      },
+      {
+       "name": "XAUT",
+       "address": "0x437255054A9f5743138A4C02a414CBEc8bD08329",
+       "erc20": {
+        "decimals": 6,
+        "underlying_erc20": "0x68749665FF8D2d112Fa859AA293F07A622782F38"
+       },
+       "min_deposit_usd": "5"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "currencies": {
+  "USDC": {
+   "currency": "USDC",
+   "spot_price": "0.9997626642676548",
+   "spot_price_24h": "0.9998067558140287"
+  },
+  "ETH": {
+   "currency": "ETH",
+   "spot_price": "1616.9723983109511",
+   "spot_price_24h": "1543.614574930054"
+  }
+ },
+ "subaccounts": {
+  "wallet": "0x214507f3a36aFC82A74e00F243bAAcde33dE1ffA",
+  "subaccount_ids": [
+   58612,
+   79577,
+   124378,
+   124481,
+   124690,
+   126165
+  ]
+ },
+ "chain": {
+  "actionManager": "0x000000000000000000000000e366cca474968e33b777e13905829a3b800cfad3",
+  "weth": "0x000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+  "outbox": "0x0000000000000000000000007c743d79c9c595ce332314503d84cbbb4e85fa63",
+  "assets": {
+   "0x57b03e14d409adc7fab6cfc44b5886cad2d5f02b": "0x0000000000000000000000002e7df4faf35a1599979c7e764444e112d936ec4200000000000000000000000000000000000000000000000000000000000f4240000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000000000000600000000000000000000000057b03e14d409adc7fab6cfc44b5886cad2d5f02b0000000000000000000000000000000000000000000000000000000000000000",
+   "0xe201fcefd4852f96810c069f66560dc25b2c7a55": "0x0000000000000000000000002e7df4faf35a1599979c7e764444e112d936ec42000000000000000000000000000000000000000000000000000000005f5e1000000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc20000000000000000000000000000000000000000000000000000000000000012000000000000000000000000e201fcefd4852f96810c069f66560dc25b2c7a550000000000000000000000000000000000000000000000000000000000000000"
+  }
+ },
+ "depositAddressWord": "0x0000000000000000000000001ebd90df888b796cb5247324802c61febd6c12e6",
+ "register": {
+  "wallet": "0x214507f3a36aFC82A74e00F243bAAcde33dE1ffA",
+  "subaccount_id": 58612,
+  "manager_id": null,
+  "deposit_address": "0x1ebd90df888b796cb5247324802c61febd6c12e6"
+ },
+ "deposits": {
+  "USDC": {
+   "wallet": "0x214507f3a36aFC82A74e00F243bAAcde33dE1ffA",
+   "subaccountId": 58612,
+   "entry": {
+    "action_id": 17628,
+    "action_type": "Deposit",
+    "asset": "0x57B03E14d409ADC7fAb6CFc44b5886CAD2D5f02b",
+    "amount": "416765064",
+    "subaccount_id": 58612,
+    "manager_id": 0,
+    "tx_hash": "0x1d98144b2cf2cbc3bd2f6811a0e96ab3a9b94bb85e5fdfc43678ff1a8e8f6dfc",
+    "log_index": 16,
+    "block_number": 26741391,
+    "status": "confirmed",
+    "below_min_deposit": false,
+    "deposit_type": "standard",
+    "timestamp": 1798612839898,
+    "updated_at_ms": 1798612929837
+   },
+   "action": {
+    "queue": "public",
+    "action_id": 17628,
+    "status": "applied",
+    "op_uuid": "01a2c5af-5feb-7471-bef9-8c4c3d6efdd6",
+    "updated_at": 1798612934641,
+    "first_failed_at": null,
+    "last_failed_at": null,
+    "fallback_at": null,
+    "action_type": 1,
+    "action_type_label": "Deposit",
+    "l1_sender": "0xB8B9bE9497811B11B7a7b93Eb446b5e73F8732ff",
+    "tx_hash": "0x9bba77c3f2b77dba173f46288aa851b4bebad9d1b777136171cead7bf87a072f",
+    "block_number": 26741391,
+    "data": "0x57b03e14d409adc7fab6cfc44b5886cad2d5f02b0000000000000000000000000000000000000000000000000000000018d75488000000000000e4f4214507f3a36afc82a74e00f243baacde33de1ffa",
+    "acc": "0x343730c0f12f91cc6a5bf78d7413a54aa43107a2e49633c3a1cd0a9d2a3a72ec",
+    "error_code": null,
+    "error_message": null,
+    "error_data": null,
+    "skip_reason_code": null,
+    "skip_reason": null
+   }
+  },
+  "ETH": {
+   "wallet": "0xb4c3D8269d2591EF999D6934700B6b2792F6225e",
+   "subaccountId": 121762,
+   "entry": {
+    "action_id": 16751,
+    "action_type": "Deposit",
+    "asset": "0xE201fCEfD4852f96810C069f66560dc25B2C7A55",
+    "amount": "1572298875123737817",
+    "subaccount_id": 121762,
+    "manager_id": 0,
+    "tx_hash": "0x2dd7375c70535037b2c873c3b86a10a9247f67388ed21cd0f3026ae783f343fb",
+    "log_index": 0,
+    "block_number": 26696705,
+    "status": "confirmed",
+    "below_min_deposit": false,
+    "deposit_type": "standard",
+    "timestamp": 1798072637394,
+    "updated_at_ms": 1798072757213
+   },
+   "action": {
+    "queue": "public",
+    "action_id": 16751,
+    "status": "applied",
+    "op_uuid": "01a2a57d-12a3-7b73-87b8-25b43db0d2fa",
+    "updated_at": 1798072767144,
+    "first_failed_at": null,
+    "last_failed_at": null,
+    "fallback_at": null,
+    "action_type": 1,
+    "action_type_label": "Deposit",
+    "l1_sender": "0xB8B9bE9497811B11B7a7b93Eb446b5e73F8732ff",
+    "tx_hash": "0x2e5a3285474301a528bf7816a6cddb6b9f20d393afb1f15ab2144de87ec34a21",
+    "block_number": 26696705,
+    "data": "0xe201fcefd4852f96810c069f66560dc25b2c7a5500000000000000000000000000000000000000000000000015d1ed7f1c7f24d9000000000001dba2b4c3d8269d2591ef999d6934700b6b2792f6225e",
+    "acc": "0x55974e4a8337d13240b036188d32080e4d5190cbcba32575df057b7df0f26fdb",
+    "error_code": null,
+    "error_message": null,
+    "error_data": null,
+    "skip_reason_code": null,
+    "skip_reason": null
+   }
+  }
+ }
+}

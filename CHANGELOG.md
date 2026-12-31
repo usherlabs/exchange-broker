@@ -16,7 +16,24 @@
   `venue-deposit/v1` plan of EVM steps: at most one exact approval, then one
   transfer or contract call, with the expected credit, fee and preconditions. It
   covers all four Hyperliquid methods from EVM chains; the broker signs nothing.
-  `FetchDepositAddresses` stays for simple transfers to an address.
+  `FetchDepositAddresses` stays for simple transfers to an address. While a
+  deposit method has not been tried with real funds, the answer warns of it.
+  `credit.nativeFeeAtoms` states what the call spends in the chain's coin beyond
+  the asset, or `null`; callers must accept the field.
+- Add `CEX_BROKER_<EXCHANGE>_WALLET_ADDRESS` (and `_1`, `_2`, … for secondary
+  accounts): the public wallet address that a deposit is credited to, where
+  `API_KEY` is not that address. `PrepareDeposit` and a venue's `Deposit` now
+  refuse credentials from request metadata.
+- A Derive account is no longer refused `PrepareDeposit` and `Deposit`.
+- Add deposits for Nado, Polymarket, Pacifica, Aster, Derive, ModeTrade,
+  WOOFi Pro, Paradex, Hibachi and Extended to `PrepareDeposit` and `Deposit`.
+  Each is built, not tested: no deposit has been signed. Only deposits are
+  covered. See the README for the setup and limits of each venue.
+- Add `deposit_amount_above_maximum` and give
+  `deposit_address_mismatch` its gRPC status.
+- An exchange without a CCXT streaming class, such as Hibachi, can be
+  configured; its streams are not supported.
+  `CEX_BROKER_<EXCHANGE>_ACCOUNT_ID` sets an account's id.
 - Add Lighter deposits to `PrepareDeposit`, on Ethereum and Sepolia: a
   `ZkLighter.deposit` call with an exact approval, or native ETH. `Deposit`
   confirms the credit from Lighter's public deposit history.
